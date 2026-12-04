@@ -66,6 +66,34 @@ function spinSlots() {
 
   document.getElementById("balance").textContent = balance;
 }
+</script><section style="background:#111;color:gold;padding:20px;text-align:center;border:2px solid gold;border-radius:15px;margin:20px;">
+<h2>🎡 Golden Roulette</h2>
+<div id="rouletteNumber" style="font-size:55px;">🎡</div>
+<p>اختار لونك:</p>
+<button onclick="playRoulette('red')">🔴 أحمر</button>
+<button onclick="playRoulette('black')">⚫ أسود</button>
+<p>الرهان: 10 نقاط</p>
+<p id="rouletteResult">حظاً سعيداً!</p>
+</section>
+
+<script>
+function playRoulette(choice) {
+ if(balance < 10) {
+  document.getElementById("rouletteResult").textContent="رصيدك غير كافٍ";
+  return;
+ }
+ balance -= 10;
+ let number=Math.floor(Math.random()*37);
+ let color=number===0?"green":number%2===0?"black":"red";
+ document.getElementById("rouletteNumber").textContent=number;
+ if(choice===color) {
+  balance+=20;
+  document.getElementById("rouletteResult").textContent="مبروك! ربحت 20 نقطة";
+ } else {
+  document.getElementById("rouletteResult").textContent="حاول مرة أخرى!";
+ }
+ document.getElementById("balance").textContent=balance;
+}
 </script>
 <body>
 <header><div class="logo">✦ GOLDEN CASINO ✦</div><div class="tag">العب للتسلية — نقاط افتراضية فقط</div></header>
