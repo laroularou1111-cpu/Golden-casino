@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Casino — Demo</title>
+<style>
+:root{--gold:#d8ad45;--gold2:#f4d477;--bg:#090909;--panel:#171717;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29200d 0,#090909 42%);color:#f7f2e6;font-family:Tahoma,Arial,sans-serif}
+header{padding:26px 18px 18px;text-align:center;border-bottom:1px solid #57451d}
+.logo{font-size:clamp(28px,6vw,46px);font-weight:900;letter-spacing:1px;color:var(--gold2);text-shadow:0 2px 18px #8d681e}
+.tag{color:#c9bd9d;margin-top:7px;font-size:14px}
+.wrap{max-width:960px;margin:auto;padding:20px}
+.balance{background:linear-gradient(110deg,#201a0c,#30240d);border:1px solid #806323;border-radius:15px;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.balance strong{color:var(--gold2);font-size:24px}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+button{cursor:pointer;border:1px solid #806323;background:#211b0d;color:#f6df9a;border-radius:10px;padding:11px 16px;font-weight:bold;font-size:15px}
+button:hover{background:#3a2c10}button.active,.primary{background:linear-gradient(120deg,#a8791b,#e8c45f);color:#171108;border:0}
+.card{background:linear-gradient(145deg,#1c1c1c,#111);border:1px solid #40351c;border-radius:16px;padding:20px;box-shadow:0 10px 30px #0008}
+h2{margin:0 0 8px;color:var(--gold2)}.muted{color:var(--muted);font-size:14px;line-height:1.7}
+.game{display:none}.game.show{display:block}
+.slot{display:flex;justify-content:center;gap:10px;margin:25px 0}
+.reel{background:#f3ead2;color:#18130a;border:4px solid #b88b2b;border-radius:12px;width:clamp(70px,18vw,110px);height:90px;display:grid;place-items:center;font-size:48px;box-shadow:inset 0 0 12px #0004}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+input,select{background:#0d0d0d;color:#fff;border:1px solid #66501f;border-radius:8px;padding:10px;width:100px}
+.result{min-height:28px;text-align:center;color:var(--gold2);font-weight:bold;margin-top:16px}
+.roulette-wheel{width:160px;height:160px;border-radius:50%;margin:22px auto;background:conic-gradient(#bd2020 0 30deg,#151515 30deg 60deg,#bd2020 60deg 90deg,#151515 90deg 120deg,#bd2020 120deg 150deg,#151515 150deg 180deg,#bd2020 180deg 210deg,#151515 210deg 240deg,#bd2020 240deg 270deg,#151515 270deg 300deg,#bd2020 300deg 330deg,#15743c 330deg);border:7px solid #c99b39;display:grid;place-items:center;box-shadow:0 0 22px #000}
+.roulette-wheel span{background:#111;border:2px solid #d8ad45;border-radius:50%;padding:17px;font-size:25px}
+.cards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px}.playing-card{background:#f5efdf;color:#17120b;border-radius:10px;padding:18px 14px;font-size:25px;min-width:60px;text-align:center;border:2px solid #b68b32}
+footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
+.notice{border-right:3px solid var(--gold);padding:10px 13px;background:#211b0d;color:#d8c99e;border-radius:8px;font-size:13px;line-height:1.7;margin-top:20px}
+@media(max-width:500px){.wrap{padding:14px}.balance{align-items:flex-start}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ GOLDEN CASINO ✦</div><div class="tag">العب للتسلية — نقاط افتراضية فقط</div></header>
+<main class="wrap">
+ <section class="balance"><div><div class="muted">رصيدك التجريبي</div><strong><span id="balance">1000</span> نقطة</strong></div><button onclick="resetBalance()">إعادة ضبط الرصيد</button></section>
+ <nav class="tabs">
+  <button class="active" data-tab="slots" onclick="openGame('slots',this)">🎰 Slots</button>
+  <button data-tab="roulette" onclick="openGame('roulette',this)">🎡 Roulette</button>
+  <button data-tab="blackjack" onclick="openGame('blackjack',this)">🃏 Blackjack</button>
+ </nav>
+ <section id="slots" class="game show card">
+  <h2>🎰 ماكينة الحظ</h2><p class="muted">اختار عدد النقاط واضغط على «العب». ثلاثة رموز متشابهة تربحك نقاطاً افتراضية.</p>
+  <div class="slot"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">⭐</div><div class="reel" id="r3">🔔</div></div>
+  <div class="actions"><label>الرهان التجريبي <input id="slotBet" type="number" min="10" max="100" value="10"></label><button class="primary" onclick="spin()">العب الآن</button></div>
+  <div class="result" id="slotResult"></div>
+ </section>
+ <section id="roulette" class="game card">
+  <h2>🎡 الروليت</h2><p class="muted">اختار الأحمر أو الأسود. إذا خرج اللون المختار تربح ضعف نقاطك التجريبية.</p>
+  <div class="roulette-wheel"><span id="rouletteNum">?</span></div>
+  <div class="actions"><label>النقاط <input id="rouletteBet" type="number" min="10" max="100" value="10"></label><select id="roulettePick"><option value="red">أحمر</option><option value="black">أسود</option></select><button class="primary" onclick="playRoulette()">دور العجلة</button></div>
+  <div class="result" id="rouletteResult"></div>
+ </section>
+ <section id="blackjack" class="game card">
+  <h2>🃏 Blackjack مبسّط</h2><p class="muted">حاول تقرّب مجموع أوراقك إلى 21 دون تجاوزها. نسخة تدريبية مبسطة.</p>
+  <div class="muted" style="text-align:center">أوراقك</div><div class="cards" id="playerCards"></div><div class="muted" style="text-align:center">المجموع: <b id="playerTotal">0</b></div>
+  <div class="actions"><label>النقاط <input id="bjBet" type="number" min="10" max="100" value="10"></label><button onclick="startBJ()">ابدأ جولة</button><button onclick="hitBJ()">اسحب ورقة</button><button class="primary" onclick="standBJ()">توقّف واحسب</button></div>
+  <div class="result" id="bjResult"></div>
+ </section>
+ <div class="notice">تنبيه: هذه نسخة تجريبية للترفيه والتعلّم فقط. النقاط ليس لها أي قيمة نقدية، ولا توجد إيداعات أو سحوبات أو جوائز مالية.</div>
+</main>
+<footer>Golden Casino Demo · إصدار أولي تجريبي</footer>
+<script>
+let balance=1000, bjHand=[], bjActive=false;
+const symbols=['🍒','🍋','⭐','🔔','💎','7️⃣'];
+function showBalance(){document.getElementById('balance').textContent=balance}
+function betValue(id){let n=Number(document.getElementById(id).value);return Number.isInteger(n)&&n>=10&&n<=100?n:0}
+function spend(n){if(!n){alert('اختار من 10 إلى 100 نقطة.');return false}if(n>balance){alert('رصيدك التجريبي غير كافٍ.');return false}balance-=n;showBalance();return true}
+function add(n){balance+=n;showBalance()}
+function resetBalance(){balance=1000;showBalance();document.querySelectorAll('.result').forEach(x=>x.textContent='');}
+function openGame(id,btn){document.querySelectorAll('.game').forEach(x=>x.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function spin(){let b=betValue('slotBet');if(!spend(b))return;let s=Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);['r1','r2','r3'].forEach((id,i)=>document.getElementById(id).textContent=s[i]);let msg='لم يحالفك الحظ هذه المرة.';if(s[0]===s[1]&&s[1]===s[2]){add(b*5);msg='مبروك! ثلاثة رموز متطابقة — ربحت '+(b*5)+' نقطة.'}else if(s[0]===s[1]||s[1]===s[2]||s[0]===s[2]){add(b*2);msg='رائع! رمزان متشابهان — ربحت '+(b*2)+' نقطة.'}document.getElementById('slotResult').textContent=msg}
+function playRoulette(){let b=betValue('rouletteBet');if(!spend(b))return;let n=Math.floor(Math.random()*37),color=n===0?'green':n%2?'red':'black';document.getElementById('rouletteNum').textContent=n;let pick=document.getElementById('roulettePick').value;let msg='خرج '+(color==='red'?'الأحمر':color==='black'?'الأسود':'الأخضر')+'. لم تربح هذه الجولة.';if(color===pick){add(b*2);msg='مبروك! ربحت '+(b*2)+' نقطة.'}document.getElementById('rouletteResult').textContent=msg}
+function card(){return Math.floor(Math.random()*13)+1}
+function cardName(n){return n===1?'A':n>10?({11:'J',12:'Q',13:'K'}[n]):n}
+function total(){return bjHand.reduce((a,n)=>a+(n===1?11:n>10?10:n),0)}
+function drawHand(){document.getElementById('playerCards').innerHTML=bjHand.map(n=>'<div class="playing-card">'+cardName(n)+'</div>').join('');document.getElementById('playerTotal').textContent=total()}
+function startBJ(){if(bjActive){alert('أكمل الجولة الحالية أولاً.');return}let b=betValue('bjBet');if(!spend(b))return;bjHand=[card(),card()];bjActive=true;drawHand();document.getElementById('bjResult').textContent='جولتك بدأت. اسحب ورقة أو توقّف.';if(total()===21)standBJ()}
+function hitBJ(){if(!bjActive)return;bjHand.push(card());drawHand();if(total()>21){bjActive=false;document.getElementById('bjResult').textContent='تجاوزت 21. انتهت الجولة.'}}
+function standBJ(){if(!bjActive)return;bjActive=false;let t=total(),b=betValue('bjBet');if(t<=21){add(b*2);document.getElementById('bjResult').textContent='توقفت عند '+t+'. ربحت '+(b*2)+' نقطة تجريبية (نتيجة مبسطة).'}else{document.getElementById('bjResult').textContent='تجاوزت 21. انتهت الجولة.'}}
+</script>
+</body>
+</html>
