@@ -4,114 +4,273 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
-<title>Golden Casino — Demo</title>
+<title>Golden Casino</title>
 <style>
-:root{--gold:#d8ad45;--gold2:#f4d477;--bg:#090909;--panel:#171717;--muted:#aaa;--line:#59451b}
+:root{--gold:#d8ad45;--gold2:#f4d477;--bg:#090909;--panel:#171717;--muted:#b9b09a;--line:#59451b}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#30230b 0,#090909 48%);color:#f7f2e6;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
-header{text-align:center;padding:30px 16px 22px;border-bottom:1px solid var(--line)}
+header{text-align:center;padding:28px 16px 22px;border-bottom:1px solid var(--line)}
 .logo{font-size:clamp(30px,7vw,48px);font-weight:900;letter-spacing:2px;color:var(--gold2);text-shadow:0 2px 20px #8d681e}
 .tag{color:#c9bd9d;margin-top:8px;font-size:14px}
 .wrap{max-width:900px;margin:auto;padding:18px}
-.balance{background:linear-gradient(110deg,#201a0c,#30240d);border:1px solid #806323;border-radius:15px;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.balance strong{color:var(--gold2);font-size:25px}
-.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
-button{cursor:pointer;border:1px solid #806323;background:#211b0d;color:#f6df9a;border-radius:10px;padding:11px 16px;font-weight:bold;font-size:15px}
-button:hover{background:#3a2c10}
-button.active,.primary{background:linear-gradient(120deg,#a8791b,#e8c45f);color:#171108;border:0}
-.card{background:linear-gradient(145deg,#1c1c1c,#111);border:1px solid #40351c;border-radius:16px;padding:20px;box-shadow:0 10px 30px #0008}
-h2{margin:0 0 8px;color:var(--gold2)}
+.card{background:linear-gradient(145deg,#1c1c1c,#111);border:1px solid #40351c;border-radius:16px;padding:20px;box-shadow:0 10px 30px #0008;margin:16px 0}
+h2{margin:0 0 12px;color:var(--gold2);font-size:21px}
+p{line-height:1.8}
 .muted{color:var(--muted);font-size:14px;line-height:1.8}
-.game{display:none}.game.show{display:block}
-.slot{display:flex;justify-content:center;gap:10px;margin:25px 0}
-.reel{background:#f3ead2;color:#18130a;border:4px solid #b88b2b;border-radius:12px;width:clamp(70px,18vw,110px);height:90px;display:grid;place-items:center;font-size:clamp(38px,9vw,48px);box-shadow:inset 0 0 12px #0004}
-.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:14px}
-input,select{background:#0d0d0d;color:#fff;border:1px solid #66501f;border-radius:8px;padding:10px;width:100px}
-label{display:flex;align-items:center;gap:8px;color:#dfd2ac}
-.result{min-height:30px;text-align:center;color:var(--gold2);font-weight:bold;margin-top:16px;line-height:1.7}
-.roulette-wheel{width:160px;height:160px;border-radius:50%;margin:22px auto;background:conic-gradient(#bd2020 0 30deg,#151515 30deg 60deg,#bd2020 60deg 90deg,#151515 90deg 120deg,#bd2020 120deg 150deg,#151515 150deg 180deg,#bd2020 180deg 210deg,#151515 210deg 240deg,#bd2020 240deg 270deg,#151515 270deg 300deg,#bd2020 300deg 330deg,#15743c 330deg);border:7px solid #c99b39;display:grid;place-items:center;box-shadow:0 0 22px #000}
-.roulette-wheel span{background:#111;border:2px solid #d8ad45;border-radius:50%;padding:17px;font-size:25px}
-.cards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px}
-.playing-card{background:#f5efdf;color:#17120b;border-radius:10px;padding:18px 14px;font-size:25px;min-width:60px;text-align:center;border:2px solid #b68b32}
-footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
+input{background:#0d0d0d;color:#fff;border:1px solid #66501f;border-radius:9px;padding:12px;width:100%;font-size:16px}
+label{display:block;color:#dfd2ac;font-size:14px;margin:12px 0 6px}
+button{cursor:pointer;border:1px solid #806323;background:#211b0d;color:#f6df9a;border-radius:10px;padding:12px 16px;font-weight:bold;font-size:15px}
+button:hover{background:#3a2c10}
+button.primary{background:linear-gradient(120deg,#a8791b,#e8c45f);color:#171108;border:0}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.hidden{display:none!important}
+.message{padding:11px 13px;border-radius:9px;background:#211b0d;color:#f4d477;line-height:1.8;margin-top:12px;white-space:pre-wrap}
+.balance{background:linear-gradient(110deg,#201a0c,#30240d);border:1px solid #806323;border-radius:15px;padding:17px;margin:15px 0}
+.balance strong{display:block;color:var(--gold2);font-size:30px;margin-top:6px}
+.player{border:1px solid #40351c;border-radius:10px;padding:13px;margin:10px 0;background:#111}
+.player small{color:var(--muted)}
+.player .row{margin-top:10px}
+.player input{max-width:160px}
+.badge{display:inline-block;color:#171108;background:var(--gold2);padding:4px 9px;border-radius:20px;font-size:12px;font-weight:bold}
 .notice{border-right:3px solid var(--gold);padding:10px 13px;background:#211b0d;color:#d8c99e;border-radius:8px;font-size:13px;line-height:1.8;margin-top:20px}
-@media(max-width:500px){.wrap{padding:14px}.balance{align-items:flex-start}.card{padding:16px}}
+footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
+@media(max-width:500px){.wrap{padding:12px}.card{padding:16px}.row{flex-direction:column;align-items:stretch}.player .row{flex-direction:row}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">✦ GOLDEN CASINO ✦</div>
-  <div class="tag">العب للتسلية — نقاط افتراضية فقط</div>
+  <div class="tag">منصة ألعاب تجريبية — نقاط افتراضية فقط</div>
 </header>
 <main class="wrap">
-  <section class="balance">
-    <div><div class="muted">رصيدك التجريبي</div><strong><span id="balance">1000</span> نقطة</strong></div>
-    <button onclick="resetBalance()">إعادة ضبط الرصيد</button>
-  </section>
-  <nav class="tabs" aria-label="الألعاب">
-    <button class="active" onclick="openGame('slots',this)">🎰 Slots</button>
-    <button onclick="openGame('roulette',this)">🎡 Roulette</button>
-    <button onclick="openGame('blackjack',this)">🃏 Blackjack</button>
-  </nav>
-
-  <section id="slots" class="game show card">
-    <h2>🎰 ماكينة الحظ</h2>
-    <p class="muted">ثلاثة رموز متشابهة تربحك 100 نقطة افتراضية. تكلفة اللعب 10 نقاط.</p>
-    <div class="slot"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">⭐</div><div class="reel" id="r3">🔔</div></div>
-    <div class="actions"><button class="primary" onclick="spinSlots()">العب الآن — 10 نقاط</button></div>
-    <div class="result" id="slotResult">حظاً سعيداً!</div>
-  </section>
-
-  <section id="roulette" class="game card">
-    <h2>🎡 الروليت</h2>
-    <p class="muted">اختار اللون. إذا خرج اللون المختار تربح ضعف الرهان. الصفر أخضر.</p>
-    <div class="roulette-wheel"><span id="rouletteNum">?</span></div>
-    <div class="actions">
-      <label>الرهان <select id="rouletteBet"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label>
-      <button onclick="playRoulette('red')">🔴 أحمر</button>
-      <button onclick="playRoulette('black')">⚫ أسود</button>
+  <section id="authCard" class="card">
+    <h2>الدخول إلى حسابك</h2>
+    <p class="muted">أنشئ حساب لاعب أو ادخل بحسابك. الحساب الجديد يبدأ بصفر نقطة، والمدير وحده يحدّد الرصيد.</p>
+    <label for="username">اسم اللاعب (للتسجيل فقط)</label>
+    <input id="username" autocomplete="nickname" placeholder="اسم اللاعب">
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل">
+    <div class="row" style="margin-top:15px">
+      <button class="primary" id="signupBtn">إنشاء حساب جديد</button>
+      <button id="loginBtn">دخول</button>
     </div>
-    <div class="result" id="rouletteResult">اختار اللون وابدأ اللعب.</div>
+    <div id="authMessage" class="message hidden" role="status"></div>
   </section>
 
-  <section id="blackjack" class="game card">
-    <h2>🃏 Blackjack</h2>
-    <p class="muted">قرّب مجموع أوراقك إلى 21 دون تجاوزه. هذه نسخة تجريبية مبسطة ضد الموزّع.</p>
-    <div class="muted">أوراقك</div>
-    <div class="cards" id="playerCards"></div>
-    <div class="muted">المجموع: <strong id="playerTotal">0</strong></div>
-    <div class="actions">
-      <label>الرهان <select id="bjBet"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label>
-      <button class="primary" onclick="startBJ()">جولة جديدة</button>
-      <button onclick="hitBJ()">اسحب ورقة</button>
-      <button onclick="standBJ()">توقّف</button>
+  <section id="accountCard" class="card hidden">
+    <div class="row">
+      <div><h2>مرحبا <span id="playerName">لاعب</span></h2><div class="muted" id="playerEmail"></div></div>
+      <div style="text-align:left"><button id="logoutBtn">تسجيل الخروج</button></div>
     </div>
-    <div class="result" id="bjResult">ابدأ جولة جديدة.</div>
+    <div class="balance">
+      <div class="muted">رصيدك الحالي</div>
+      <strong><span id="balance">0</span> نقطة</strong>
+    </div>
+    <div id="adminTag" class="badge hidden">لوحة المدير</div>
+    <div id="accountMessage" class="message hidden" role="status"></div>
   </section>
 
-  <div class="notice">تنبيه: هذا موقع تجريبي للتسلية فقط. النقاط افتراضية، ولا توجد إيداعات أو سحوبات أو أموال حقيقية. الرصيد يُحفظ محلياً على نفس الجهاز والمتصفح فقط.</div>
+  <section id="adminCard" class="card hidden">
+    <h2>إدارة اللاعبين والنقاط</h2>
+    <p class="muted">هذه الصفحة تظهر لحساب المدير فقط. اختر رصيد اللاعب ثم اضغط حفظ. الحد الأعلى مليون نقطة.</p>
+    <div id="playersList"><p class="muted">جارٍ تحميل اللاعبين...</p></div>
+    <div id="adminMessage" class="message hidden" role="status"></div>
+  </section>
+
+  <section id="gamesCard" class="card hidden">
+    <h2>الألعاب</h2>
+    <p class="muted">واجهة الحسابات ولوحة المدير قيد التجهيز. الألعاب ستُفعّل بعد ربط نتائجها بتحديث نقاط آمن على الخادم، حتى لا يستطيع أي لاعب تغيير رصيده من المتصفح.</p>
+    <div class="row">
+      <button disabled>🎰 Slots — قريباً</button>
+      <button disabled>🎡 Roulette — قريباً</button>
+      <button disabled>🃏 Blackjack — قريباً</button>
+    </div>
+  </section>
+
+  <div class="notice">تنبيه: Golden Casino نسخة تجريبية للتسلية فقط. النقاط افتراضية ولا توجد إيداعات أو سحوبات أو أموال حقيقية. لا تستعمل كلمة مرورك في أي موقع آخر.</div>
 </main>
-<footer>GOLDEN CASINO · DEMO VERSION</footer>
+<footer>GOLDEN CASINO · DEMO</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let balance = Number(localStorage.getItem('goldenBalance'));
-if (!Number.isFinite(balance) || balance < 0) balance = 1000;
-function updateBalance(){document.getElementById('balance').textContent=balance;localStorage.setItem('goldenBalance',String(balance))}
-function addPoints(n){balance+=n;updateBalance()}
-function spendPoints(n){if(balance<n){alert('رصيدك غير كافٍ. أعد ضبط الرصيد إذا أردت مواصلة التجربة.');return false}balance-=n;updateBalance();return true}
-function resetBalance(){if(confirm('ترجع رصيدك إلى 1000 نقطة؟')){balance=1000;updateBalance()}}
-function openGame(id,button){document.querySelectorAll('.game').forEach(x=>x.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));button.classList.add('active')}
-function spinSlots(){if(!spendPoints(10))return;const symbols=['🍒','🍋','💎','7️⃣','⭐','🔔'];const a=symbols[Math.floor(Math.random()*symbols.length)],b=symbols[Math.floor(Math.random()*symbols.length)],c=symbols[Math.floor(Math.random()*symbols.length)];document.getElementById('r1').textContent=a;document.getElementById('r2').textContent=b;document.getElementById('r3').textContent=c;if(a===b&&b===c){addPoints(100);document.getElementById('slotResult').textContent='🏆 مبروك! ربحت 100 نقطة.'}else{document.getElementById('slotResult').textContent='حاول مرة أخرى! خسرت 10 نقاط.'}}
-function playRoulette(choice){const bet=Number(document.getElementById('rouletteBet').value);if(!spendPoints(bet))return;const n=Math.floor(Math.random()*37),color=n===0?'green':n%2===0?'black':'red';document.getElementById('rouletteNum').textContent=n;const names={red:'الأحمر',black:'الأسود',green:'الأخضر'};if(choice===color){addPoints(bet*2);document.getElementById('rouletteResult').textContent='🎉 خرج '+names[color]+' — ربحت '+(bet*2)+' نقطة.'}else{document.getElementById('rouletteResult').textContent='خرج '+names[color]+'. حظاً أوفر في المرة القادمة.'}}
-let bjHand=[],bjDealer=[],bjBet=10,bjActive=false;
-function drawCard(){return Math.floor(Math.random()*13)+1}
-function value(n){return n===1?11:n>10?10:n}
-function handTotal(hand){let t=hand.reduce((s,n)=>s+value(n),0),aces=hand.filter(n=>n===1).length;while(t>21&&aces>0){t-=10;aces--}return t}
-function cardName(n){return n===1?'A':n===11?'J':n===12?'Q':n===13?'K':String(n)}
-function drawBJ(){document.getElementById('playerCards').innerHTML=bjHand.map(n=>'<div class="playing-card">'+cardName(n)+'</div>').join('');document.getElementById('playerTotal').textContent=handTotal(bjHand)}
-function startBJ(){if(bjActive){document.getElementById('bjResult').textContent='أكمل الجولة الحالية أولاً.';return}bjBet=Number(document.getElementById('bjBet').value);if(!spendPoints(bjBet))return;bjHand=[drawCard(),drawCard()];bjDealer=[drawCard(),drawCard()];bjActive=true;drawBJ();document.getElementById('bjResult').textContent='اسحب ورقة أو توقّف.';if(handTotal(bjHand)===21)standBJ()}
-function hitBJ(){if(!bjActive)return;bjHand.push(drawCard());drawBJ();if(handTotal(bjHand)>21){bjActive=false;document.getElementById('bjResult').textContent='تجاوزت 21. خسرت الرهان.'}}
-function standBJ(){if(!bjActive)return;bjActive=false;while(handTotal(bjDealer)<17)bjDealer.push(drawCard());const p=handTotal(bjHand),d=handTotal(bjDealer);if(d>21||p>d){addPoints(bjBet*2);document.getElementById('bjResult').textContent='فزت! مجموعك '+p+' ومجموع الموزّع '+d+'. ربحت '+(bjBet*2)+' نقطة.'}else if(p===d){addPoints(bjBet);document.getElementById('bjResult').textContent='تعادل. استرجعت رهانك ('+bjBet+' نقطة).'}else{document.getElementById('bjResult').textContent='خسرت. مجموعك '+p+' ومجموع الموزّع '+d+'.'}}
-updateBalance();
+const SUPABASE_URL = 'https://ezkojgzrrbqemyitbgwm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VH68cjORBpcX3XQpRE1c2A_bfnLPegP';
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const el = id => document.getElementById(id);
+function showMessage(id, text) {
+  const box = el(id);
+  box.textContent = text;
+  box.classList.remove('hidden');
+}
+function hideMessage(id) { el(id).classList.add('hidden'); }
+function setBusy(busy) {
+  el('signupBtn').disabled = busy;
+  el('loginBtn').disabled = busy;
+}
+function cleanEmail(value) { return value.trim().toLowerCase(); }
+
+el('signupBtn').addEventListener('click', async () => {
+  hideMessage('authMessage');
+  const username = el('username').value.trim();
+  const email = cleanEmail(el('email').value);
+  const password = el('password').value;
+  if (!username || !email || password.length < 6) {
+    showMessage('authMessage', 'اكتب اسم اللاعب والبريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل.');
+    return;
+  }
+  setBusy(true);
+  const { data, error } = await client.auth.signUp({
+    email, password, options: { data: { username } }
+  });
+  setBusy(false);
+  if (error) {
+    showMessage('authMessage', 'تعذّر إنشاء الحساب: ' + error.message);
+    return;
+  }
+  if (data.session) {
+    await loadAccount();
+  } else {
+    showMessage('authMessage', 'تم إرسال طلب التسجيل. تفقد بريدك الإلكتروني لتأكيد الحساب، ثم ارجع وسجّل الدخول.');
+  }
+});
+
+el('loginBtn').addEventListener('click', async () => {
+  hideMessage('authMessage');
+  const email = cleanEmail(el('email').value);
+  const password = el('password').value;
+  if (!email || !password) {
+    showMessage('authMessage', 'اكتب البريد الإلكتروني وكلمة المرور.');
+    return;
+  }
+  setBusy(true);
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  setBusy(false);
+  if (error) {
+    showMessage('authMessage', 'تعذّر الدخول: ' + error.message);
+    return;
+  }
+  await loadAccount();
+});
+
+el('logoutBtn').addEventListener('click', async () => {
+  await client.auth.signOut();
+  el('accountCard').classList.add('hidden');
+  el('adminCard').classList.add('hidden');
+  el('gamesCard').classList.add('hidden');
+  el('authCard').classList.remove('hidden');
+});
+
+async function loadAccount() {
+  hideMessage('accountMessage');
+  const { data: userData, error: userError } = await client.auth.getUser();
+  if (userError || !userData.user) return;
+  const user = userData.user;
+  const { data: profile, error } = await client
+    .from('profiles')
+    .select('id,email,username,role,points')
+    .eq('id', user.id)
+    .single();
+
+  if (error || !profile) {
+    showMessage('accountMessage', 'الحساب موجود، لكن ملف اللاعب لم يظهر بعد. تأكد من تشغيل إعداد قاعدة البيانات في Supabase.');
+    return;
+  }
+
+  el('authCard').classList.add('hidden');
+  el('accountCard').classList.remove('hidden');
+  el('gamesCard').classList.remove('hidden');
+  el('playerName').textContent = profile.username || 'لاعب';
+  el('playerEmail').textContent = profile.email || user.email || '';
+  el('balance').textContent = Number(profile.points).toLocaleString('en-US');
+
+  const isAdmin = profile.role === 'admin';
+  el('adminTag').classList.toggle('hidden', !isAdmin);
+  el('adminCard').classList.toggle('hidden', !isAdmin);
+  if (isAdmin) await loadPlayers();
+}
+
+async function loadPlayers() {
+  el('playersList').textContent = 'جارٍ تحميل اللاعبين...';
+  const { data, error } = await client
+    .from('profiles')
+    .select('id,email,username,points,created_at')
+    .order('created_at', { ascending: false });
+  if (error) {
+    el('playersList').textContent = 'تعذّر تحميل اللاعبين: ' + error.message;
+    return;
+  }
+  el('playersList').replaceChildren();
+  if (!data.length) {
+    el('playersList').textContent = 'لا يوجد لاعبون بعد.';
+    return;
+  }
+  data.forEach(player => {
+    const card = document.createElement('div');
+    card.className = 'player';
+    const title = document.createElement('strong');
+    title.textContent = player.username || 'لاعب';
+    const email = document.createElement('div');
+    email.innerHTML = '<small></small>';
+    email.querySelector('small').textContent = player.email || '';
+    const current = document.createElement('div');
+    current.className = 'muted';
+    current.textContent = 'الرصيد الحالي: ' + Number(player.points).toLocaleString('en-US') + ' نقطة';
+    const row = document.createElement('div');
+    row.className = 'row';
+    const amount = document.createElement('input');
+    amount.type = 'number';
+    amount.min = '0';
+    amount.max = '1000000';
+    amount.step = '1';
+    amount.value = String(player.points);
+    amount.setAttribute('aria-label', 'الرصيد الجديد للاعب ' + (player.username || 'لاعب'));
+    const save = document.createElement('button');
+    save.className = 'primary';
+    save.textContent = 'حفظ الرصيد';
+    save.addEventListener('click', async () => {
+      const points = Number(amount.value);
+      if (!Number.isInteger(points) || points < 0 || points > 1000000) {
+        showMessage('adminMessage', 'اكتب عدداً صحيحاً بين 0 ومليون.');
+        return;
+      }
+      save.disabled = true;
+      const { error: updateError } = await client.rpc('admin_set_casino_points', {
+        p_user_id: player.id,
+        p_points: points
+      });
+      save.disabled = false;
+      if (updateError) {
+        showMessage('adminMessage', 'لم يتم تغيير الرصيد: ' + updateError.message);
+        return;
+      }
+      showMessage('adminMessage', 'تم تحديث رصيد ' + (player.username || 'اللاعب') + ' بنجاح.');
+      await loadPlayers();
+      await loadOwnBalance();
+    });
+    row.append(amount, save);
+    card.append(title, email, current, row);
+    el('playersList').append(card);
+  });
+}
+async function loadOwnBalance() {
+  const { data: userData } = await client.auth.getUser();
+  if (!userData.user) return;
+  const { data } = await client.from('profiles').select('points').eq('id', userData.user.id).single();
+  if (data) el('balance').textContent = Number(data.points).toLocaleString('en-US');
+}
+
+client.auth.onAuthStateChange((_event, session) => {
+  if (session) setTimeout(() => loadAccount(), 0);
+});
+(async () => {
+  const { data } = await client.auth.getSession();
+  if (data.session) await loadAccount();
+})();
 </script>
 </body>
 </html>
