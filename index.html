@@ -80,7 +80,7 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
       <label for="newPlayerName">اسم المستخدم</label>
       <input id="newPlayerName" autocomplete="off" placeholder="اسم اللاعب">
       <label for="newPlayerPassword">كلمة السر</label>
-      <input id="newPlayerPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+      <input id="newPlayerPassword" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل">
       <button class="primary" id="createPlayerBtn" style="margin-top:12px">إنشاء الحساب</button>
     </div>
     <div id="playersList"><p class="muted">جارٍ تحميل اللاعبين...</p></div>
@@ -106,9 +106,6 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 const SUPABASE_URL = 'https://ezkojgzrrbqemyitbgwm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VH68cjORBpcX3XQpRE1c2A_bfnLPegP';
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const accountCreator = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-});
 
 const el = id => document.getElementById(id);
 function showMessage(id, text) {
@@ -182,23 +179,19 @@ el('createPlayerBtn').addEventListener('click', async () => {
   hideMessage('adminMessage');
   const username = cleanUsername(el('newPlayerName').value);
   const password = el('newPlayerPassword').value;
-  if (!validUsername(username) || password.length < 6) {
-    showMessage('adminMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 6 أحرف على الأقل.');
+  if (!validUsername(username) || password.length < 8) {
+    showMessage('adminMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 8 أحرف على الأقل.');
     return;
   }
   const button = el('createPlayerBtn');
   button.disabled = true;
-  const email = await usernameEmail(username);
-  const { data, error } = await accountCreator.auth.signUp({
-    email, password, options: { data: { username } }
+  const { data, error } = await client.functions.invoke('admin-create-player', {
+    body: { username, password }
   });
   button.disabled = false;
-  if (error) {
-    showMessage('adminMessage', 'تعذّر إنشاء الحساب. يمكن أن يكون الاسم مستعملاً أو التسجيل غير مفعّل: ' + error.message);
-    return;
-  }
-  if (!data.user) {
-    showMessage('adminMessage', 'لم يرجع النظام حساباً جديداً. راجع إعدادات التسجيل في Supabase.');
+  if (error || !data?.ok) {
+    const detail = data?.error || error?.message || 'حاول مرة أخرى.';
+    showMessage('adminMessage', 'تعذّر إنشاء الحساب: ' + detail + ' تأكد أن وظيفة admin-create-player منشورة في Supabase.');
     return;
   }
   el('newPlayerName').value = '';
