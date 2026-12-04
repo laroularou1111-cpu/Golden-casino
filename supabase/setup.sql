@@ -1,7 +1,7 @@
 -- Golden Casino: accounts, zero starting points, and admin-only point control
 -- Run once in Supabase Dashboard > SQL Editor.
--- After creating your own account on the website, promote it to admin using
--- the one-time SQL statement at the bottom (replace YOUR_EMAIL).
+-- Login uses a generated internal alias; players only see username/password.
+-- After creating the first account, promote it by username using the statement at the bottom.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -17,6 +17,9 @@ alter table public.profiles
 
 alter table public.profiles
   alter column points set default 0;
+
+create unique index if not exists profiles_username_unique
+  on public.profiles (lower(username));
 
 alter table public.profiles enable row level security;
 
@@ -52,6 +55,21 @@ using (
   id = (select auth.uid())
   or (select public.is_casino_admin())
 );
+
+
+-- Publicly readable only as a yes/no flag: hide first-admin setup after promotion.
+create or replace function public.is_casino_admin_configured()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (select 1 from public.profiles where role = 'admin');
+$;
+
+revoke all on function public.is_casino_admin_configured() from public;
+grant execute on function public.is_casino_admin_configured() to anon, authenticated;
 
 create or replace function public.create_casino_profile()
 returns trigger
@@ -129,11 +147,13 @@ revoke all on function public.admin_set_casino_points(uuid, integer)
 grant execute on function public.admin_set_casino_points(uuid, integer)
   to authenticated;
 
--- ONE TIME ONLY: after signing up on the website, replace YOUR_EMAIL
--- with the email address of your own account, then run this statement
--- in the SQL Editor to make that account the administrator.
+-- ONE TIME ONLY: after creating your first account from the website,
+-- replace YOUR_USERNAME with that exact username, then run this statement
+-- in the SQL Editor to make your account the administrator.
 -- update public.profiles
 -- set role = 'admin'
--- where email = lower('YOUR_EMAIL');
+-- where lower(username) = lower('YOUR_USERNAME');
 
+-- The app maps usernames to generated internal .invalid email aliases.
+-- Players never enter or see an email address.
 -- Never give players the service_role key. Keep it private.
