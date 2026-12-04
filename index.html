@@ -31,7 +31,42 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 .notice{border-right:3px solid var(--gold);padding:10px 13px;background:#211b0d;color:#d8c99e;border-radius:8px;font-size:13px;line-height:1.7;margin-top:20px}
 @media(max-width:500px){.wrap{padding:14px}.balance{align-items:flex-start}.card{padding:16px}}
 </style>
-</head>
+</head><section style="background:#111;color:#d4af37;padding:20px;text-align:center;border:2px solid gold;border-radius:15px;margin:20px;">
+  <h2>🎰 Golden Slots</h2>
+  <div id="slots" style="font-size:55px;margin:20px;">🍒 | 🍋 | 💎</div>
+  <p>رصيدك: <span id="balance">1000</span> نقطة</p>
+  <button onclick="spinSlots()" style="background:gold;padding:15px 30px;border:0;border-radius:10px;font-weight:bold;">SPIN</button>
+  <p id="result">حظاً سعيداً!</p>
+</section>
+
+<script>
+let balance = 1000;
+
+function spinSlots() {
+  if (balance < 10) {
+    document.getElementById("result").textContent = "رصيدك غير كافٍ!";
+    return;
+  }
+
+  balance -= 10;
+
+  const symbols = ["🍒", "🍋", "💎", "7️⃣", "⭐"];
+  const a = symbols[Math.floor(Math.random()*symbols.length)];
+  const b = symbols[Math.floor(Math.random()*symbols.length)];
+  const c = symbols[Math.floor(Math.random()*symbols.length)];
+
+  document.getElementById("slots").textContent = a+" | "+b+" | "+c;
+
+  if (a === b && b === c) {
+    balance += 100;
+    document.getElementById("result").textContent = "مبروك! ربحت 100 نقطة!";
+  } else {
+    document.getElementById("result").textContent = "حاول مرة أخرى!";
+  }
+
+  document.getElementById("balance").textContent = balance;
+}
+</script>
 <body>
 <header><div class="logo">✦ GOLDEN CASINO ✦</div><div class="tag">العب للتسلية — نقاط افتراضية فقط</div></header>
 <main class="wrap">
