@@ -47,23 +47,21 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 <main class="wrap">
   <section id="authCard" class="card">
     <h2>الدخول إلى حسابك</h2>
-    <p class="muted">أنشئ حساب لاعب أو ادخل بحسابك. الحساب الجديد يبدأ بصفر نقطة، والمدير وحده يحدّد الرصيد.</p>
-    <label for="username">اسم اللاعب (للتسجيل فقط)</label>
-    <input id="username" autocomplete="nickname" placeholder="اسم اللاعب">
-    <label for="email">البريد الإلكتروني</label>
-    <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
-    <label for="password">كلمة المرور</label>
+    <p class="muted">الدخول باسم المستخدم وكلمة السر فقط. الحسابات ينشئها المدير، وكل لاعب يبدأ بصفر نقطة.</p>
+    <label for="username">اسم المستخدم</label>
+    <input id="username" autocomplete="username" placeholder="اكتب اسم المستخدم">
+    <label for="password">كلمة السر</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل">
     <div class="row" style="margin-top:15px">
-      <button class="primary" id="signupBtn">إنشاء حساب جديد</button>
-      <button id="loginBtn">دخول</button>
+      <button class="primary" id="loginBtn">دخول</button>
+      <button id="firstAdminBtn">إنشاء حساب المدير الأول</button>
     </div>
     <div id="authMessage" class="message hidden" role="status"></div>
   </section>
 
   <section id="accountCard" class="card hidden">
     <div class="row">
-      <div><h2>مرحبا <span id="playerName">لاعب</span></h2><div class="muted" id="playerEmail"></div></div>
+      <div><h2>مرحبا <span id="playerName">لاعب</span></h2><div class="muted">حساب Golden Casino</div></div>
       <div style="text-align:left"><button id="logoutBtn">تسجيل الخروج</button></div>
     </div>
     <div class="balance">
@@ -76,7 +74,15 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 
   <section id="adminCard" class="card hidden">
     <h2>إدارة اللاعبين والنقاط</h2>
-    <p class="muted">هذه الصفحة تظهر لحساب المدير فقط. اختر رصيد اللاعب ثم اضغط حفظ. الحد الأعلى مليون نقطة.</p>
+    <p class="muted">أنشئ حسابات اللاعبين باسم مستخدم وكلمة سر. كل حساب جديد يبدأ بصفر نقطة. اختر الرصيد بعد إنشاء الحساب.</p>
+    <div class="player">
+      <strong>إنشاء حساب لاعب</strong>
+      <label for="newPlayerName">اسم المستخدم</label>
+      <input id="newPlayerName" autocomplete="off" placeholder="اسم اللاعب">
+      <label for="newPlayerPassword">كلمة السر</label>
+      <input id="newPlayerPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+      <button class="primary" id="createPlayerBtn" style="margin-top:12px">إنشاء الحساب</button>
+    </div>
     <div id="playersList"><p class="muted">جارٍ تحميل اللاعبين...</p></div>
     <div id="adminMessage" class="message hidden" role="status"></div>
   </section>
@@ -100,6 +106,9 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 const SUPABASE_URL = 'https://ezkojgzrrbqemyitbgwm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VH68cjORBpcX3XQpRE1c2A_bfnLPegP';
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const accountCreator = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+});
 
 const el = id => document.getElementById(id);
 function showMessage(id, text) {
@@ -109,52 +118,93 @@ function showMessage(id, text) {
 }
 function hideMessage(id) { el(id).classList.add('hidden'); }
 function setBusy(busy) {
-  el('signupBtn').disabled = busy;
   el('loginBtn').disabled = busy;
+  el('firstAdminBtn').disabled = busy;
+  const create = el('createPlayerBtn');
+  if (create) create.disabled = busy;
 }
-function cleanEmail(value) { return value.trim().toLowerCase(); }
+function cleanUsername(value) { return value.trim().normalize('NFKC'); }
+function validUsername(value) { return value.length >= 2 && value.length <= 32; }
+async function usernameEmail(username) {
+  const normalized = cleanUsername(username).toLocaleLowerCase();
+  const bytes = new TextEncoder().encode(normalized);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return 'u-' + hex.slice(0, 40) + '@login.goldencasino.invalid';
+}
 
-el('signupBtn').addEventListener('click', async () => {
+el('firstAdminBtn').addEventListener('click', async () => {
   hideMessage('authMessage');
-  const username = el('username').value.trim();
-  const email = cleanEmail(el('email').value);
+  const username = cleanUsername(el('username').value);
   const password = el('password').value;
-  if (!username || !email || password.length < 6) {
-    showMessage('authMessage', 'اكتب اسم اللاعب والبريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل.');
+  if (!validUsername(username) || password.length < 6) {
+    showMessage('authMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 6 أحرف على الأقل.');
     return;
   }
   setBusy(true);
+  const email = await usernameEmail(username);
   const { data, error } = await client.auth.signUp({
     email, password, options: { data: { username } }
   });
   setBusy(false);
   if (error) {
-    showMessage('authMessage', 'تعذّر إنشاء الحساب: ' + error.message);
+    showMessage('authMessage', 'تعذّر إنشاء حساب المدير الأول: ' + error.message);
     return;
   }
   if (data.session) {
+    showMessage('authMessage', 'تم إنشاء الحساب. يلزم تشغيل ملف إعداد قاعدة البيانات ثم تعيين هذا الاسم مديراً من SQL كما هو موضح في الملف.');
     await loadAccount();
   } else {
-    showMessage('authMessage', 'تم إرسال طلب التسجيل. تفقد بريدك الإلكتروني لتأكيد الحساب، ثم ارجع وسجّل الدخول.');
+    showMessage('authMessage', 'الحساب تسجّل، لكن Supabase ما زال يطلب تأكيد البريد. يلزم تعطيل Confirm email من إعدادات Authentication.');
   }
 });
 
 el('loginBtn').addEventListener('click', async () => {
   hideMessage('authMessage');
-  const email = cleanEmail(el('email').value);
+  const username = cleanUsername(el('username').value);
   const password = el('password').value;
-  if (!email || !password) {
-    showMessage('authMessage', 'اكتب البريد الإلكتروني وكلمة المرور.');
+  if (!validUsername(username) || !password) {
+    showMessage('authMessage', 'اكتب اسم المستخدم وكلمة السر.');
     return;
   }
   setBusy(true);
+  const email = await usernameEmail(username);
   const { error } = await client.auth.signInWithPassword({ email, password });
   setBusy(false);
   if (error) {
-    showMessage('authMessage', 'تعذّر الدخول: ' + error.message);
+    showMessage('authMessage', 'تعذّر الدخول. تأكد من اسم المستخدم وكلمة السر.');
     return;
   }
   await loadAccount();
+});
+
+el('createPlayerBtn').addEventListener('click', async () => {
+  hideMessage('adminMessage');
+  const username = cleanUsername(el('newPlayerName').value);
+  const password = el('newPlayerPassword').value;
+  if (!validUsername(username) || password.length < 6) {
+    showMessage('adminMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 6 أحرف على الأقل.');
+    return;
+  }
+  const button = el('createPlayerBtn');
+  button.disabled = true;
+  const email = await usernameEmail(username);
+  const { data, error } = await accountCreator.auth.signUp({
+    email, password, options: { data: { username } }
+  });
+  button.disabled = false;
+  if (error) {
+    showMessage('adminMessage', 'تعذّر إنشاء الحساب. يمكن أن يكون الاسم مستعملاً أو التسجيل غير مفعّل: ' + error.message);
+    return;
+  }
+  if (!data.user) {
+    showMessage('adminMessage', 'لم يرجع النظام حساباً جديداً. راجع إعدادات التسجيل في Supabase.');
+    return;
+  }
+  el('newPlayerName').value = '';
+  el('newPlayerPassword').value = '';
+  showMessage('adminMessage', 'تم إنشاء حساب اللاعب "' + username + '" برصيد صفر نقطة.');
+  await loadPlayers();
 });
 
 el('logoutBtn').addEventListener('click', async () => {
@@ -172,12 +222,12 @@ async function loadAccount() {
   const user = userData.user;
   const { data: profile, error } = await client
     .from('profiles')
-    .select('id,email,username,role,points')
+    .select('id,username,role,points')
     .eq('id', user.id)
     .single();
 
   if (error || !profile) {
-    showMessage('accountMessage', 'الحساب موجود، لكن ملف اللاعب لم يظهر بعد. تأكد من تشغيل إعداد قاعدة البيانات في Supabase.');
+    showMessage('accountMessage', 'الحساب موجود، لكن ملف اللاعب لم يظهر بعد. شغّل ملف supabase/setup.sql أولاً.');
     return;
   }
 
@@ -185,20 +235,20 @@ async function loadAccount() {
   el('accountCard').classList.remove('hidden');
   el('gamesCard').classList.remove('hidden');
   el('playerName').textContent = profile.username || 'لاعب';
-  el('playerEmail').textContent = profile.email || user.email || '';
   el('balance').textContent = Number(profile.points).toLocaleString('en-US');
 
   const isAdmin = profile.role === 'admin';
   el('adminTag').classList.toggle('hidden', !isAdmin);
   el('adminCard').classList.toggle('hidden', !isAdmin);
   if (isAdmin) await loadPlayers();
+  else showMessage('accountMessage', 'حسابك لاعب حالياً. بعد إنشاء أول حساب، عيّنه مديراً من SQL حسب التعليمات الموجودة في ملف الإعداد.');
 }
 
 async function loadPlayers() {
   el('playersList').textContent = 'جارٍ تحميل اللاعبين...';
   const { data, error } = await client
     .from('profiles')
-    .select('id,email,username,points,created_at')
+    .select('id,username,points,created_at')
     .order('created_at', { ascending: false });
   if (error) {
     el('playersList').textContent = 'تعذّر تحميل اللاعبين: ' + error.message;
@@ -214,9 +264,6 @@ async function loadPlayers() {
     card.className = 'player';
     const title = document.createElement('strong');
     title.textContent = player.username || 'لاعب';
-    const email = document.createElement('div');
-    email.innerHTML = '<small></small>';
-    email.querySelector('small').textContent = player.email || '';
     const current = document.createElement('div');
     current.className = 'muted';
     current.textContent = 'الرصيد الحالي: ' + Number(player.points).toLocaleString('en-US') + ' نقطة';
@@ -253,7 +300,7 @@ async function loadPlayers() {
       await loadOwnBalance();
     });
     row.append(amount, save);
-    card.append(title, email, current, row);
+    card.append(title, current, row);
     el('playersList').append(card);
   });
 }
@@ -270,6 +317,9 @@ client.auth.onAuthStateChange((_event, session) => {
 (async () => {
   const { data } = await client.auth.getSession();
   if (data.session) await loadAccount();
+  const { data: setup } = await client.rpc('is_casino_admin_configured');
+  if (!setup) el('firstAdminBtn').classList.remove('hidden');
+  else el('firstAdminBtn').classList.add('hidden');
 })();
 </script>
 </body>
