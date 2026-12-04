@@ -89,11 +89,11 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 
   <section id="gamesCard" class="card hidden">
     <h2>الألعاب</h2>
-    <p class="muted">واجهة الحسابات ولوحة المدير قيد التجهيز. الألعاب ستُفعّل بعد ربط نتائجها بتحديث نقاط آمن على الخادم، حتى لا يستطيع أي لاعب تغيير رصيده من المتصفح.</p>
+    <p class="muted">اختار لعبة وجرّبها مجاناً. هذا الوضع لا يغيّر رصيد النقاط؛ اللعب بالنقاط يتفعّل بعد إكمال حماية الخادم.</p>
     <div class="row">
-      <button disabled>🎰 Slots — قريباً</button>
-      <button disabled>🎡 Roulette — قريباً</button>
-      <button disabled>🃏 Blackjack — قريباً</button>
+      <button>🎰 Slots — تجربة</button>
+      <button>🎡 Roulette — تجربة</button>
+      <button>🃏 Blackjack — تجربة</button>
     </div>
   </section>
 
@@ -315,5 +315,6 @@ client.auth.onAuthStateChange((_event, session) => {
   else el('firstAdminBtn').classList.add('hidden');
 })();
 </script>
+<script src="games.js"></script>
 </body>
 </html>
