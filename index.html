@@ -48,14 +48,14 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 <main class="wrap">
   <section id="authCard" class="card">
     <h2>الدخول إلى حسابك</h2>
-    <p class="muted">الدخول باسم المستخدم وكلمة السر فقط. الحسابات ينشئها المدير، وكل لاعب يبدأ بصفر نقطة.</p>
+    <p class="muted">الدخول باسم المستخدم وكلمة السر فقط. إذا ما عندكش حساب، تنجم تنشئ حساب جديد. كل حساب يبدأ بصفر نقطة.</p>
     <label for="username">اسم المستخدم</label>
     <input id="username" autocomplete="username" placeholder="اكتب اسم المستخدم">
     <label for="password">كلمة السر</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل">
     <div class="row" style="margin-top:15px">
       <button class="primary" id="loginBtn">دخول</button>
-      <button id="firstAdminBtn">إنشاء حساب المدير الأول</button>
+      <button id="firstAdminBtn">إنشاء حساب جديد</button>
     </div>
     <div id="authMessage" class="message hidden" role="status"></div>
   </section>
@@ -146,11 +146,11 @@ el('firstAdminBtn').addEventListener('click', async () => {
   });
   setBusy(false);
   if (error) {
-    showMessage('authMessage', 'تعذّر إنشاء حساب المدير الأول: ' + error.message);
+    showMessage('authMessage', 'تعذّر إنشاء الحساب: ' + error.message);
     return;
   }
   if (data.session) {
-    showMessage('authMessage', 'تم إنشاء الحساب. إذا لم يوجد مدير سابق، سيُفعّل كمدير أول بعد تطبيق إعداد قاعدة البيانات.');
+    showMessage('authMessage', 'تم إنشاء الحساب بنجاح. الحساب يبدأ كلاعب عادي بصفر نقطة.');
     await loadAccount();
   } else {
     showMessage('authMessage', 'الحساب تسجّل، لكن Supabase ما زال يطلب تأكيد البريد. يلزم تعطيل Confirm email من إعدادات Authentication.');
@@ -225,29 +225,13 @@ async function loadAccount() {
     return;
   }
 
-  let activeProfile = profile;
-  if (profile.role !== 'admin') {
-    const { data: adminConfigured, error: setupCheckError } = await client.rpc('is_casino_admin_configured');
-    if (!setupCheckError && !adminConfigured) {
-      const { data: claimed, error: claimError } = await client.rpc('claim_first_casino_admin');
-      if (!claimError && claimed) {
-        const { data: refreshedProfile } = await client
-          .from('profiles')
-          .select('id,username,role,points')
-          .eq('id', user.id)
-          .single();
-        if (refreshedProfile) activeProfile = refreshedProfile;
-      }
-    }
-  }
-
   el('authCard').classList.add('hidden');
   el('accountCard').classList.remove('hidden');
   el('gamesCard').classList.remove('hidden');
-  el('playerName').textContent = activeProfile.username || 'لاعب';
-  el('balance').textContent = Number(activeProfile.points).toLocaleString('en-US');
+  el('playerName').textContent = profile.username || 'لاعب';
+  el('balance').textContent = Number(profile.points).toLocaleString('en-US');
 
-  const isAdmin = activeProfile.role === 'admin';
+  const isAdmin = profile.role === 'admin';
   el('adminTag').classList.toggle('hidden', !isAdmin);
   el('adminCard').classList.toggle('hidden', !isAdmin);
   if (isAdmin) await loadPlayers();
@@ -333,9 +317,7 @@ client.auth.onAuthStateChange((_event, session) => {
 (async () => {
   const { data } = await client.auth.getSession();
   if (data.session) await loadAccount();
-  const { data: setup } = await client.rpc('is_casino_admin_configured');
-  if (!setup) el('firstAdminBtn').classList.remove('hidden');
-  else el('firstAdminBtn').classList.add('hidden');
+  el('firstAdminBtn').classList.remove('hidden');
 })();
 </script>
 <script src="games.js?v=20261205f"></script>
