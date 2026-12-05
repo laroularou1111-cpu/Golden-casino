@@ -26,7 +26,7 @@
     {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],['♠️ Poker','poker']]},
     {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['🚀 Rocket Rush','crash'],['🏰 Tower Climb','tower'],['🎡 Wheel of Fortune','wheel'],['🪙 Coin Flip Duel','coinflip'],['⬆️ High or Low','hilo'],['🎴 Baccarat','baccarat'],['🎯 Golden Keno','keno'],['🧠 Memory Match','memory'],['✨ Golden Scratch','scratch']] }
   ];
-  // Expand the lobby to exactly 1,000 distinct playable demo titles.
+  // Expand the lobby to exactly 1,000 interactive game titles.
   const variantAdjectives=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic','Eternal','Violet','Scarlet','Storm','Goldenfire','Moonlit','Starlight','Hidden','Crown','Mirage'];
   const variantNouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace','Heist','Harbor','Arena','Expedition','Manor'];
   let variantCount=0;
@@ -54,8 +54,8 @@
   area.className='hidden';
   games.append(area);
   const show = html => { area.innerHTML=html; area.classList.remove('hidden'); };
-  const title = name => '<div class="game-title">'+name+' <span class="badge">تجربة مجانية</span></div>';
-  const note = '<div class="game-note">جولة تدريبية فقط — لا يتم تغيير رصيد النقاط.</div>';
+  const title = name => '<div class="game-title">'+name+'</div>';
+  const note = '<div class="game-note">اللعب بالنقاط الافتراضية فقط. الرصيد يُدار من لوحة المدير.</div>';
   const rand = n => Math.floor(Math.random()*n);
   const symbols=['🍒','⭐','🔔','💎','7️⃣','🍀'];
 
@@ -131,7 +131,7 @@
             const reels=document.querySelectorAll('#slotGrid .slot-reel');
             if(win)reels.forEach((reel,i)=>{if(finalGrid[Math.floor(i/5)][i%5]===best[0])reel.classList.add('slot-win');});
             const outcome=document.getElementById('slotOutcome');
-            if(outcome)outcome.innerHTML=(win?'🎉 تطابق '+best[0]+' × '+best[1]+' — فوز تجريبي!':'لم يكتمل التطابق على الخط الأوسط.')+'<br>'+(scatters>=4?'🎁 '+scatters+' رموز مكافأة: +5 جولات مجانية!':'رموز المكافأة: '+scatters+'/4')+'<br>الجولات المجانية المتبقية: '+free;
+            if(outcome)outcome.innerHTML=(win?'🎉 تطابق '+best[0]+' × '+best[1]+' — فوز!':'لم يكتمل التطابق على الخط الأوسط.')+'<br>'+(scatters>=4?'🎁 '+scatters+' رموز مكافأة: +5 جولات مجانية!':'رموز المكافأة: '+scatters+'/4')+'<br>الجولات المجانية المتبقية: '+free;
             const button=document.getElementById('themeSpin');
             if(button){button.disabled=false;button.textContent=free>0?'🎁 جولة مجانية — لفّ':'🎰 لفّ البكرات';button.onclick=()=>{if(free>0)free--;spin();};}
           }
@@ -155,7 +155,7 @@
             clearInterval(timer);window.__classicSpinTicks=0;spinning=false;
             if(reels)reels.innerHTML=result.map(symbol=>'<div class="slot-reel">'+symbol+'</div>').join('');
             const out=document.getElementById('slotResult');
-            if(out)out.innerHTML=result.every(symbol=>symbol===result[0])?'<span class="slot-win">🎉 ثلاثة متطابقة! فوز تجريبي</span>':'حظ أوفر في الجولة القادمة';
+            if(out)out.innerHTML=result.every(symbol=>symbol===result[0])?'<span class="slot-win">🎉 ثلاثة متطابقة! فوز!</span>':'حظ أوفر في الجولة القادمة';
             const b=document.getElementById('spin');if(b){b.disabled=false;b.textContent='🎰 لفّ البكرات';}
           }
         },110);
