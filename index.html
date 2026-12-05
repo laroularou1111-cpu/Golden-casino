@@ -89,7 +89,7 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
     <div id="adminMessage" class="message hidden" role="status"></div>
   </section>
 
-  <section id="gamesCard" class="card">
+  <section id="gamesCard" class="card hidden">
     <h2>الألعاب</h2>
     <p class="muted">اختار لعبة وجرّبها مجاناً. هذا الوضع لا يغيّر رصيد النقاط؛ اللعب بالنقاط يتفعّل بعد إكمال حماية الخادم.</p>
     <div class="row">
@@ -236,7 +236,6 @@ async function loadAccount() {
   el('adminTag').classList.toggle('hidden', !isAdmin);
   el('adminCard').classList.toggle('hidden', !isAdmin);
   if (isAdmin) await loadPlayers();
-  else showMessage('accountMessage', 'حسابك لاعب حالياً. بعد إنشاء أول حساب، عيّنه مديراً من SQL حسب التعليمات الموجودة في ملف الإعداد.');
 }
 
 async function loadPlayers() {
@@ -317,7 +316,7 @@ client.auth.onAuthStateChange((_event, session) => {
   else el('firstAdminBtn').classList.add('hidden');
 })();
 </script>
-<script src="games.js?v=20261205b"></script>
-<script src="casino-lobby.js?v=20261205b"></script>
+<script src="games.js?v=20261205c"></script>
+<script src="casino-lobby.js?v=20261205c"></script>
 </body>
 </html>
