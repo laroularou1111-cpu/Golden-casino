@@ -38,7 +38,12 @@ play.addEventListener('click',async()=>{
  const {data,error}=await client.rpc('play_casino_round',{p_game:rpcGame,p_bet:amount,p_choice:choices.length?choice.value:null});
  play.disabled=false;
  if(error){roundResult.textContent=error.message.includes('Insufficient points')?'رصيدك لا يكفي لهذا الرهان.':error.message;return;}
- roundResult.textContent=data.outcome+' · ×'+data.multiplier+' · الربح المصروف: '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد: '+Number(data.balance).toLocaleString('en-US');
+ roundResult.textContent=data.outcome+' · ×'+data.multiplier+' · العائد: '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد: '+Number(data.balance).toLocaleString('en-US');
+ // The server response is the authoritative result for every paid virtual-points round.
+ const won=Number(data.payout)>Number(data.bet);
+ const icon=type==='roulette'?'🎡':type==='slots'||key.startsWith('slot_')?'🎰':type==='blackjack'?'🃏':type==='poker'?'♠️':type==='mines'?'💎':type==='plinko'?'💠':type==='crash'?'🚀':type==='dice'?'🎲':'✨';
+ big.textContent=(won?'🎉 ':'')+icon+' ×'+data.multiplier;
+ msg.textContent=data.outcome+(won?' — أحسنت!':' — جرّب جولة أخرى');
  const balance=document.getElementById('balance');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
 });
 if(type==='slots'||key.startsWith('slot_')){big.textContent='🎰　🎰　🎰';act('تدوير البكرات',()=>{const a=Array.from({length:5},()=>pick(['🍒','⭐','🔔','💎','7️⃣','🍀','👑','🦁','🐉']));big.textContent=a.join('　');msg.textContent=a.every(x=>x===a[0])?'تطابق كامل!':'جولة جديدة — جرّب مرة أخرى';});}
