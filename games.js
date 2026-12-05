@@ -2,7 +2,24 @@
 'use strict';
 const card=document.getElementById('gamesCard'),row=card&&card.querySelector('.row');if(!row)return;
 const css="#gcGameStage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at top,#49320e,#090807 65%);color:#fff2ce;padding:12px;overflow:auto;display:flex;flex-direction:column}#gcGameStage[hidden]{display:none!important}#gcGameTop{display:flex;justify-content:space-between;align-items:center;max-width:900px;width:100%;margin:auto;border-bottom:1px solid #806323;padding:10px}#gcGameTop strong{color:#f4d477}#gcGameStage button{background:linear-gradient(#f5d477,#a76b16);color:#211506;border:1px solid #b58a38;border-radius:12px;padding:12px 17px;font-weight:900;cursor:pointer}#gcGameBody{width:100%;max-width:800px;margin:25px auto;text-align:center}#gcGameBody h2{color:#ffe39a;font-size:clamp(24px,5vw,38px)}#gcGameBody .panel{padding:22px 12px;border:1px solid #806323;border-radius:20px;background:#17130d;margin:20px auto;max-width:650px}#gcGameBody .big{font-size:clamp(38px,10vw,76px);padding:25px;min-height:110px}#gcGameBody .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}#gcGameBody .status{color:#ffe39a;min-height:30px;margin:15px}#gcGameBody .grid{display:grid;grid-template-columns:repeat(3,85px);justify-content:center;gap:8px;margin:18px auto}#gcGameBody .grid button{min-height:68px;font-size:25px}#gcGameBody .sub{color:#d5c49b;line-height:1.8}body.gc-playing{overflow:hidden}";
-const st=document.createElement('style');st.textContent=css+"#gcGameBody .gc-round-panel{display:grid;grid-template-columns:1fr;gap:9px;max-width:390px;margin:18px auto 4px;padding:15px;border:1px solid #655027;border-radius:14px;background:#211a10;text-align:right}#gcGameBody .gc-round-panel label{color:#f2d78d;font-weight:700}#gcGameBody .gc-round-panel input,#gcGameBody .gc-round-panel select{width:100%;padding:11px;border-radius:9px;border:1px solid #806323;background:#100e0a;color:#fff;font-size:16px}#gcGameBody .gc-round-panel button{width:100%}#gcGameBody .gc-round-result{min-height:26px;color:#ffe39a;line-height:1.7;font-size:14px}@keyframes gcReelSpin{0%{transform:translateY(-10px) scale(.96);filter:blur(2px)}50%{transform:translateY(8px) scale(1.04);filter:blur(1px)}100%{transform:translateY(0) scale(1);filter:none}}#gcGameBody .big.gc-spinning{animation:gcReelSpin .22s linear infinite;color:#ffe39a;text-shadow:0 0 20px #d9a72c}#gcGameBody .gc-round-result.gc-error{color:#ffb2a8}@media(max-width:480px){#gcGameBody .grid{grid-template-columns:repeat(3,minmax(65px,85px))}#gcGameTop{gap:8px;flex-wrap:wrap}}";document.head.append(st);
+const slotCss=`
+#gcGameBody .gc-slot-machine{max-width:590px;margin:8px auto 20px;padding:16px;border:2px solid #c49a43;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#614015,#21140c 58%,#100c09);box-shadow:inset 0 0 28px #000,0 14px 38px #0009;position:relative;overflow:hidden}
+#gcGameBody .gc-slot-topline{display:flex;justify-content:space-between;align-items:center;color:#ffe7a0;font-size:12px;font-weight:1000;letter-spacing:2px;padding:0 4px 12px}
+#gcGameBody .gc-slot-reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px;border-radius:14px;background:linear-gradient(#090909,#282018 48%,#080808);border:2px solid #88672d;box-shadow:inset 0 0 18px #000}
+#gcGameBody .gc-slot-reel{height:clamp(76px,15vw,116px);display:grid;place-items:center;border-radius:9px;background:linear-gradient(100deg,#c5b58a,#fff4d2 18%,#d8c79b 50%,#fff1c9 82%,#a9956c);box-shadow:inset 0 0 10px #6c4b1d,0 2px 5px #000;overflow:hidden}
+#gcGameBody .gc-slot-reel span{font-size:clamp(34px,7vw,58px);filter:drop-shadow(0 3px 2px #5b3b18)}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span{animation:gcSymbolRoll .11s linear infinite}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(2) span{animation-delay:.04s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(3) span{animation-delay:.08s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(4) span{animation-delay:.12s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5) span{animation-delay:.16s}
+@keyframes gcSymbolRoll{0%{transform:translateY(-45px);filter:blur(3px)}100%{transform:translateY(45px);filter:blur(3px)}}
+#gcGameBody .gc-slot-payline{color:#f8d875;font-size:10px;font-weight:900;letter-spacing:3px;padding:8px}
+#gcGameBody .gc-slot-outcome{min-height:44px;display:grid;place-items:center;color:#ffe69b;font-weight:1000;font-size:clamp(17px,4vw,25px);text-shadow:0 0 16px #f2b93f;padding:8px}
+#gcGameBody .gc-slot-machine.gc-win{box-shadow:inset 0 0 28px #000,0 0 34px #e4b74788;border-color:#ffe18a}
+#gcGameBody .gc-slot-machine.gc-win .gc-slot-outcome{color:#fff4bf}
+`;
+const st=document.createElement('style');st.textContent=css+slotCss+"#gcGameBody .gc-round-panel{display:grid;grid-template-columns:1fr;gap:9px;max-width:390px;margin:18px auto 4px;padding:15px;border:1px solid #655027;border-radius:14px;background:#211a10;text-align:right}#gcGameBody .gc-round-panel label{color:#f2d78d;font-weight:700}#gcGameBody .gc-round-panel input,#gcGameBody .gc-round-panel select{width:100%;padding:11px;border-radius:9px;border:1px solid #806323;background:#100e0a;color:#fff;font-size:16px}#gcGameBody .gc-round-panel button{width:100%}#gcGameBody .gc-round-result{min-height:26px;color:#ffe39a;line-height:1.7;font-size:14px}@keyframes gcReelSpin{0%{transform:translateY(-10px) scale(.96);filter:blur(2px)}50%{transform:translateY(8px) scale(1.04);filter:blur(1px)}100%{transform:translateY(0) scale(1);filter:none}}#gcGameBody .big.gc-spinning{animation:gcReelSpin .22s linear infinite;color:#ffe39a;text-shadow:0 0 20px #d9a72c}#gcGameBody .gc-round-result.gc-error{color:#ffb2a8}@media(max-width:480px){#gcGameBody .grid{grid-template-columns:repeat(3,minmax(65px,85px))}#gcGameTop{gap:8px;flex-wrap:wrap}}";document.head.append(st);
 const cats=[
 ['🎰 ألعاب السلوتس',['Lion Megaways Gold|slot_lion|🦁','Sugar Rush Carnival|slot_candy|🍬','Thunder Gods Reels|slot_olympus|⚡','Ocean Treasure Hunt|slot_fishing|🐠','Starlight Empress|slot_star|🌟','Puppy Gold Parade|slot_dogs|🐶','Golden Scroll|slot_book|📜','Fruit Blaze 7|slot_fruits|🍒','Lady Fortune Deluxe|slot_lady|👑','Dragonfire Riches|slot_dragon|🐉','Emerald Jungle Quest|slot_jungle|🌴','Moonlit Mysteries|slot_moon|🌙','Vault of Fortune|slot_vault|💰','Golden Classic Reels|slots|🎰']],
 ['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
@@ -23,7 +40,16 @@ function open(name,key){
  const h=document.createElement('h2');h.textContent=name;
  const p=document.createElement('p');p.className='sub';p.textContent='جولة بالنقاط الافتراضية. النتيجة والمضاعف والرصيد تصدر من الخادم، ولا تعتمد على حركة بصرية منفصلة.';
  const box=document.createElement('div');box.className='panel';body.append(h,p,box);
- const big=document.createElement('div');big.className='big';big.textContent=isSlot?'🎰 🎰 🎰':({roulette:'🎡',dice:'🎲',coinflip:'🪙',wheel:'🎡',keno:'🎯'}[type]||'🎮');box.append(big);
+ let big;
+ if(isSlot){
+  const machine=document.createElement('div');machine.className='gc-slot-machine';machine.dataset.skin=key;
+  const top=document.createElement('div');top.className='gc-slot-topline';top.innerHTML='<span>GOLDEN JACKPOT</span><span>★ ★ ★</span>';
+  const reels=document.createElement('div');reels.className='gc-slot-reels';
+  ['🍒','🔔','7️⃣','💎','👑'].forEach((symbol,i)=>{const reel=document.createElement('div');reel.className='gc-slot-reel';const glyph=document.createElement('span');glyph.textContent=symbol;glyph.dataset.reel=String(i);reel.append(glyph);reels.append(reel);});
+  const payline=document.createElement('div');payline.className='gc-slot-payline';payline.textContent='━  PAYLINE  ━';
+  const outcome=document.createElement('div');outcome.className='gc-slot-outcome';outcome.textContent='اختر قيمة الرهان واضغط للعب';
+  machine.append(top,reels,payline,outcome);box.append(machine);big=outcome;
+ }else{big=document.createElement('div');big.className='big';big.textContent=({roulette:'🎡',dice:'🎲',coinflip:'🪙',wheel:'🎡',keno:'🎯'}[type]||'🎮');box.append(big);}
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='الرهان بالنقاط الافتراضية';
  const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','عدد النقاط');
@@ -38,17 +64,17 @@ function open(name,key){
   const amount=Number(bet.value);
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){result.textContent='أدخل رهانا صحيحا بين 1 ومليون نقطة.';return;}
   if(typeof client==='undefined'){result.textContent='خدمة الحساب غير متاحة حاليا.';return;}
-  play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';big.classList.add('gc-spinning');
+  play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){box.querySelector('.gc-slot-machine')?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
   try{
    const {data,error}=await client.rpc('play_casino_round',{p_game:type,p_bet:amount,p_choice:choices.length?choice.value:null});
    if(error){result.classList.add('gc-error');result.textContent=error.message.includes('Insufficient points')?'رصيدك لا يكفي لهذا الرهان.':error.message;return;}
    if(!data||typeof data.balance!=='number'){result.classList.add('gc-error');result.textContent='لم تصل نتيجة صحيحة من الخادم. حدّث الصفحة وحاول مجدداً.';return;}
-   big.textContent=data.outcome||'انتهت الجولة';
+   if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.remove('gc-spinning');machine.classList.toggle('gc-win',Number(data.payout)>amount);machine.querySelectorAll('.gc-slot-reel span').forEach((node,i)=>node.textContent=['✦','7️⃣','💎','👑','✦'][i]);box.querySelector('.gc-slot-outcome').textContent=data.outcome||'انتهت الجولة';}else big.textContent=data.outcome||'انتهت الجولة';
    result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد '+Number(data.balance).toLocaleString('en-US')+' نقطة';
    const balance=document.getElementById('balance');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
    document.dispatchEvent(new CustomEvent('gc:round-complete'));
   }catch(err){result.classList.add('gc-error');result.textContent='تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مجدداً.';}
-  finally{big.classList.remove('gc-spinning');play.disabled=false;}
+  finally{if(isSlot)box.querySelector('.gc-slot-machine')?.classList.remove('gc-spinning');else big.classList.remove('gc-spinning');play.disabled=false;}
  });
 }
 function close(){stage.hidden=true;document.body.classList.remove('gc-playing');card.scrollIntoView({behavior:'smooth',block:'start'});}
