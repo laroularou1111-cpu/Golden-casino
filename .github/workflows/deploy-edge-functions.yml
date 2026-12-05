@@ -34,6 +34,6 @@ jobs:
             if [ -f "${function_dir}index.ts" ]; then
               function_name="$(basename "$function_dir")"
               echo "Deploying $function_name"
-              supabase functions deploy "$function_name" --project-ref "$SUPABASE_PROJECT_REF"
+              supabase functions deploy "$function_name" --project-ref "$SUPABASE_PROJECT_REF" --yes
             fi
           done
