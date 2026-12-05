@@ -82,7 +82,9 @@
       let chosen='';
       area.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{chosen=b.dataset.color;document.getElementById('rouletteResult').textContent='اختيارك: '+chosen;});
       document.getElementById('roll').onclick=()=>{
-        const n=rand(37), color=n===0?'أخضر':n%2?'أحمر':'أسود';
+        const n=rand(37);
+        const redNumbers=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+        const color=n===0?'أخضر':redNumbers.includes(n)?'أحمر':'أسود';
         document.getElementById('rouletteResult').textContent='النتيجة: '+n+' — '+color+(chosen?' — '+(chosen===color?'اختيار صحيح ✓':'اختيار غير مطابق'):'');
       };
     } else if(game==='blackjack'){
@@ -123,10 +125,9 @@
     } else if(game==='plinko'){
       show(title('💎 Plinko')+'<div class="game-result" id="plinkoResult">أسقط الكرة وشاهد أين تستقر</div><div class="plinko-board">'+Array.from({length:7},()=>'<span>•</span>').join('')+'</div><div class="game-controls"><button class="primary" id="dropBall">أسقط الكرة</button></div>'+note);
       document.getElementById('dropBall').onclick=()=>{
-        let path='',pos=0;
-        for(let i=0;i<7;i++){const right=rand(2);pos+=right;path+=right?'↘ ':'↙ ';}
+        let path='',slot=0;
+        for(let i=0;i<6;i++){const right=rand(2);slot+=right;path+=right?'↘ ':'↙ ';}
         const multipliers=['x5','x2','x1','x0.5','x1','x2','x5'];
-        const slot=Math.max(0,Math.min(6,Math.round(pos/2)));
         document.getElementById('plinkoResult').textContent=path+' — الخانة '+(slot+1)+' — '+multipliers[slot];
       };
     } else if(game==='poker'){
