@@ -56,6 +56,7 @@ const cats=[
 ['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
 ['💎 ألعاب سريعة',['Lucky Dice|dice|🎲','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','Golden Keno|keno|🎯']]
 ];
+// Roulette supports red/black/green and even/odd; all round settlement stays server-side.
 // Only expose games that have an implemented round handler. Table games use
 // server-calculated demo rounds; advanced variants are deliberately not advertised.
 row.replaceChildren();row.classList.add('casino-categories');
