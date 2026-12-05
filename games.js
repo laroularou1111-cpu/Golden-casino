@@ -19,8 +19,11 @@
   if (!games) return;
   games.querySelector('p').textContent = 'سبع ألعاب متاحة للتجربة المجانية. لا يتم خصم أو إضافة نقاط إلى رصيد الحساب.';
   const names = [
-    ['🎰 Slots','slots'],['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],
-    ['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['♠️ Poker','poker']
+    ['🎰 Slots Classic','slots'],['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],
+    ['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['♠️ Poker','poker'],
+    ['🍬 Candy Burst','slot_candy'],['⚡ Olympus Gems','slot_olympus'],['🎣 Fishing Fortune','slot_fishing'],
+    ['🌟 Star Queen','slot_star'],['🐶 Lucky Dogs','slot_dogs'],['📖 Pharaoh Book','slot_book'],
+    ['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady']
   ];
   const buttonRow = games.querySelector('.row');
   buttonRow.replaceChildren();
@@ -42,7 +45,33 @@
 
   games.querySelectorAll('button[data-game]').forEach(btn => btn.addEventListener('click', () => {
     const game=btn.dataset.game;
-    if(game==='slots'){
+    if(game.startsWith('slot_')){
+      const themes={
+        slot_candy:{name:'🍬 Candy Burst',symbols:['🍬','🍭','🍇','🍉','⭐','💎'],bonus:'🍬'},
+        slot_olympus:{name:'⚡ Olympus Gems',symbols:['⚡','👑','🏛️','💎','🔱','⭐'],bonus:'⚡'},
+        slot_fishing:{name:'🎣 Fishing Fortune',symbols:['🐟','🦀','🐠','🪙','⚓','💎'],bonus:'🪙'},
+        slot_star:{name:'🌟 Star Queen',symbols:['🌟','👑','🌙','💎','✨','🔮'],bonus:'🌟'},
+        slot_dogs:{name:'🐶 Lucky Dogs',symbols:['🐶','🦴','🏠','🐾','💎','⭐'],bonus:'🐶'},
+        slot_book:{name:'📖 Pharaoh Book',symbols:['📖','𓂀','👑','🏺','💎','☀️'],bonus:'📖'},
+        slot_fruits:{name:'🍒 Hot Fruits',symbols:['🍒','🍋','🍉','🍇','🔔','7️⃣'],bonus:'7️⃣'},
+        slot_lady:{name:'👑 Lucky Lady',symbols:['👑','💃','🌹','💍','⭐','💎'],bonus:'👑'}
+      };
+      const cfg=themes[game];
+      let free=0;
+      const spin=()=>{
+        const grid=Array.from({length:3},()=>Array.from({length:5},()=>cfg.symbols[rand(cfg.symbols.length)]));
+        const line=grid[1];
+        const counts={};line.forEach(s=>counts[s]=(counts[s]||0)+1);
+        const best=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+        const scatters=grid.flat().filter(s=>s===cfg.bonus).length;
+        const win=best[1]>=3;
+        if(scatters>=4)free+=5;
+        const gridHtml=grid.map(row=>'<div class="cards" style="padding:3px;font-size:25px">'+row.join('　')+'</div>').join('');
+        show(title(cfg.name)+'<div id="slotGrid">'+gridHtml+'</div><div class="game-result">'+(win?'🎉 '+best[0]+' × '+best[1]+' — ربح تجريبي!':'لا يوجد تطابق على الخط الأوسط هذه المرة.')+'<br>'+(scatters>=4?'🎁 '+scatters+' رموز مكافأة: +5 جولات مجانية!':'رموز المكافأة: '+scatters+'/4')+'<br>الجولات المجانية المتبقية: '+free+'</div><div class="game-controls"><button class="primary" id="themeSpin">لفّ البكرات</button></div>'+note);
+        document.getElementById('themeSpin').onclick=()=>{if(free>0)free--;spin();};
+      };
+      spin();
+    } else if(game==='slots'){
       show(title('🎰 ماكينة الحظ')+'<div class="game-result" id="slotResult">🍒　⭐　🔔</div><div class="game-controls"><button class="primary" id="spin">لفّ البكرات</button></div>'+note);
       document.getElementById('spin').onclick=()=>{
         const result=Array.from({length:3},()=>symbols[rand(symbols.length)]);
