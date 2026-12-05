@@ -235,7 +235,7 @@ begin
   if v_points < p_bet then raise exception 'Insufficient points'; end if;
 
   if p_game = 'slots' then
-    -- Server-authoritative 5x3 slot grid. Five fixed paylines; client only renders results.
+    -- Server-authoritative 5x3 slot grid. Ten fixed paylines; client only renders results.
     for i in 1..3 loop
       for j in 1..5 loop
         v_symbol_roll := 1 + floor(random()*100)::integer;
