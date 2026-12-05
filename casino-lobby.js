@@ -17,7 +17,9 @@
   const artMap={'slot_lion':['🦁',' #8d4a13','#28130e'],'slot_dragon':['🐉','#8c251d','#1c101a'],'slot_olympus':['⚡','#3b5b94','#141b38'],'slot_fishing':['🐠','#14677a','#10243c'],'slot_candy':['🍭','#9a326d','#35152f'],'slot_star':['🌟','#594c9d','#191634'],'slot_dogs':['🐶','#986326','#32200d'],'slot_book':['📜','#98732c','#32200d'],'slot_fruits':['🍒','#a33235','#30151d'],'slot_lady':['👑','#75529c','#24152f'],'slot_jungle':['🌴','#26704d','#10271e'],'slot_moon':['🌙','#405b8e','#141b36'],'slot_vault':['💰','#9b7725','#33230c'],'slots':['🎰','#8a6326','#25180c'],'roulette':['🎡','#246d54','#10241d'],'blackjack':['🃏','#384f83','#151d35'],'poker':['♠️','#3c4c70','#151c2d'],'mines':['💣','#80533a','#281a18'],'dice':['🎲','#416f7b','#14272d'],'plinko':['💎','#39778a','#142532']};
   games.querySelectorAll('button[data-game]').forEach(btn=>{
    const key=btn.dataset.game, art=artMap[key]||['🎮','#69512b','#1b1a20'];
-   const label=btn.textContent.replace(/\s*العب الآن\s*/,'').trim();
+   const originalLabel=btn.textContent.replace(/\s*العب الآن\s*/,'').trim();
+   const nameMap={slot_lion:'Lion Megaways Gold',slot_candy:'Sugar Rush Carnival',slot_olympus:'Thunder Gods Reels',slot_fishing:'Ocean Treasure Hunt',slot_star:'Starlight Empress',slot_dogs:'Puppy Gold Parade',slot_book:'Ra’s Golden Scroll',slot_fruits:'Fruit Blaze 7',slot_lady:'Lady Fortune Deluxe',slot_dragon:'Dragonfire Riches',slot_jungle:'Emerald Jungle Quest',slot_moon:'Moonlit Mysteries',slot_vault:'Vault of Fortune',slots:'Golden Classic Reels',roulette:'Golden Roulette',blackjack:'Royal Blackjack',poker:'Royal Poker',mines:'Diamond Mines',dice:'Lucky Dice',plinko:'Gem Drop Plinko'};
+   const label=nameMap[key]||originalLabel;
    btn.dataset.art=art[0];btn.style.setProperty('--art1',art[1]);btn.style.setProperty('--art2',art[2]);
    btn.innerHTML='<span class="gc-play">PLAY</span><span class="gc-game-name"></span><span class="gc-game-meta">DEMO · FREE PLAY</span>';
    btn.querySelector('.gc-game-name').textContent=label;
