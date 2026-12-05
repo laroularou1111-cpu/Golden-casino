@@ -167,10 +167,11 @@
         return 0;
       };
       const start=()=>{
-        const player=deal(),dealer=deal(),p=nameHand(player),d=nameHand(dealer);
-        const order=['أعلى ورقة','زوج','زوجان','ثلاثة متشابهة','تسلسل','فلاش','فل هاوس','أربع أوراق متشابهة','تسلسل من نفس النوع'];
-        const result=order.indexOf(p)>order.indexOf(d)?'🎉 فزت!':order.indexOf(p)<order.indexOf(d)?'الموزّع فاز':'تعادل';
-        show(title('♠️ Poker — خمس أوراق')+'<div class="cards">أوراقك<br>'+player.map(c=>ranks[c.r-2]+c.s).join('　')+'</div><div class="game-result">يدك: '+p+'<br>يد الموزّع: '+d+'<br>'+result+'</div><div class="game-controls"><button class="primary" id="pokerAgain">جولة جديدة</button></div>'+note);
+        const player=deal(),dealer=deal(),p=evaluate(player),d=evaluate(dealer);
+        const outcome=compare(p,d);
+        const result=outcome>0?'🎉 فزت!':outcome<0?'الموزّع فاز':'تعادل';
+        const cards=hand=>hand.map(c=>ranks[c.r-2]+c.s).join('　');
+        show(title('♠️ Poker — خمس أوراق')+'<div class="cards">أوراقك<br>'+cards(player)+'</div><div class="cards">أوراق الموزّع<br>'+cards(dealer)+'</div><div class="game-result">يدك: '+p.name+'<br>يد الموزّع: '+d.name+'<br>'+result+'</div><div class="game-controls"><button class="primary" id="pokerAgain">جولة جديدة</button></div>'+note);
         document.getElementById('pokerAgain').onclick=start;
       };
       start();
