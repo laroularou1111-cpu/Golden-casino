@@ -155,7 +155,7 @@ begin
   end if;
 
   if p_user_id is null or p_points is null
-     or p_points < 0 or p_points > 1000000 then
+     or p_points < 0 or p_points > 1000000000 then
     raise exception 'Invalid player or points amount';
   end if;
 
