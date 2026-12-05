@@ -132,22 +132,39 @@
       };
     } else if(game==='poker'){
       const suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-      const deal=()=>Array.from({length:5},()=>({r:rand(13)+2,s:suits[rand(4)]}));
-      const nameHand=hand=>{
+      const deal=()=>{
+        const deck=Array.from({length:52},(_,i)=>({r:i%13+2,s:suits[Math.floor(i/13)]}));
+        for(let i=deck.length-1;i>0;i--){const j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}
+        return deck.slice(0,5);
+      };
+      const evaluate=hand=>{
         const counts={};hand.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
-        const vals=Object.values(counts).sort((a,b)=>b-a);
+        const groups=Object.entries(counts).map(([r,n])=>({r:Number(r),n})).sort((a,b)=>b.n-a.n||b.r-a.r);
         const flush=hand.every(c=>c.s===hand[0].s);
         const nums=hand.map(c=>c.r).sort((a,b)=>a-b);
-        const straight=nums.every((v,i)=>i===0||v===nums[i-1]+1)||(nums.join(',')==='2,3,4,5,14');
-        if(straight&&flush)return 'تسلسل من نفس النوع';
-        if(vals[0]===4)return 'أربع أوراق متشابهة';
-        if(vals[0]===3&&vals[1]===2)return 'فل هاوس';
-        if(flush)return 'فلاش';
-        if(straight)return 'تسلسل';
-        if(vals[0]===3)return 'ثلاثة متشابهة';
-        if(vals[0]===2&&vals[1]===2)return 'زوجان';
-        if(vals[0]===2)return 'زوج';
-        return 'أعلى ورقة';
+        const unique=[...new Set(nums)];
+        let straightHigh=0;
+        if(unique.length===5){
+          if(unique[4]-unique[0]===4)straightHigh=unique[4];
+          else if(unique.join(',')==='2,3,4,5,14')straightHigh=5;
+        }
+        if(straightHigh&&flush)return {rank:8,tie:[straightHigh],name:'تسلسل من نفس النوع'};
+        if(groups[0].n===4)return {rank:7,tie:[groups[0].r,groups[1].r],name:'أربع أوراق متشابهة'};
+        if(groups[0].n===3&&groups[1].n===2)return {rank:6,tie:[groups[0].r,groups[1].r],name:'فل هاوس'};
+        if(flush)return {rank:5,tie:nums.slice().sort((a,b)=>b-a),name:'فلاش'};
+        if(straightHigh)return {rank:4,tie:[straightHigh],name:'تسلسل'};
+        if(groups[0].n===3)return {rank:3,tie:[groups[0].r,...groups.slice(1).map(g=>g.r).sort((a,b)=>b-a)],name:'ثلاثة متشابهة'};
+        if(groups[0].n===2&&groups[1].n===2)return {rank:2,tie:[Math.max(groups[0].r,groups[1].r),Math.min(groups[0].r,groups[1].r),groups[2].r],name:'زوجان'};
+        if(groups[0].n===2)return {rank:1,tie:[groups[0].r,...groups.slice(1).map(g=>g.r).sort((a,b)=>b-a)],name:'زوج'};
+        return {rank:0,tie:nums.slice().sort((a,b)=>b-a),name:'أعلى ورقة'};
+      };
+      const compare=(a,b)=>{
+        if(a.rank!==b.rank)return a.rank>b.rank?1:-1;
+        for(let i=0;i<Math.max(a.tie.length,b.tie.length);i++){
+          const x=a.tie[i]||0,y=b.tie[i]||0;
+          if(x!==y)return x>y?1:-1;
+        }
+        return 0;
       };
       const start=()=>{
         const player=deal(),dealer=deal(),p=nameHand(player),d=nameHand(dealer);
