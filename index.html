@@ -146,10 +146,17 @@ el('firstAdminBtn').addEventListener('click', async () => {
     return;
   }
   setBusy(true);
-  const email = await usernameEmail(username);
-  const { data, error } = await client.auth.signUp({
-    email, password, options: { data: { username } }
-  });
+  let data, error;
+  try {
+    const email = await usernameEmail(username);
+    ({ data, error } = await client.auth.signUp({
+      email, password, options: { data: { username } }
+    }));
+  } catch (err) {
+    setBusy(false);
+    showMessage('authMessage', 'تعذّر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.');
+    return;
+  }
   setBusy(false);
   if (error) {
     showMessage('authMessage', 'تعذّر إنشاء الحساب: ' + error.message);
@@ -172,8 +179,15 @@ el('loginBtn').addEventListener('click', async () => {
     return;
   }
   setBusy(true);
-  const email = await usernameEmail(username);
-  const { error } = await client.auth.signInWithPassword({ email, password });
+  let error;
+  try {
+    const email = await usernameEmail(username);
+    ({ error } = await client.auth.signInWithPassword({ email, password }));
+  } catch (err) {
+    setBusy(false);
+    showMessage('authMessage', 'تعذّر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.');
+    return;
+  }
   setBusy(false);
   if (error) {
     showMessage('authMessage', 'تعذّر الدخول. تأكد من اسم المستخدم وكلمة السر.');
