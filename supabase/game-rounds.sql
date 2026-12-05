@@ -38,14 +38,14 @@ begin
   if p_game = 'slots' then
     v_roll := floor(random()*100)::integer;
     if v_roll = 0 then v_multiplier := 10;
-    elsif v_roll < 6 then v_multiplier := 4;
-    elsif v_roll < 21 then v_multiplier := 2;
+    elsif v_roll < 5 then v_multiplier := 4;
+    elsif v_roll < 18 then v_multiplier := 2;
     elsif v_roll < 46 then v_multiplier := 1;
     else v_multiplier := 0;
     end if;
     v_outcome := case when v_multiplier >= 4 then 'جائزة كبيرة!' when v_multiplier >= 1 then 'فوز!' else 'لم تربح هذه الجولة' end;
   elsif p_game = 'roulette' then
-    if p_choice not in ('red','black','green') then raise exception 'Choose red, black, or green'; end if;
+    if p_choice is null or p_choice not in ('red','black','green') then raise exception 'Choose red, black, or green'; end if;
     v_roll := floor(random()*37)::integer;
     if v_roll = 0 then
       v_outcome := '0 · أخضر';
@@ -55,12 +55,12 @@ begin
       if (p_choice = 'red' and v_roll % 2 = 1) or (p_choice = 'black' and v_roll % 2 = 0) then v_multiplier := 2; end if;
     end if;
   elsif p_game = 'dice' then
-    if p_choice not in ('high','low') then raise exception 'Choose high or low'; end if;
+    if p_choice is null or p_choice not in ('high','low') then raise exception 'Choose high or low'; end if;
     v_roll := 1 + floor(random()*6)::integer;
     v_outcome := 'نتيجة النرد: ' || v_roll::text;
     if (p_choice = 'high' and v_roll >= 4) or (p_choice = 'low' and v_roll <= 3) then v_multiplier := 2; end if;
   elsif p_game = 'coinflip' then
-    if p_choice not in ('heads','tails') then raise exception 'Choose heads or tails'; end if;
+    if p_choice is null or p_choice not in ('heads','tails') then raise exception 'Choose heads or tails'; end if;
     v_roll := floor(random()*2)::integer;
     v_outcome := case when v_roll = 0 then 'وجه' else 'ظهر' end;
     if (p_choice = 'heads' and v_roll = 0) or (p_choice = 'tails' and v_roll = 1) then v_multiplier := 2; end if;
