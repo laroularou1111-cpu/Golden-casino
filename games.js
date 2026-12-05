@@ -6,6 +6,11 @@ const slotCss=`
 #gcGameBody .gc-slot-machine{max-width:590px;margin:8px auto 20px;padding:16px;border:2px solid #c49a43;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#614015,#21140c 58%,#100c09);box-shadow:inset 0 0 28px #000,0 14px 38px #0009;position:relative;overflow:hidden}
 #gcGameBody .gc-slot-topline{display:flex;justify-content:space-between;align-items:center;color:#ffe7a0;font-size:12px;font-weight:1000;letter-spacing:2px;padding:0 4px 12px}
 #gcGameBody .gc-slot-reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px;border-radius:14px;background:linear-gradient(#090909,#282018 48%,#080808);border:2px solid #88672d;box-shadow:inset 0 0 18px #000}
+#gcGameBody .gc-slot-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,clamp(56px,11vw,88px));gap:6px}
+#gcGameBody .gc-slot-grid .gc-slot-reel{height:auto;min-height:0}
+#gcGameBody .gc-slot-grid .gc-slot-reel span{font-size:clamp(25px,5.5vw,46px)}
+#gcGameBody .gc-slot-grid .gc-cell-win{background:linear-gradient(120deg,#fff3b0,#f5ca58 50%,#fff0a0);box-shadow:inset 0 0 15px #9b5b0b,0 0 13px #ffd34e;animation:gcWinCell .7s ease-in-out 3}
+@keyframes gcWinCell{50%{transform:scale(.94);filter:brightness(1.35)}}
 #gcGameBody .gc-slot-reel{height:clamp(76px,15vw,116px);display:grid;place-items:center;border-radius:9px;background:linear-gradient(100deg,#c5b58a,#fff4d2 18%,#d8c79b 50%,#fff1c9 82%,#a9956c);box-shadow:inset 0 0 10px #6c4b1d,0 2px 5px #000;overflow:hidden}
 #gcGameBody .gc-slot-reel span{font-size:clamp(34px,7vw,58px);filter:drop-shadow(0 3px 2px #5b3b18)}
 #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span{animation:gcSymbolRoll .11s linear infinite}
@@ -46,9 +51,10 @@ function open(name,key){
  if(isSlot){
   const machine=document.createElement('div');machine.className='gc-slot-machine';machine.dataset.skin=key;
   const top=document.createElement('div');top.className='gc-slot-topline';top.innerHTML='<span>GOLDEN JACKPOT</span><span>★ ★ ★</span>';
-  const reels=document.createElement('div');reels.className='gc-slot-reels';
-  ['🍒','🔔','7️⃣','💎','👑'].forEach((symbol,i)=>{const reel=document.createElement('div');reel.className='gc-slot-reel';const glyph=document.createElement('span');glyph.textContent=symbol;glyph.dataset.reel=String(i);reel.append(glyph);reels.append(reel);});
-  const payline=document.createElement('div');payline.className='gc-slot-payline';payline.textContent='━  PAYLINE  ━';
+  const reels=document.createElement('div');reels.className='gc-slot-reels gc-slot-grid';
+  const symbolSet=['🍒','🍋','🔔','🍇','7️⃣','💎','👑','🐉'];
+  for(let r=0;r<3;r++){for(let col=0;col<5;col++){const reel=document.createElement('div');reel.className='gc-slot-reel';reel.dataset.row=String(r);reel.dataset.col=String(col);const glyph=document.createElement('span');glyph.textContent=symbolSet[(r*3+col)%symbolSet.length];reel.append(glyph);reels.append(reel);}}
+  const payline=document.createElement('div');payline.className='gc-slot-payline';payline.textContent='5 خطوط ربح · 3 صفوف';
   const outcome=document.createElement('div');outcome.className='gc-slot-outcome';outcome.textContent='اختر قيمة الرهان واضغط للعب';
   machine.append(top,reels,payline,outcome);box.append(machine);big=outcome;
  }else{big=document.createElement('div');big.className='big gc-game-'+type;big.textContent=({roulette:'🎡\nROULETTE',dice:'🎲\nDICE',coinflip:'🪙\nCOIN FLIP',wheel:'🎡\nLUCKY WHEEL',keno:'🎯\nKENO'}[type]||'🎮');box.append(big);}
@@ -71,7 +77,7 @@ function open(name,key){
    const {data,error}=await client.rpc('play_casino_round',{p_game:type,p_bet:amount,p_choice:choices.length?choice.value:null});
    if(error){result.classList.add('gc-error');result.textContent=error.message.includes('Insufficient points')?'رصيدك لا يكفي لهذا الرهان.':error.message;return;}
    if(!data||typeof data.balance!=='number'){result.classList.add('gc-error');result.textContent='لم تصل نتيجة صحيحة من الخادم. حدّث الصفحة وحاول مجدداً.';return;}
-   if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.remove('gc-spinning');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols={cherry:'🍒',lemon:'🍋',bell:'🔔',grape:'🍇',seven:'7️⃣',diamond:'💎',crown:'👑',dragon:'🐉'};const landed=Array.isArray(data.symbols)&&data.symbols.length===5?data.symbols:null;machine.querySelectorAll('.gc-slot-reel span').forEach((node,i)=>node.textContent=landed?(symbols[landed[i]]||'❔'):'❔');const payline=box.querySelector('.gc-slot-payline');const matches=Number(data.matches)||0;payline.classList.toggle('gc-payline-hit',matches>=3);payline.textContent=matches>=3?'★ '+matches+'/5 رموز متطابقة ★':'━  PAYLINE  ━';box.querySelector('.gc-slot-outcome').textContent=data.outcome||'انتهت الجولة';}else{const outcome=data.outcome||'انتهت الجولة';if(type==='dice'){const m=outcome.match(/([1-6])/);big.textContent=m?'🎲\n'+['⚀','⚁','⚂','⚃','⚄','⚅'][Number(m[1])-1]+'\n'+outcome:outcome;}else if(type==='coinflip'){big.textContent=(outcome.includes('وجه')?'🪙\nوجه':'🪙\nظهر');}else big.textContent=outcome;}
+   if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.remove('gc-spinning');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols={cherry:'🍒',lemon:'🍋',bell:'🔔',grape:'🍇',seven:'7️⃣',diamond:'💎',crown:'👑',dragon:'🐉'};const grid=Array.isArray(data.grid)&&data.grid.length===3?data.grid:null;const wins=Array.isArray(data.winning_lines)?data.winning_lines.map(Number):[];machine.querySelectorAll('.gc-slot-reel').forEach(cell=>{const r=Number(cell.dataset.row),col=Number(cell.dataset.col),key=grid&&Array.isArray(grid[r])?grid[r][col]:null;cell.classList.toggle('gc-cell-win',wins.some(n=>{const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]][n-1];return lineRows&&lineRows[col]===r;}));cell.querySelector('span').textContent=symbols[key]||'❔';});const payline=box.querySelector('.gc-slot-payline');payline.classList.toggle('gc-payline-hit',wins.length>0);payline.textContent=wins.length?'★ خطوط رابحة: '+wins.join(' · ')+' ★':'5 خطوط ربح · لا يوجد تطابق';box.querySelector('.gc-slot-outcome').textContent=data.outcome||'انتهت الجولة';}else{const outcome=data.outcome||'انتهت الجولة';if(type==='dice'){const m=outcome.match(/([1-6])/);big.textContent=m?'🎲\n'+['⚀','⚁','⚂','⚃','⚄','⚅'][Number(m[1])-1]+'\n'+outcome:outcome;}else if(type==='coinflip'){big.textContent=(outcome.includes('وجه')?'🪙\nوجه':'🪙\nظهر');}else big.textContent=outcome;}
    result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد '+Number(data.balance).toLocaleString('en-US')+' نقطة';
    const balance=document.getElementById('balance');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
    document.dispatchEvent(new CustomEvent('gc:round-complete'));
