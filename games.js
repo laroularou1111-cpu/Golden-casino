@@ -22,6 +22,13 @@ const slotCss=`
 @keyframes gcSymbolRoll{0%{transform:translateY(-45px);filter:blur(3px)}100%{transform:translateY(45px);filter:blur(3px)}}
 #gcGameBody .gc-slot-payline{color:#f8d875;font-size:10px;font-weight:900;letter-spacing:3px;padding:8px}
 #gcGameBody .gc-slot-outcome{min-height:44px;display:grid;place-items:center;color:#ffe69b;font-weight:1000;font-size:clamp(17px,4vw,25px);text-shadow:0 0 16px #f2b93f;padding:8px}
+#gcGameBody .gc-slot-paytable{max-width:590px;margin:12px auto;color:#f5dfaa;text-align:right;border:1px solid #6e5529;border-radius:12px;background:#15100b;overflow:hidden}
+#gcGameBody .gc-slot-paytable summary{padding:12px 14px;cursor:pointer;font-weight:900;color:#f8dc8d}
+#gcGameBody .gc-paytable-wrap{overflow-x:auto;padding:0 8px 10px}
+#gcGameBody .gc-slot-paytable table{width:100%;border-collapse:collapse;font-size:13px;text-align:center;white-space:nowrap}
+#gcGameBody .gc-slot-paytable th,#gcGameBody .gc-slot-paytable td{padding:8px 6px;border-bottom:1px solid #49391d}
+#gcGameBody .gc-slot-paytable th{color:#ffe6a0;background:#2a2012}
+#gcGameBody .gc-slot-paytable td:first-child{font-size:20px}
 #gcGameBody .gc-slot-machine.gc-win{box-shadow:inset 0 0 28px #000,0 0 34px #e4b74788;border-color:#ffe18a}
 #gcGameBody .gc-slot-machine.gc-win .gc-slot-outcome{color:#fff4bf}
 #gcGameBody .gc-slot-payline.gc-payline-hit{color:#fff4b8;text-shadow:0 0 12px #ffd34e;font-size:13px;animation:gcPaylinePulse .65s ease-in-out 3}
@@ -57,7 +64,14 @@ function open(name,key){
   for(let r=0;r<3;r++){for(let col=0;col<5;col++){const reel=document.createElement('div');reel.className='gc-slot-reel';reel.dataset.row=String(r);reel.dataset.col=String(col);const glyph=document.createElement('span');glyph.textContent=symbolSet[(r*3+col)%symbolSet.length];reel.append(glyph);reels.append(reel);}}
   const payline=document.createElement('div');payline.className='gc-slot-payline';payline.textContent='5 خطوط ربح · 3 صفوف';
   const outcome=document.createElement('div');outcome.className='gc-slot-outcome';outcome.textContent='اختر قيمة الرهان واضغط للعب';
-  machine.append(top,reels,payline,outcome);box.append(machine);big=outcome;
+  machine.append(top,reels,payline,outcome);box.append(machine);
+  const paytable=document.createElement('details');paytable.className='gc-slot-paytable';
+  const paySummary=document.createElement('summary');paySummary.textContent='جدول الجوائز · اضغط للعرض';
+  const payWrap=document.createElement('div');payWrap.className='gc-paytable-wrap';
+  const payTable=document.createElement('table');payTable.innerHTML='<thead><tr><th>الرمز</th><th>3 متطابقة</th><th>4 متطابقة</th><th>5 متطابقة</th></tr></thead>';
+  const payBody=document.createElement('tbody');
+  [['🍒','×2','×5','×10'],['🍋','×3','×8','×20'],['🔔','×4','×12','×40'],['🍇','×5','×20','×75'],['7️⃣','×8','×40','×150'],['💎','×12','×80','×300'],['👑','×20','×150','×500'],['🐉','×30','×250','×1000']].forEach(values=>{const tr=document.createElement('tr');values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});payBody.append(tr);});
+  payTable.append(payBody);payWrap.append(payTable);paytable.append(paySummary,payWrap);box.append(paytable);big=outcome;
  }else{big=document.createElement('div');big.className='big gc-game-'+type;big.textContent=({roulette:'🎡\nROULETTE',dice:'🎲\nDICE',coinflip:'🪙\nCOIN FLIP',wheel:'🎡\nLUCKY WHEEL',keno:'🎯\nKENO'}[type]||'🎮');box.append(big);}
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='الرهان بالنقاط الافتراضية';
