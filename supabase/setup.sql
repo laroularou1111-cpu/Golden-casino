@@ -263,6 +263,9 @@ begin
   if p_game = 'baccarat' and (p_choice is null or p_choice not in ('player','banker','tie')) then
     raise exception 'Choose player, banker, or tie';
   end if;
+  if p_game = 'poker' and (p_choice is null or p_choice not in ('player','dealer','tie')) then
+    raise exception 'Choose player, dealer, or tie';
+  end if;
 
   select points into v_points
   from public.profiles
@@ -478,13 +481,16 @@ begin
     elsif v_dealer_pairs = 1 then v_dealer_score := 100 + v_dealer_rank; v_dealer_hand := 'One Pair';
     else v_dealer_score := 0 + (select max(i) from generate_series(2,14) i where v_dealer_counts[i] > 0); v_dealer_hand := 'High Card'; end if;
     if v_player_score > v_dealer_score then
-      v_multiplier := 2;
-      v_outcome := 'Poker: ' || v_player_hand || ' · فوز على ' || v_dealer_hand;
+      v_outcome := 'Poker: يد اللاعب ' || v_player_hand || ' · يد الموزّع ' || v_dealer_hand || ' · فوز اللاعب';
+      if p_choice = 'player' then v_multiplier := 2; end if;
     elsif v_player_score = v_dealer_score then
-      v_multiplier := 1;
       v_outcome := 'Poker: تعادل · ' || v_player_hand;
+      if p_choice = 'tie' then v_multiplier := 9;
+      elsif p_choice in ('player','dealer') then v_multiplier := 1;
+      end if;
     else
-      v_outcome := 'Poker: ' || v_player_hand || ' · خسارة أمام ' || v_dealer_hand;
+      v_outcome := 'Poker: يد اللاعب ' || v_player_hand || ' · يد الموزّع ' || v_dealer_hand || ' · فوز الموزّع';
+      if p_choice = 'dealer' then v_multiplier := 2; end if;
     end if;
   elsif p_game = 'baccarat' then
     v_player_total := 0;
