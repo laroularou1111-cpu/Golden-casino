@@ -46,6 +46,7 @@ function open(name,key){
    big.textContent=data.outcome||'انتهت الجولة';
    result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد '+Number(data.balance).toLocaleString('en-US')+' نقطة';
    const balance=document.getElementById('balance');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
+   document.dispatchEvent(new CustomEvent('gc:round-complete'));
   }catch(err){result.classList.add('gc-error');result.textContent='تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مجدداً.';}
   finally{big.classList.remove('gc-spinning');play.disabled=false;}
  });
