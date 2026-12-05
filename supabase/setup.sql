@@ -260,6 +260,9 @@ begin
   if p_game is null or p_game not in ('slots','roulette','dice','coinflip','wheel','keno','blackjack','poker','baccarat') then
     raise exception 'Unsupported game';
   end if;
+  if p_game = 'baccarat' and (p_choice is null or p_choice not in ('player','banker','tie')) then
+    raise exception 'Choose player, banker, or tie';
+  end if;
 
   select points into v_points
   from public.profiles
@@ -524,13 +527,16 @@ begin
       end if;
     end if;
     if v_player_total > v_dealer_total then
-      v_multiplier := 2;
       v_outcome := 'Baccarat: اللاعب ' || v_player_total || ' · الموزّع ' || v_dealer_total || ' · فوز اللاعب';
+      if p_choice = 'player' then v_multiplier := 2; end if;
     elsif v_player_total = v_dealer_total then
-      v_multiplier := 8;
       v_outcome := 'Baccarat: تعادل ' || v_player_total;
+      if p_choice = 'tie' then v_multiplier := 9;
+      elsif p_choice in ('player','banker') then v_multiplier := 1;
+      end if;
     else
       v_outcome := 'Baccarat: اللاعب ' || v_player_total || ' · الموزّع ' || v_dealer_total || ' · فوز الموزّع';
+      if p_choice = 'banker' then v_multiplier := 1.95; end if;
     end if;
   elsif p_game = 'wheel' then
     v_roll := floor(random()*100)::integer;
