@@ -32,3 +32,19 @@ jobs:
             console.log(`Inline script ${index + 1}: syntax OK`);
           });
           NODE
+      - name: Check account and points security guards
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const edge = fs.readFileSync('supabase/functions/admin-create-player/index.ts', 'utf8');
+          const sql = fs.readFileSync('supabase/setup.sql', 'utf8');
+          if (html.includes('claim_first_casino_admin')) throw new Error('Public admin claim must not be present in the frontend');
+          if (!html.includes('/^[\\p{L}\\p{N}_.-]+$/u')) throw new Error('Frontend username validation is missing');
+          if (!edge.includes('/^[\\p{L}\\p{N}_.-]+$/u')) throw new Error('Edge username validation is missing');
+          if (!sql.includes('drop function if exists public.claim_first_casino_admin();')) throw new Error('Legacy public admin claim function must be removed');
+          if (!sql.includes('grant execute on function public.play_casino_round(text, integer, text) to authenticated;')) throw new Error('Authenticated game RPC grant is missing');
+          if (!sql.includes('revoke all on function public.play_casino_round(text, integer, text) from public, anon;')) throw new Error('Game RPC must be unavailable to public and anon');
+          if (!sql.includes('not (select public.is_casino_admin())')) throw new Error('Admin point update guard is missing');
+          console.log('Account and points security guards: OK');
+          NODE
