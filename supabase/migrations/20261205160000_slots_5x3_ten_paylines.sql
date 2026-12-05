@@ -1,0 +1,179 @@
+-- Golden Casino slot upgrade: 5x3 reels, ten paylines, server-calculated payouts.
+-- Apply this migration to the existing Supabase project before enabling the upgraded slots.
+
+create or replace function public.play_casino_round(
+  p_game text,
+  p_bet integer,
+  p_choice text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_points integer;
+  v_roll integer;
+  v_multiplier numeric(8,2) := 0;
+  v_payout integer := 0;
+  v_outcome text := '';
+  v_grid text[][] := array_fill('cherry'::text, ARRAY[3,5]);
+  v_symbol_roll integer;
+  v_symbol text;
+  v_symbol_multiplier numeric(8,2);
+  v_total_multiplier numeric(12,2) := 0;
+  v_matches integer := 0;
+  v_line_matches integer;
+  v_line_rows integer[] := array[1,1,1,1,1];
+  v_winning_lines integer[] := array[]::integer[];
+  v_new_points bigint;
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  if p_bet is null or p_bet < 1 or p_bet > 1000000 then
+    raise exception 'Bet must be between 1 and 1000000 points';
+  end if;
+  if p_game not in ('slots','roulette','dice','coinflip','wheel','keno') then
+    raise exception 'Unsupported game';
+  end if;
+
+  select points into v_points
+  from public.profiles
+  where id = v_uid
+  for update;
+
+  if v_points is null then raise exception 'Player profile not found'; end if;
+  if v_points < p_bet then raise exception 'Insufficient points'; end if;
+
+  if p_game = 'slots' then
+    -- Server-authoritative 5x3 slot grid. Five fixed paylines; client only renders results.
+    for i in 1..3 loop
+      for j in 1..5 loop
+        v_symbol_roll := 1 + floor(random()*100)::integer;
+        v_grid[i][j] := case
+          when v_symbol_roll <= 25 then 'cherry'
+          when v_symbol_roll <= 47 then 'lemon'
+          when v_symbol_roll <= 65 then 'bell'
+          when v_symbol_roll <= 79 then 'grape'
+          when v_symbol_roll <= 87 then 'seven'
+          when v_symbol_roll <= 93 then 'diamond'
+          when v_symbol_roll <= 97 then 'crown'
+          else 'dragon'
+        end;
+      end loop;
+    end loop;
+
+    for line_no in 1..10 loop
+      v_line_rows := case line_no
+        when 1 then array[1,1,1,1,1]
+        when 2 then array[2,2,2,2,2]
+        when 3 then array[3,3,3,3,3]
+        when 4 then array[1,2,3,2,1]
+        when 5 then array[3,2,1,2,3]
+        when 6 then array[1,1,2,3,3]
+        when 7 then array[3,3,2,1,1]
+        when 8 then array[2,1,1,1,2]
+        when 9 then array[2,3,3,3,2]
+        else array[1,2,2,2,1]
+      end;
+      v_symbol := v_grid[v_line_rows[1]][1];
+      v_line_matches := 1;
+      for j in 2..5 loop
+        if v_grid[v_line_rows[j]][j] = v_symbol then
+          v_line_matches := v_line_matches + 1;
+        else
+          exit;
+        end if;
+      end loop;
+      v_matches := greatest(v_matches, v_line_matches);
+      if v_line_matches >= 3 then
+        v_symbol_multiplier := case v_symbol
+          when 'cherry' then 2 when 'lemon' then 3 when 'bell' then 4
+          when 'grape' then 5 when 'seven' then 8 when 'diamond' then 12
+          when 'crown' then 20 when 'dragon' then 30 else 0 end;
+        if v_line_matches = 4 then
+          v_symbol_multiplier := case v_symbol
+            when 'cherry' then 5 when 'lemon' then 8 when 'bell' then 12
+            when 'grape' then 20 when 'seven' then 40 when 'diamond' then 80
+            when 'crown' then 150 when 'dragon' then 250 else 0 end;
+        elsif v_line_matches = 5 then
+          v_symbol_multiplier := case v_symbol
+            when 'cherry' then 10 when 'lemon' then 20 when 'bell' then 40
+            when 'grape' then 75 when 'seven' then 150 when 'diamond' then 300
+            when 'crown' then 500 when 'dragon' then 1000 else 0 end;
+        end if;
+        v_total_multiplier := v_total_multiplier + v_symbol_multiplier;
+        v_winning_lines := array_append(v_winning_lines, line_no);
+      end if;
+    end loop;
+    v_multiplier := least(v_total_multiplier, 1000);
+    if cardinality(v_winning_lines) > 0 then
+      v_outcome := 'فوز في ' || cardinality(v_winning_lines)::text || ' خط ربح!';
+    else
+      v_outcome := 'لم تربح هذه الجولة';
+    end if;
+  elsif p_game = 'roulette' then
+    if p_choice is null or p_choice not in ('red','black','green') then raise exception 'Choose red, black, or green'; end if;
+    v_roll := floor(random()*37)::integer;
+    if v_roll = 0 then
+      v_outcome := '0 · أخضر';
+      if p_choice = 'green' then v_multiplier := 36; end if;
+    else
+      v_outcome := v_roll::text || case when v_roll in (1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36) then ' · أحمر' else ' · أسود' end;
+      if (p_choice = 'red' and v_roll in (1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36)) or (p_choice = 'black' and v_roll in (2,4,6,8,10,11,13,15,17,20,22,24,26,28,29,31,33,35)) then v_multiplier := 2; end if;
+    end if;
+  elsif p_game = 'dice' then
+    if p_choice is null or p_choice not in ('high','low') then raise exception 'Choose high or low'; end if;
+    v_roll := 1 + floor(random()*6)::integer;
+    v_outcome := 'نتيجة النرد: ' || v_roll::text;
+    if (p_choice = 'high' and v_roll >= 4) or (p_choice = 'low' and v_roll <= 3) then v_multiplier := 2; end if;
+  elsif p_game = 'coinflip' then
+    if p_choice is null or p_choice not in ('heads','tails') then raise exception 'Choose heads or tails'; end if;
+    v_roll := floor(random()*2)::integer;
+    v_outcome := case when v_roll = 0 then 'وجه' else 'ظهر' end;
+    if (p_choice = 'heads' and v_roll = 0) or (p_choice = 'tails' and v_roll = 1) then v_multiplier := 2; end if;
+  elsif p_game = 'keno' then
+    if p_choice is null or p_choice !~ '^(10|[1-9])$' then raise exception 'Choose a number from 1 to 10'; end if;
+    v_roll := 1 + floor(random()*10)::integer;
+    v_outcome := 'رقم السحب: ' || v_roll::text;
+    if v_roll = p_choice::integer then v_multiplier := 8; end if;
+  elsif p_game = 'wheel' then
+    v_roll := floor(random()*100)::integer;
+    if v_roll < 2 then v_multiplier := 10;
+    elsif v_roll < 8 then v_multiplier := 5;
+    elsif v_roll < 20 then v_multiplier := 3;
+    elsif v_roll < 45 then v_multiplier := 2;
+    elsif v_roll < 70 then v_multiplier := 1;
+    else v_multiplier := 0;
+    end if;
+    v_outcome := 'العجلة توقفت — ×' || v_multiplier::text;
+  end if;
+
+  v_payout := floor(p_bet * v_multiplier)::integer;
+  v_new_points := v_points::bigint - p_bet + v_payout;
+  if v_new_points > 1000000000 then raise exception 'Balance limit reached'; end if;
+
+  update public.profiles set points = v_new_points::integer where id = v_uid;
+
+  insert into public.casino_transactions
+    (user_id, actor_id, transaction_type, game, bet, payout, balance_before, balance_after)
+  values
+    (v_uid, v_uid, 'game_round', p_game, p_bet, v_payout,
+     v_points, v_new_points::integer);
+
+  return jsonb_build_object(
+    'game', p_game,
+    'bet', p_bet,
+    'multiplier', v_multiplier,
+    'payout', v_payout,
+    'balance', v_new_points,
+    'outcome', v_outcome,
+    'grid', to_jsonb(v_grid),
+    'winning_lines', to_jsonb(v_winning_lines),
+    'matches', v_matches
+  );
+end;
+$$;
+
+revoke all on function public.play_casino_round(text, integer, text) from public, anon;
+grant execute on function public.play_casino_round(text, integer, text) to authenticated;
