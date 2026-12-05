@@ -207,11 +207,16 @@ declare
   v_multiplier numeric(8,2) := 0;
   v_payout integer := 0;
   v_outcome text := '';
-  v_symbols text[] := array[]::text[];
+  v_grid text[][] := array_fill('cherry'::text, ARRAY[3,5]);
   v_symbol_roll integer;
   v_symbol text;
   v_symbol_multiplier numeric(8,2);
+  v_line_multiplier numeric(8,2);
+  v_total_multiplier numeric(12,2) := 0;
   v_matches integer := 0;
+  v_line_matches integer;
+  v_line_rows integer[] := array[1,1,1,1,1];
+  v_winning_lines integer[] := array[]::integer[];
   v_new_points bigint;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
@@ -231,42 +236,64 @@ begin
   if v_points < p_bet then raise exception 'Insufficient points'; end if;
 
   if p_game = 'slots' then
-    -- Server-authoritative five-reel result; the client only displays these symbols.
-    for i in 1..5 loop
-      v_symbol_roll := 1 + floor(random()*100)::integer;
-      v_symbol := case
-        when v_symbol_roll <= 25 then 'cherry'
-        when v_symbol_roll <= 47 then 'lemon'
-        when v_symbol_roll <= 65 then 'bell'
-        when v_symbol_roll <= 79 then 'grape'
-        when v_symbol_roll <= 87 then 'seven'
-        when v_symbol_roll <= 93 then 'diamond'
-        when v_symbol_roll <= 97 then 'crown'
-        else 'dragon'
+    -- Server-authoritative 5x3 slot grid. Five fixed paylines; client only renders results.
+    for i in 1..3 loop
+      for j in 1..5 loop
+        v_symbol_roll := 1 + floor(random()*100)::integer;
+        v_grid[i][j] := case
+          when v_symbol_roll <= 25 then 'cherry'
+          when v_symbol_roll <= 47 then 'lemon'
+          when v_symbol_roll <= 65 then 'bell'
+          when v_symbol_roll <= 79 then 'grape'
+          when v_symbol_roll <= 87 then 'seven'
+          when v_symbol_roll <= 93 then 'diamond'
+          when v_symbol_roll <= 97 then 'crown'
+          else 'dragon'
+        end;
+      end loop;
+    end loop;
+
+    for line_no in 1..5 loop
+      v_line_rows := case line_no
+        when 1 then array[1,1,1,1,1]
+        when 2 then array[2,2,2,2,2]
+        when 3 then array[3,3,3,3,3]
+        when 4 then array[1,2,3,2,1]
+        else array[3,2,1,2,3]
       end;
-      v_symbols := array_append(v_symbols, v_symbol);
-    end loop;
-    while v_matches < 5 and v_symbols[v_matches + 1] = v_symbols[1] loop
-      v_matches := v_matches + 1;
-    end loop;
-    if v_matches >= 3 then
-      v_symbol_multiplier := case v_symbols[1]
-        when 'cherry' then 2 when 'lemon' then 3 when 'bell' then 4
-        when 'grape' then 5 when 'seven' then 8 when 'diamond' then 12
-        when 'crown' then 20 when 'dragon' then 30 else 0 end;
-      if v_matches = 4 then
-        v_symbol_multiplier := case v_symbols[1]
-          when 'cherry' then 5 when 'lemon' then 8 when 'bell' then 12
-          when 'grape' then 20 when 'seven' then 40 when 'diamond' then 80
-          when 'crown' then 150 when 'dragon' then 250 else 0 end;
-      elsif v_matches = 5 then
-        v_symbol_multiplier := case v_symbols[1]
-          when 'cherry' then 10 when 'lemon' then 20 when 'bell' then 40
-          when 'grape' then 75 when 'seven' then 150 when 'diamond' then 300
-          when 'crown' then 500 when 'dragon' then 1000 else 0 end;
+      v_symbol := v_grid[v_line_rows[1]][1];
+      v_line_matches := 1;
+      for j in 2..5 loop
+        if v_grid[v_line_rows[j]][j] = v_symbol then
+          v_line_matches := v_line_matches + 1;
+        else
+          exit;
+        end if;
+      end loop;
+      v_matches := greatest(v_matches, v_line_matches);
+      if v_line_matches >= 3 then
+        v_symbol_multiplier := case v_symbol
+          when 'cherry' then 2 when 'lemon' then 3 when 'bell' then 4
+          when 'grape' then 5 when 'seven' then 8 when 'diamond' then 12
+          when 'crown' then 20 when 'dragon' then 30 else 0 end;
+        if v_line_matches = 4 then
+          v_symbol_multiplier := case v_symbol
+            when 'cherry' then 5 when 'lemon' then 8 when 'bell' then 12
+            when 'grape' then 20 when 'seven' then 40 when 'diamond' then 80
+            when 'crown' then 150 when 'dragon' then 250 else 0 end;
+        elsif v_line_matches = 5 then
+          v_symbol_multiplier := case v_symbol
+            when 'cherry' then 10 when 'lemon' then 20 when 'bell' then 40
+            when 'grape' then 75 when 'seven' then 150 when 'diamond' then 300
+            when 'crown' then 500 when 'dragon' then 1000 else 0 end;
+        end if;
+        v_total_multiplier := v_total_multiplier + v_symbol_multiplier;
+        v_winning_lines := array_append(v_winning_lines, line_no);
       end if;
-      v_multiplier := v_symbol_multiplier;
-      v_outcome := 'فوز بـ ' || v_matches::text || ' رموز متطابقة!';
+    end loop;
+    v_multiplier := least(v_total_multiplier, 1000);
+    if cardinality(v_winning_lines) > 0 then
+      v_outcome := 'فوز في ' || cardinality(v_winning_lines)::text || ' خط ربح!';
     else
       v_outcome := 'لم تربح هذه الجولة';
     end if;
@@ -326,7 +353,8 @@ begin
     'payout', v_payout,
     'balance', v_new_points,
     'outcome', v_outcome,
-    'symbols', to_jsonb(v_symbols),
+    'grid', to_jsonb(v_grid),
+    'winning_lines', to_jsonb(v_winning_lines),
     'matches', v_matches
   );
 end;
