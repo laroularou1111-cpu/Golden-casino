@@ -249,6 +249,9 @@ declare
   v_dealer_hand text;
   v_player_deck integer[];
   v_dealer_deck integer[];
+  v_player_third integer;
+  v_player_has_third boolean;
+  v_banker_draws boolean;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
@@ -483,6 +486,8 @@ begin
   elsif p_game = 'baccarat' then
     v_player_total := 0;
     v_dealer_total := 0;
+    v_player_has_third := false;
+    v_player_third := 0;
     for i in 1..2 loop
       v_player_card := 1 + floor(random()*13)::integer;
       v_dealer_card := 1 + floor(random()*13)::integer;
@@ -491,6 +496,33 @@ begin
     end loop;
     v_player_total := v_player_total % 10;
     v_dealer_total := v_dealer_total % 10;
+    -- Natural 8 or 9: neither side draws a third card.
+    if v_player_total < 8 and v_dealer_total < 8 then
+      if v_player_total <= 5 then
+        v_player_card := 1 + floor(random()*13)::integer;
+        v_player_third := case when v_player_card >= 10 then 0 else v_player_card end;
+        v_player_total := (v_player_total + v_player_third) % 10;
+        v_player_has_third := true;
+      end if;
+      v_banker_draws := false;
+      if not v_player_has_third then
+        v_banker_draws := v_dealer_total <= 5;
+      elsif v_dealer_total <= 2 then
+        v_banker_draws := true;
+      elsif v_dealer_total = 3 then
+        v_banker_draws := v_player_third <> 8;
+      elsif v_dealer_total = 4 then
+        v_banker_draws := v_player_third between 2 and 7;
+      elsif v_dealer_total = 5 then
+        v_banker_draws := v_player_third between 4 and 7;
+      elsif v_dealer_total = 6 then
+        v_banker_draws := v_player_third between 6 and 7;
+      end if;
+      if v_banker_draws then
+        v_dealer_card := 1 + floor(random()*13)::integer;
+        v_dealer_total := (v_dealer_total + case when v_dealer_card >= 10 then 0 else v_dealer_card end) % 10;
+      end if;
+    end if;
     if v_player_total > v_dealer_total then
       v_multiplier := 2;
       v_outcome := 'Baccarat: اللاعب ' || v_player_total || ' · الموزّع ' || v_dealer_total || ' · فوز اللاعب';
