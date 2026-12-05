@@ -15,24 +15,25 @@
     #gameArea .plinko-board span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#66501f;color:#fff}
   `;
   style.textContent += "\n    /* Casino-style lobby and animated slot cabinet */\n    #gamesCard .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}\n    #gamesCard button[data-game]{position:relative;min-height:112px;padding:18px 10px;border:1px solid #71551f;border-radius:15px;background:radial-gradient(circle at 50% 0%,#554016 0,#21190b 52%,#12100b 100%);box-shadow:inset 0 1px 0 #ffe6a044,0 7px 18px #0008;color:#ffe6a0;font-size:15px;line-height:1.6;transition:transform .18s,border-color .18s,box-shadow .18s}\n    #gamesCard button[data-game]:before{content:'✦';display:block;font-size:25px;color:#f4d477;text-shadow:0 0 14px #e5b84a;margin-bottom:5px}\n    #gamesCard button[data-game]:hover{transform:translateY(-3px);border-color:#f4d477;box-shadow:0 0 18px #d8ad4544}\n    #gameArea{overflow:hidden;background:radial-gradient(ellipse at top,#352609 0,#100e09 58%);border:1px solid #a27a2d;box-shadow:inset 0 0 35px #000b,0 12px 30px #0009}\n    #gameArea .game-title{text-align:center;font-size:22px;padding:8px 0 15px;text-shadow:0 0 12px #d6a83c66}\n    #gameArea .slot-cabinet{max-width:560px;margin:12px auto;padding:15px;border:3px ridge #c99b37;border-radius:20px;background:linear-gradient(145deg,#6b4715,#211507 35%,#090806 80%);box-shadow:0 0 24px #d4a13b44,inset 0 0 20px #000}\n    #gameArea .slot-marquee{text-align:center;color:#ffe6a0;font-size:14px;letter-spacing:3px;font-weight:900;margin:0 0 12px;text-shadow:0 0 12px #ffcf55}\n    #gameArea .slot-reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;border-radius:12px;background:linear-gradient(#eee0b8,#9d7b3e 12%,#18130a 13%,#18130a 87%,#9d7b3e 88%,#eee0b8);border:2px solid #e0bd69}\n    #gameArea .slot-reel{min-height:75px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(90deg,#bda56c,#fff4d0 18%,#fff 50%,#d8c28f 82%,#a98c50);color:#1a1308;font-size:clamp(25px,6vw,38px);box-shadow:inset 0 0 9px #5d421d}\n    #gameArea .slot-reel.spinning{animation:reelBlur .11s linear infinite;filter:blur(1px)}\n    @keyframes reelBlur{0%{transform:translateY(-4px);opacity:.75}50%{transform:translateY(4px);opacity:1}100%{transform:translateY(-4px);opacity:.75}}\n    #gameArea .slot-win{color:#ffe27b;text-shadow:0 0 16px #ffbf35;animation:winGlow .7s ease-in-out infinite alternate}\n    @keyframes winGlow{from{filter:brightness(1)}to{filter:brightness(1.7)}}\n    #gameArea .slot-lever{display:block;margin:14px auto 0;min-width:190px;font-size:17px}\n    @media(max-width:430px){#gamesCard .row{grid-template-columns:repeat(2,minmax(0,1fr))}#gameArea .slot-reel{min-height:61px}}\n";
+  style.textContent += "\n    /* Separate casino game categories */\n    #gamesCard .casino-categories{display:block}\n    #gamesCard .game-category{margin:22px 0 26px;padding:15px;border:1px solid #59451b;border-radius:16px;background:linear-gradient(145deg,#19150d,#0e0d0a);box-shadow:inset 0 1px 0 #ffe6a022}\n    #gamesCard .category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid #59451b}\n    #gamesCard .category-heading h3{margin:0;color:#f4d477;font-size:18px}\n    #gamesCard .category-heading p{margin:0;color:#b9b09a;font-size:12px}\n    #gamesCard .category-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px}\n    #gamesCard .game-category button[data-game]{min-height:105px}\n    @media(max-width:430px){#gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr))}}\n";
   document.head.append(style);
   const games = document.getElementById('gamesCard');
   if (!games) return;
   games.querySelector('p').textContent = 'سبع ألعاب متاحة للتجربة المجانية. لا يتم خصم أو إضافة نقاط إلى رصيد الحساب.';
-  const names = [
-    ['🎰 Slots Classic','slots'],['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],
-    ['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['♠️ Poker','poker'],
-    ['🍬 Candy Burst','slot_candy'],['⚡ Olympus Gems','slot_olympus'],['🎣 Fishing Fortune','slot_fishing'],
-    ['🌟 Star Queen','slot_star'],['🐶 Lucky Dogs','slot_dogs'],['📖 Pharaoh Book','slot_book'],
-    ['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady'],['🐉 Dragon Treasure','slot_dragon'],['🏝️ Jungle Quest','slot_jungle'],['🌙 Mystic Moon','slot_moon'],['💰 Golden Vault','slot_vault']
+  const categories = [
+    {title:'🎰 ألعاب السلوتس والبكرات',desc:'ماكينات بكرات بمواضيع ورموز مختلفة',games:[['🎰 Slots Classic','slots'],['🍬 Candy Burst','slot_candy'],['⚡ Olympus Gems','slot_olympus'],['🎣 Fishing Fortune','slot_fishing'],['🌟 Star Queen','slot_star'],['🐶 Lucky Dogs','slot_dogs'],['📖 Pharaoh Book','slot_book'],['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady'],['🐉 Dragon Treasure','slot_dragon'],['🏝️ Jungle Quest','slot_jungle'],['🌙 Mystic Moon','slot_moon'],['💰 Golden Vault','slot_vault']]},
+    {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],['♠️ Poker','poker']]},
+    {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko']] }
   ];
-  const buttonRow = games.querySelector('.row');
-  buttonRow.replaceChildren();
-  names.forEach(([label,key]) => {
-    const b=document.createElement('button');
-    b.textContent=label+'\n العب الآن';
-    b.dataset.game=key;
-    buttonRow.append(b);
+  const buttonRow=games.querySelector('.row'); buttonRow.replaceChildren(); buttonRow.classList.add('casino-categories');
+  categories.forEach(category=>{
+    const section=document.createElement('section'); section.className='game-category';
+    const heading=document.createElement('div'); heading.className='category-heading';
+    const h=document.createElement('h3'); h.textContent=category.title;
+    const p=document.createElement('p'); p.textContent=category.desc; heading.append(h,p);
+    const grid=document.createElement('div'); grid.className='category-games';
+    category.games.forEach(([label,key])=>{const b=document.createElement('button');b.textContent=label+'\\n العب الآن';b.dataset.game=key;grid.append(b);});
+    section.append(heading,grid);buttonRow.append(section);
   });
   const area = document.createElement('div');
   area.id='gameArea';
