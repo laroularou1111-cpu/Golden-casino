@@ -3,60 +3,129 @@
   style.textContent = `
     #gameArea{margin-top:18px;border:1px solid #806323;border-radius:14px;padding:16px;background:#100e09}
     #gameArea .game-title{color:#f4d477;font-size:20px;font-weight:bold;margin-bottom:12px}
-    #gameArea .game-result{font-size:24px;text-align:center;padding:22px 8px;color:#f4d477;min-height:76px}
+    #gameArea .game-result{font-size:22px;text-align:center;padding:18px 8px;color:#f4d477;min-height:70px;line-height:1.7}
     #gameArea .game-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
     #gameArea .game-controls input{max-width:130px}
-    #gameArea .game-controls button{flex:1;min-width:110px}
+    #gameArea .game-controls button{flex:1;min-width:100px}
     #gameArea .game-note{font-size:12px;color:#b9b09a;line-height:1.7;margin-top:12px}
-    #gameArea .cards{font-size:34px;letter-spacing:5px;text-align:center;padding:16px}
+    #gameArea .cards{font-size:28px;letter-spacing:3px;text-align:center;padding:12px;line-height:1.8}
+    #gameArea .mine-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+    #gameArea .mine-grid button{min-width:0;padding:12px 2px;font-size:20px;aspect-ratio:1}
+    #gameArea .plinko-board{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:16px auto;max-width:360px}
+    #gameArea .plinko-board span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#66501f;color:#fff}
   `;
   document.head.append(style);
   const games = document.getElementById('gamesCard');
   if (!games) return;
-  games.querySelector('p').textContent = 'الألعاب متاحة الآن للتجربة المجانية. وضع التجربة لا يخصم ولا يضيف نقاطاً إلى رصيد الحساب.';
-  const buttons = games.querySelectorAll('button');
-  const names = ['🎰 Slots','🎡 Roulette','🃏 Blackjack'];
-  buttons.forEach((b,i) => { b.disabled=false; b.textContent=names[i]+' — تجربة'; b.dataset.game=['slots','roulette','blackjack'][i]; });
+  games.querySelector('p').textContent = 'سبع ألعاب متاحة للتجربة المجانية. لا يتم خصم أو إضافة نقاط إلى رصيد الحساب.';
+  const names = [
+    ['🎰 Slots','slots'],['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],
+    ['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['♠️ Poker','poker']
+  ];
+  const buttonRow = games.querySelector('.row');
+  buttonRow.replaceChildren();
+  names.forEach(([label,key]) => {
+    const b=document.createElement('button');
+    b.textContent=label+' — تجربة';
+    b.dataset.game=key;
+    buttonRow.append(b);
+  });
   const area = document.createElement('div');
   area.id='gameArea';
   area.className='hidden';
   games.append(area);
-  const show = (html) => { area.innerHTML=html; area.classList.remove('hidden'); };
-  const title = (name) => '<div class="game-title">'+name+' <span class="badge">تجربة مجانية</span></div>';
-  const note = '<div class="game-note">هذه جولة تدريبية فقط. لا يتم تغيير رصيد النقاط في هذا الوضع.</div>';
+  const show = html => { area.innerHTML=html; area.classList.remove('hidden'); };
+  const title = name => '<div class="game-title">'+name+' <span class="badge">تجربة مجانية</span></div>';
+  const note = '<div class="game-note">جولة تدريبية فقط — لا يتم تغيير رصيد النقاط.</div>';
+  const rand = n => Math.floor(Math.random()*n);
+  const symbols=['🍒','⭐','🔔','💎','7️⃣','🍀'];
+
   games.querySelectorAll('button[data-game]').forEach(btn => btn.addEventListener('click', () => {
     const game=btn.dataset.game;
     if(game==='slots'){
       show(title('🎰 ماكينة الحظ')+'<div class="game-result" id="slotResult">🍒　⭐　🔔</div><div class="game-controls"><button class="primary" id="spin">لفّ البكرات</button></div>'+note);
       document.getElementById('spin').onclick=()=>{
-        const symbols=['🍒','⭐','🔔','💎','7️⃣','🍀'];
-        const result=Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);
-        document.getElementById('slotResult').textContent=result.join('　');
-        const win=result.every(x=>x===result[0]);
-        document.getElementById('slotResult').insertAdjacentHTML('beforeend','<div style="font-size:16px;margin-top:10px">'+(win?'🎉 ثلاثة رموز متطابقة!':'حاول مرة أخرى')+'</div>');
+        const result=Array.from({length:3},()=>symbols[rand(symbols.length)]);
+        document.getElementById('slotResult').textContent=result.join('　')+(result.every(x=>x===result[0])?' — 🎉 ثلاثة متطابقة!':' — حاول مرة أخرى');
       };
     } else if(game==='roulette'){
       show(title('🎡 الروليت')+'<div class="game-result" id="rouletteResult">اختر اللون ثم أدر العجلة</div><div class="game-controls"><button data-color="أحمر">أحمر</button><button data-color="أسود">أسود</button><button data-color="أخضر">أخضر</button><button class="primary" id="roll">أدر العجلة</button></div>'+note);
       let chosen='';
       area.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{chosen=b.dataset.color;document.getElementById('rouletteResult').textContent='اختيارك: '+chosen;});
       document.getElementById('roll').onclick=()=>{
-        const n=Math.floor(Math.random()*37);
-        const color=n===0?'أخضر':n%2?'أحمر':'أسود';
-        document.getElementById('rouletteResult').textContent='النتيجة: '+n+' — '+color+(chosen?(chosen===color?' ✓ اختيار صحيح':' — اختيار غير مطابق'):'');
+        const n=rand(37), color=n===0?'أخضر':n%2?'أحمر':'أسود';
+        document.getElementById('rouletteResult').textContent='النتيجة: '+n+' — '+color+(chosen?' — '+(chosen===color?'اختيار صحيح ✓':'اختيار غير مطابق'):'');
       };
-    } else {
+    } else if(game==='blackjack'){
       let player=[],dealer=[],over=false;
-      const draw=()=>Math.floor(Math.random()*13)+1;
-      const val=n=>Math.min(n,10);
-      const total=a=>a.reduce((s,n)=>s+val(n),0);
+      const draw=()=>rand(13)+1, val=n=>n===1?11:Math.min(n,10);
+      const total=a=>{let s=a.reduce((x,n)=>x+val(n),0);let aces=a.filter(n=>n===1).length;while(s>21&&aces-- >0)s-=10;return s;};
       const face=n=>n===1?'A':n===11?'J':n===12?'Q':n===13?'K':String(n);
       const render=()=>{
-        area.innerHTML=title('🃏 بلاك جاك')+'<div class="cards">أوراقك: '+player.map(face).join('  ')+'<br><span style="font-size:17px">المجموع: '+total(player)+'</span></div><div class="cards" style="font-size:22px">أوراق الموزّع: '+(over?dealer.map(face).join('  '):face(dealer[0])+'  🂠')+(over?'<br><span style="font-size:16px">المجموع: '+total(dealer)+'</span>':'')+'</div><div class="game-result" id="bjResult">'+(over?(total(player)>21?'تجاوزت 21 — خسرت':total(dealer)>21||total(player)>total(dealer)?'فزت في الجولة!':total(player)===total(dealer)?'تعادل':'الموزّع فاز'):'اسحب ورقة أو قف')+'</div><div class="game-controls">'+(!over?'<button class="primary" id="hit">اسحب ورقة</button><button id="stand">قف</button>':'<button class="primary" id="again">جولة جديدة</button>')+'</div>'+note;
+        area.innerHTML=title('🃏 بلاك جاك')+'<div class="cards">أوراقك: '+player.map(face).join('  ')+'<br><span style="font-size:16px">المجموع: '+total(player)+'</span></div><div class="cards" style="font-size:20px">الموزّع: '+(over?dealer.map(face).join('  '):face(dealer[0])+'  🂠')+(over?'<br><span style="font-size:16px">المجموع: '+total(dealer)+'</span>':'')+'</div><div class="game-result">'+(over?(total(player)>21?'تجاوزت 21 — خسرت':total(dealer)>21||total(player)>total(dealer)?'فزت في الجولة!':total(player)===total(dealer)?'تعادل':'الموزّع فاز'):'اسحب ورقة أو قف')+'</div><div class="game-controls">'+(!over?'<button class="primary" id="hit">اسحب ورقة</button><button id="stand">قف</button>':'<button class="primary" id="again">جولة جديدة</button>')+'</div>'+note;
         if(!over){document.getElementById('hit').onclick=()=>{player.push(draw());if(total(player)>=21)finish();else render();};document.getElementById('stand').onclick=finish;}
         else document.getElementById('again').onclick=start;
       };
       const finish=()=>{while(total(dealer)<17)dealer.push(draw());over=true;render();};
       const start=()=>{player=[draw(),draw()];dealer=[draw(),draw()];over=false;render();if(total(player)===21)finish();};
+      start();
+    } else if(game==='mines'){
+      let bombs=[],revealed=[],ended=false,safe=0;
+      const start=()=>{
+        bombs=[];while(bombs.length<4){const n=rand(25);if(!bombs.includes(n))bombs.push(n);}
+        revealed=[];ended=false;safe=0;render();
+      };
+      const render=()=>{
+        show(title('💣 Mines')+'<div class="game-result" id="mineStatus">اختر مربّعاً وتجنّب الألغام الأربعة</div><div class="mine-grid" id="mineGrid">'+Array.from({length:25},(_,i)=>'<button data-cell="'+i+'">?</button>').join('')+'</div><div class="game-controls"><button id="mineReset">إعادة اللعبة</button></div>'+note);
+        area.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{
+          const n=Number(b.dataset.cell);if(ended||revealed.includes(n))return;
+          revealed.push(n);
+          if(bombs.includes(n)){ended=true;area.querySelectorAll('[data-cell]').forEach(x=>{const k=Number(x.dataset.cell);x.textContent=bombs.includes(k)?'💣':revealed.includes(k)?'💎':'·';});document.getElementById('mineStatus').textContent='انفجر لغم! انتهت الجولة.';}
+          else{safe++;b.textContent='💎';b.disabled=true;document.getElementById('mineStatus').textContent='آمن! المربعات الآمنة: '+safe+'/21';if(safe===21){ended=true;document.getElementById('mineStatus').textContent='🎉 فزت! كشفت كل المربعات الآمنة.';}}
+        });
+        document.getElementById('mineReset').onclick=start;
+      };
+      start();
+    } else if(game==='dice'){
+      show(title('🎲 النرد')+'<div class="game-result" id="diceResult">اختر توقّعك: النتيجة زوجية أم فردية؟</div><div class="game-controls"><button data-guess="زوجي">زوجي</button><button data-guess="فردي">فردي</button><button class="primary" id="diceRoll">ارمِ النرد</button></div>'+note);
+      let guess='';
+      area.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{guess=b.dataset.guess;document.getElementById('diceResult').textContent='توقّعك: '+guess;});
+      document.getElementById('diceRoll').onclick=()=>{const n=rand(6)+1, parity=n%2?'فردي':'زوجي';document.getElementById('diceResult').textContent='🎲 '+n+' — '+parity+(guess?' — '+(guess===parity?'توقّع صحيح ✓':'توقّع غير صحيح'):'');};
+    } else if(game==='plinko'){
+      show(title('💎 Plinko')+'<div class="game-result" id="plinkoResult">أسقط الكرة وشاهد أين تستقر</div><div class="plinko-board">'+Array.from({length:7},()=>'<span>•</span>').join('')+'</div><div class="game-controls"><button class="primary" id="dropBall">أسقط الكرة</button></div>'+note);
+      document.getElementById('dropBall').onclick=()=>{
+        let path='',pos=0;
+        for(let i=0;i<7;i++){const right=rand(2);pos+=right;path+=right?'↘ ':'↙ ';}
+        const multipliers=['x5','x2','x1','x0.5','x1','x2','x5'];
+        const slot=Math.max(0,Math.min(6,Math.round(pos/2)));
+        document.getElementById('plinkoResult').textContent=path+' — الخانة '+(slot+1)+' — '+multipliers[slot];
+      };
+    } else if(game==='poker'){
+      const suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+      const deal=()=>Array.from({length:5},()=>({r:rand(13)+2,s:suits[rand(4)]}));
+      const nameHand=hand=>{
+        const counts={};hand.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
+        const vals=Object.values(counts).sort((a,b)=>b-a);
+        const flush=hand.every(c=>c.s===hand[0].s);
+        const nums=hand.map(c=>c.r).sort((a,b)=>a-b);
+        const straight=nums.every((v,i)=>i===0||v===nums[i-1]+1)||(nums.join(',')==='2,3,4,5,14');
+        if(straight&&flush)return 'تسلسل من نفس النوع';
+        if(vals[0]===4)return 'أربع أوراق متشابهة';
+        if(vals[0]===3&&vals[1]===2)return 'فل هاوس';
+        if(flush)return 'فلاش';
+        if(straight)return 'تسلسل';
+        if(vals[0]===3)return 'ثلاثة متشابهة';
+        if(vals[0]===2&&vals[1]===2)return 'زوجان';
+        if(vals[0]===2)return 'زوج';
+        return 'أعلى ورقة';
+      };
+      const start=()=>{
+        const player=deal(),dealer=deal(),p=nameHand(player),d=nameHand(dealer);
+        const order=['أعلى ورقة','زوج','زوجان','ثلاثة متشابهة','تسلسل','فلاش','فل هاوس','أربع أوراق متشابهة','تسلسل من نفس النوع'];
+        const result=order.indexOf(p)>order.indexOf(d)?'🎉 فزت!':order.indexOf(p)<order.indexOf(d)?'الموزّع فاز':'تعادل';
+        show(title('♠️ Poker — خمس أوراق')+'<div class="cards">أوراقك<br>'+player.map(c=>ranks[c.r-2]+c.s).join('　')+'</div><div class="game-result">يدك: '+p+'<br>يد الموزّع: '+d+'<br>'+result+'</div><div class="game-controls"><button class="primary" id="pokerAgain">جولة جديدة</button></div>'+note);
+        document.getElementById('pokerAgain').onclick=start;
+      };
       start();
     }
     area.scrollIntoView({behavior:'smooth',block:'nearest'});
