@@ -1,7 +1,7 @@
 -- Golden Casino: accounts, zero starting points, and admin-only point control
 -- Run once in Supabase Dashboard > SQL Editor.
 -- Login uses a generated internal alias; players only see username/password.
--- The first authenticated account can claim administrator status once from the website.
+-- Every signup receives the player role. Promote the project owner's account manually in the SQL Editor.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
