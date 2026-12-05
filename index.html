@@ -206,9 +206,16 @@ el('createPlayerBtn').addEventListener('click', async () => {
   }
   const button = el('createPlayerBtn');
   button.disabled = true;
-  const { data, error } = await client.functions.invoke('admin-create-player', {
-    body: { username, password }
-  });
+  let data, error;
+  try {
+    ({ data, error } = await client.functions.invoke('admin-create-player', {
+      body: { username, password }
+    }));
+  } catch (err) {
+    button.disabled = false;
+    showMessage('adminMessage', 'تعذّر الاتصال بخدمة إنشاء الحسابات. تحقق من الإنترنت وحاول مجدداً.');
+    return;
+  }
   button.disabled = false;
   if (error || !data?.ok) {
     const detail = data?.error || error?.message || 'حاول مرة أخرى.';
@@ -302,10 +309,17 @@ async function loadPlayers() {
         return;
       }
       save.disabled = true;
-      const { error: updateError } = await client.rpc('admin_set_casino_points', {
-        p_user_id: player.id,
-        p_points: points
-      });
+      let updateError;
+      try {
+        ({ error: updateError } = await client.rpc('admin_set_casino_points', {
+          p_user_id: player.id,
+          p_points: points
+        }));
+      } catch (err) {
+        save.disabled = false;
+        showMessage('adminMessage', 'تعذّر الاتصال بالخادم. لم يتم تأكيد تغيير الرصيد؛ حدّث قائمة اللاعبين قبل إعادة المحاولة.');
+        return;
+      }
       save.disabled = false;
       if (updateError) {
         showMessage('adminMessage', 'لم يتم تغيير الرصيد: ' + updateError.message);
