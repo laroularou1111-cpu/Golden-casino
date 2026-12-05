@@ -1,7 +1,7 @@
 -- Golden Casino: accounts, zero starting points, and admin-only point control
 -- Run once in Supabase Dashboard > SQL Editor.
 -- Login uses a generated internal alias; players only see username/password.
--- After creating the first account, promote it by username using the statement at the bottom.
+-- The first authenticated account can claim administrator status once from the website.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -177,12 +177,7 @@ revoke all on function public.admin_set_casino_points(uuid, integer)
 grant execute on function public.admin_set_casino_points(uuid, integer)
   to authenticated;
 
--- ONE TIME ONLY: after creating your first account from the website,
--- replace YOUR_USERNAME with that exact username, then run this statement
--- in the SQL Editor to make your account the administrator.
--- update public.profiles
--- set role = 'admin'
--- where lower(username) = lower('YOUR_USERNAME');
+-- The first account claims administrator status through claim_first_casino_admin().
 
 -- The app maps usernames to generated internal .invalid email aliases.
 -- Players never enter or see an email address.
