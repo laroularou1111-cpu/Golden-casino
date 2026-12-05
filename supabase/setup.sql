@@ -71,6 +71,36 @@ $$;
 revoke all on function public.is_casino_admin_configured() from public;
 grant execute on function public.is_casino_admin_configured() to anon, authenticated;
 
+-- Allow the first authenticated account to claim the administrator role once.
+-- A transaction-level advisory lock prevents two users claiming it concurrently.
+create or replace function public.claim_first_casino_admin()
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Authentication required';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended('golden-casino-first-admin', 0));
+
+  if exists (select 1 from public.profiles where role = 'admin') then
+    return false;
+  end if;
+
+  update public.profiles
+  set role = 'admin'
+  where id = (select auth.uid());
+
+  return found;
+end;
+$;
+
+revoke all on function public.claim_first_casino_admin() from public, anon;
+grant execute on function public.claim_first_casino_admin() to authenticated;
+
 create or replace function public.create_casino_profile()
 returns trigger
 language plpgsql
