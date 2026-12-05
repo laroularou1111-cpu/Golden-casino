@@ -23,7 +23,7 @@
     ['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['♠️ Poker','poker'],
     ['🍬 Candy Burst','slot_candy'],['⚡ Olympus Gems','slot_olympus'],['🎣 Fishing Fortune','slot_fishing'],
     ['🌟 Star Queen','slot_star'],['🐶 Lucky Dogs','slot_dogs'],['📖 Pharaoh Book','slot_book'],
-    ['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady']
+    ['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady'],['🐉 Dragon Treasure','slot_dragon'],['🏝️ Jungle Quest','slot_jungle'],['🌙 Mystic Moon','slot_moon'],['💰 Golden Vault','slot_vault']
   ];
   const buttonRow = games.querySelector('.row');
   buttonRow.replaceChildren();
@@ -54,7 +54,11 @@
         slot_dogs:{name:'🐶 Lucky Dogs',symbols:['🐶','🦴','🏠','🐾','💎','⭐'],bonus:'🐶'},
         slot_book:{name:'📖 Pharaoh Book',symbols:['📖','𓂀','👑','🏺','💎','☀️'],bonus:'📖'},
         slot_fruits:{name:'🍒 Hot Fruits',symbols:['🍒','🍋','🍉','🍇','🔔','7️⃣'],bonus:'7️⃣'},
-        slot_lady:{name:'👑 Lucky Lady',symbols:['👑','💃','🌹','💍','⭐','💎'],bonus:'👑'}
+        slot_lady:{name:'👑 Lucky Lady',symbols:['👑','💃','🌹','💍','⭐','💎'],bonus:'👑'},
+        slot_dragon:{name:'🐉 Dragon Treasure',symbols:['🐉','🔥','💎','👑','🗝️','⭐'],bonus:'🐉'},
+        slot_jungle:{name:'🏝️ Jungle Quest',symbols:['🦜','🐒','🍃','💎','🗿','⭐'],bonus:'🗿'},
+        slot_moon:{name:'🌙 Mystic Moon',symbols:['🌙','🔮','✨','🦉','💎','⭐'],bonus:'🌙'},
+        slot_vault:{name:'💰 Golden Vault',symbols:['💰','🪙','🔑','🏆','💎','7️⃣'],bonus:'🔑'}
       };
       const cfg=themes[game];
       let free=0;
