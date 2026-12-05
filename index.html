@@ -281,7 +281,7 @@ async function loadPlayers() {
     const amount = document.createElement('input');
     amount.type = 'number';
     amount.min = '0';
-    amount.max = '1000000';
+    amount.max = '1000000000';
     amount.step = '1';
     amount.value = String(player.points);
     amount.setAttribute('aria-label', 'الرصيد الجديد للاعب ' + (player.username || 'لاعب'));
@@ -290,8 +290,8 @@ async function loadPlayers() {
     save.textContent = 'حفظ الرصيد';
     save.addEventListener('click', async () => {
       const points = Number(amount.value);
-      if (!Number.isInteger(points) || points < 0 || points > 1000000) {
-        showMessage('adminMessage', 'اكتب عدداً صحيحاً بين 0 ومليون.');
+      if (!Number.isInteger(points) || points < 0 || points > 1000000000) {
+        showMessage('adminMessage', 'اكتب عدداً صحيحاً بين 0 ومليار.');
         return;
       }
       save.disabled = true;
