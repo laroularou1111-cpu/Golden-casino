@@ -210,6 +210,7 @@ declare
   v_symbols text[] := array[]::text[];
   v_symbol_roll integer;
   v_symbol text;
+  v_symbol_multiplier numeric(8,2);
   v_matches integer := 0;
   v_new_points bigint;
 begin
