@@ -91,7 +91,7 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 
   <section id="gamesCard" class="card hidden">
     <h2>الألعاب</h2>
-    <p class="muted">اختار لعبة وجرّبها مجاناً. هذا الوضع لا يغيّر رصيد النقاط؛ اللعب بالنقاط يتفعّل بعد إكمال حماية الخادم.</p>
+    <p class="muted">اختار لعبة وجرّبها مجاناً. هذا الوضع لا يغيّر رصيد النقاط؛ النقاط الافتراضية تُدار من لوحة المدير؛ اللعب هنا تجريبي مجاني حالياً.</p>
     <div class="row">
       <button>🎰 Slots — تجربة</button>
       <button>🎡 Roulette — تجربة</button>
@@ -226,13 +226,29 @@ async function loadAccount() {
     return;
   }
 
+  let activeProfile = profile;
+  if (profile.role !== 'admin') {
+    const { data: adminConfigured, error: setupCheckError } = await client.rpc('is_casino_admin_configured');
+    if (!setupCheckError && !adminConfigured) {
+      const { data: claimed, error: claimError } = await client.rpc('claim_first_casino_admin');
+      if (!claimError && claimed) {
+        const { data: refreshedProfile } = await client
+          .from('profiles')
+          .select('id,username,role,points')
+          .eq('id', user.id)
+          .single();
+        if (refreshedProfile) activeProfile = refreshedProfile;
+      }
+    }
+  }
+
   el('authCard').classList.add('hidden');
   el('accountCard').classList.remove('hidden');
   el('gamesCard').classList.remove('hidden');
-  el('playerName').textContent = profile.username || 'لاعب';
-  el('balance').textContent = Number(profile.points).toLocaleString('en-US');
+  el('playerName').textContent = activeProfile.username || 'لاعب';
+  el('balance').textContent = Number(activeProfile.points).toLocaleString('en-US');
 
-  const isAdmin = profile.role === 'admin';
+  const isAdmin = activeProfile.role === 'admin';
   el('adminTag').classList.toggle('hidden', !isAdmin);
   el('adminCard').classList.toggle('hidden', !isAdmin);
   if (isAdmin) await loadPlayers();
@@ -316,7 +332,7 @@ client.auth.onAuthStateChange((_event, session) => {
   else el('firstAdminBtn').classList.add('hidden');
 })();
 </script>
-<script src="games.js?v=20261205c"></script>
-<script src="casino-lobby.js?v=20261205c"></script>
+<script src="games.js?v=20261205d"></script>
+<script src="casino-lobby.js?v=20261205d"></script>
 </body>
 </html>
