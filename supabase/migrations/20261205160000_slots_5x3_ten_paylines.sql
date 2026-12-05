@@ -28,12 +28,16 @@ declare
   v_line_rows integer[] := array[1,1,1,1,1];
   v_winning_lines integer[] := array[]::integer[];
   v_new_points bigint;
+  v_player_total integer;
+  v_dealer_total integer;
+  v_player_card integer;
+  v_dealer_card integer;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
     raise exception 'Bet must be between 1 and 1000000 points';
   end if;
-  if p_game is null or p_game not in ('slots','roulette','dice','coinflip','wheel','keno') then
+  if p_game is null or p_game not in ('slots','roulette','dice','coinflip','wheel','keno','blackjack','poker','baccarat') then
     raise exception 'Unsupported game';
   end if;
 
@@ -137,6 +141,70 @@ begin
     v_roll := 1 + floor(random()*10)::integer;
     v_outcome := 'رقم السحب: ' || v_roll::text;
     if v_roll = p_choice::integer then v_multiplier := 8; end if;
+  elsif p_game = 'blackjack' then
+    -- One-hand blackjack demo: server deals two cards and draws for dealer to 17.
+    v_player_total := 0;
+    v_dealer_total := 0;
+    for i in 1..2 loop
+      v_player_card := 1 + floor(random()*13)::integer;
+      v_dealer_card := 1 + floor(random()*13)::integer;
+      v_player_total := v_player_total + least(v_player_card,10);
+      v_dealer_total := v_dealer_total + least(v_dealer_card,10);
+    end loop;
+    while v_dealer_total < 17 loop
+      v_dealer_card := 1 + floor(random()*13)::integer;
+      v_dealer_total := v_dealer_total + least(v_dealer_card,10);
+    end loop;
+    if v_player_total > 21 then
+      v_outcome := 'Blackjack: يدك ' || v_player_total || ' · خسارة';
+    elsif v_dealer_total > 21 or v_player_total > v_dealer_total then
+      v_multiplier := 2;
+      v_outcome := 'Blackjack: يدك ' || v_player_total || ' مقابل الموزّع ' || v_dealer_total || ' · فوز';
+    elsif v_player_total = v_dealer_total then
+      v_multiplier := 1;
+      v_outcome := 'Blackjack: تعادل عند ' || v_player_total;
+    else
+      v_outcome := 'Blackjack: يدك ' || v_player_total || ' مقابل الموزّع ' || v_dealer_total || ' · خسارة';
+    end if;
+  elsif p_game = 'poker' then
+    -- Quick poker demo round: server compares five-card high-card scores.
+    v_player_total := 0;
+    v_dealer_total := 0;
+    for i in 1..5 loop
+      v_player_card := 2 + floor(random()*13)::integer;
+      v_dealer_card := 2 + floor(random()*13)::integer;
+      v_player_total := v_player_total + v_player_card;
+      v_dealer_total := v_dealer_total + v_dealer_card;
+    end loop;
+    if v_player_total > v_dealer_total then
+      v_multiplier := 2;
+      v_outcome := 'Poker: مجموع يدك ' || v_player_total || ' · فوز على ' || v_dealer_total;
+    elsif v_player_total = v_dealer_total then
+      v_multiplier := 1;
+      v_outcome := 'Poker: تعادل · ' || v_player_total;
+    else
+      v_outcome := 'Poker: مجموع يدك ' || v_player_total || ' · خسارة أمام ' || v_dealer_total;
+    end if;
+  elsif p_game = 'baccarat' then
+    v_player_total := 0;
+    v_dealer_total := 0;
+    for i in 1..2 loop
+      v_player_card := 1 + floor(random()*13)::integer;
+      v_dealer_card := 1 + floor(random()*13)::integer;
+      v_player_total := v_player_total + least(v_player_card,9);
+      v_dealer_total := v_dealer_total + least(v_dealer_card,9);
+    end loop;
+    v_player_total := v_player_total % 10;
+    v_dealer_total := v_dealer_total % 10;
+    if v_player_total > v_dealer_total then
+      v_multiplier := 2;
+      v_outcome := 'Baccarat: اللاعب ' || v_player_total || ' · الموزّع ' || v_dealer_total || ' · فوز اللاعب';
+    elsif v_player_total = v_dealer_total then
+      v_multiplier := 8;
+      v_outcome := 'Baccarat: تعادل ' || v_player_total;
+    else
+      v_outcome := 'Baccarat: اللاعب ' || v_player_total || ' · الموزّع ' || v_dealer_total || ' · فوز الموزّع';
+    end if;
   elsif p_game = 'wheel' then
     v_roll := floor(random()*100)::integer;
     if v_roll < 2 then v_multiplier := 10;
