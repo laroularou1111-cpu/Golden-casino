@@ -56,10 +56,8 @@ const cats=[
 ['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
 ['💎 ألعاب سريعة',['Diamond Mines|mines|💣','Lucky Dice|dice|🎲','Gem Drop Plinko|plinko|💎','Rocket Rush|crash|🚀','Tower Climb|tower|🏰','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','High or Low|hilo|🂡','Golden Keno|keno|🎯','Memory Match|memory|🧠','Golden Scratch|scratch|✨']]
 ];
-// Show only games with a defined server-side round type. Do not inflate the lobby
-// with hundreds of duplicate names that merely point to the same eight mechanics.
-cats[1][1]=cats[1][1].filter(item=>!/(blackjack|poker|baccarat)/.test(item));
-cats[2][1]=cats[2][1].filter(item=>!/(tower|hilo|mines|plinko|crash|memory|scratch)/.test(item));
+// Only expose games that have an implemented round handler. Table games use
+// server-calculated demo rounds; advanced variants are deliberately not advertised.
 row.replaceChildren();row.classList.add('casino-categories');
 cats.forEach(([title,items])=>{const sec=document.createElement('section');sec.className='game-category';const h=document.createElement('h3');h.textContent=title;const grid=document.createElement('div');grid.className='category-games';items.forEach(s=>{const [name,key,art]=s.split('|');const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;b.textContent=name+' · العب الآن';grid.append(b);});sec.append(h,grid);row.append(sec);});
 let stage=document.getElementById('gcGameStage');if(!stage){stage=document.createElement('section');stage.id='gcGameStage';stage.hidden=true;stage.innerHTML='<div id="gcGameTop"><strong>✦ GOLDEN CASINO</strong><button id="gcExit">✕ خروج إلى الألعاب</button></div><div id="gcGameBody"></div>';document.body.append(stage);}
@@ -89,7 +87,7 @@ function open(name,key){
   const payBody=document.createElement('tbody');
   [ [slotIcons.cherry,'×2','×5','×10'],[slotIcons.lemon,'×3','×8','×20'],[slotIcons.bell,'×4','×12','×40'],[slotIcons.grape,'×5','×20','×75'],[slotIcons.seven,'×8','×40','×150'],[slotIcons.diamond,'×12','×80','×300'],[slotIcons.crown,'×20','×150','×500'],[slotIcons.dragon,'×30','×250','×1000'] ].forEach(values=>{const tr=document.createElement('tr');values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});payBody.append(tr);});
   payTable.append(payBody);payWrap.append(payTable);paytable.append(paySummary,payWrap);box.append(paytable);big=outcome;
- }else{big=document.createElement('div');big.className='big gc-game-'+type;big.textContent=({roulette:'🎡\nROULETTE',dice:'🎲\nDICE',coinflip:'🪙\nCOIN FLIP',wheel:'🎡\nLUCKY WHEEL',keno:'🎯\nKENO'}[type]||'🎮');box.append(big);}
+ }else{big=document.createElement('div');big.className='big gc-game-'+type;big.textContent=({roulette:'🎡\nROULETTE',blackjack:'🃏\nBLACKJACK',poker:'♠️\nPOKER · HIGH CARD',baccarat:'🎴\nBACCARAT',dice:'🎲\nDICE',coinflip:'🪙\nCOIN FLIP',wheel:'🎡\nLUCKY WHEEL',keno:'🎯\nKENO'}[type]||'🎮');box.append(big);}
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='الرهان بالنقاط الافتراضية';
  const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','عدد النقاط');
