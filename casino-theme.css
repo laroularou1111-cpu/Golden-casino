@@ -120,3 +120,41 @@ header .tag{font-size:13px;color:#d6c8a5}
  #gamesCard button[data-game] .gc-game-name{font-size:12px}
  #gamesCard .game-category{padding:12px}
 }
+
+
+/* Full lobby polish: stronger artwork panels, compact catalogue and mobile fit */
+#gamesCard{width:100%;min-width:0}
+#gamesCard .gc-hero{min-height:270px;display:flex;align-items:center}
+#gamesCard .gc-hero-copy{max-width:650px}
+#gamesCard .gc-hero:before{font-size:clamp(150px,19vw,245px);right:5%;top:10px;opacity:.78}
+#gamesCard .gc-toolbar{position:relative;z-index:2}
+#gamesCard .game-category{scroll-margin-top:18px}
+#gamesCard .category-games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+#gamesCard button[data-game]{min-width:0;min-height:232px;aspect-ratio: .88/1;padding:14px;isolation:isolate}
+#gamesCard button[data-game]:before{top:8px;height:66%;font-size:clamp(68px,7vw,104px);animation:gc-art-float 4.5s ease-in-out infinite;filter:drop-shadow(0 12px 15px #000b)}
+#gamesCard button[data-game]:nth-child(3n):before{animation-delay:-1.2s}
+#gamesCard button[data-game]:nth-child(3n + 1):before{animation-delay:-2.3s}
+#gamesCard button[data-game]:after{background:linear-gradient(180deg,#080b1200 0%,#080b1250 42%,#080b13 100%)}
+#gamesCard button[data-game] .gc-game-name{font-size:clamp(13px,1.2vw,16px);line-height:1.35}
+#gamesCard button[data-game] .gc-game-meta{font-size:10px}
+#gamesCard .category-heading{gap:12px}
+#gamesCard .category-heading h3:before{content:"✦";color:#f2ca69;margin-left:9px}
+#gcSide{backdrop-filter:blur(12px)}
+.gc-side-link{cursor:pointer}
+#gcSide .gc-side-menu{display:flex;flex-direction:column}
+#authCard{max-width:100%}
+#gameArea{width:100%;overflow:hidden}
+@keyframes gc-art-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.035)}}
+@media(max-width:1100px){#gamesCard .category-games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){#gamesCard .gc-hero{min-height:225px}#gcSide .gc-side-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ #gamesCard .gc-hero{min-height:190px;padding:20px 16px}
+ #gamesCard .gc-hero:before{font-size:112px;right:0;top:34px}
+ #gamesCard .gc-hero-copy{max-width:88%}
+ #gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #gamesCard button[data-game]{min-height:168px;aspect-ratio:.9/1;padding:10px}
+ #gamesCard button[data-game]:before{font-size:60px;height:62%;top:5px}
+ #gamesCard button[data-game] .gc-game-name{font-size:12px}
+ #gamesCard .gc-toolbar{padding:9px}
+ #gcSide .gc-side-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
