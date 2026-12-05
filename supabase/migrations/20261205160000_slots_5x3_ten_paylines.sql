@@ -34,6 +34,8 @@ declare
   v_dealer_card integer;
   v_player_aces integer;
   v_dealer_aces integer;
+  v_player_natural boolean;
+  v_dealer_natural boolean;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
@@ -165,6 +167,8 @@ begin
       v_dealer_total := v_dealer_total - 10;
       v_dealer_aces := v_dealer_aces - 1;
     end loop;
+    v_player_natural := v_player_total = 21;
+    v_dealer_natural := v_dealer_total = 21;
     while v_dealer_total < 17 loop
       v_dealer_card := 1 + floor(random()*13)::integer;
       v_dealer_total := v_dealer_total + case when v_dealer_card = 1 then 11 else least(v_dealer_card,10) end;
@@ -174,7 +178,13 @@ begin
         v_dealer_aces := v_dealer_aces - 1;
       end loop;
     end loop;
-    if v_player_total > 21 then
+    if v_player_natural and not v_dealer_natural then
+      v_multiplier := 2.5;
+      v_outcome := 'Blackjack طبيعي! 21 مقابل ' || v_dealer_total || ' · عائد 3:2';
+    elsif v_player_natural and v_dealer_natural then
+      v_multiplier := 1;
+      v_outcome := 'Blackjack طبيعي للطرفين · تعادل';
+    elsif v_player_total > 21 then
       v_outcome := 'Blackjack: يدك ' || v_player_total || ' · خسارة';
     elsif v_dealer_total > 21 or v_player_total > v_dealer_total then
       v_multiplier := 2;
