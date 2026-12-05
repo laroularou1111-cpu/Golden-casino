@@ -308,7 +308,14 @@ async function loadPlayers() {
       await loadPlayers();
       await loadOwnBalance();
     });
-    row.append(amount, save);
+    const billion = document.createElement('button');
+    billion.type = 'button';
+    billion.textContent = 'تعيين مليار نقطة';
+    billion.addEventListener('click', () => {
+      amount.value = '1000000000';
+      save.click();
+    });
+    row.append(amount, save, billion);
     card.append(title, current, row);
     el('playersList').append(card);
   });
