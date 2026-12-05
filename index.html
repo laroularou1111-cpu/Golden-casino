@@ -354,7 +354,12 @@ async function loadOwnBalance() {
   if (!userData.user) return;
   const { data } = await client.from('profiles').select('points').eq('id', userData.user.id).single();
   if (data) el('balance').textContent = Number(data.points).toLocaleString('en-US');
+  if (!el('historyCard').classList.contains('hidden')) await loadHistory(userData.user.id);
 }
+
+document.addEventListener('gc:round-complete', async () => {
+  await loadOwnBalance();
+});
 
 client.auth.onAuthStateChange((_event, session) => {
   if (session) setTimeout(() => loadAccount(), 0);
