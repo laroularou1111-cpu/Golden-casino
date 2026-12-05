@@ -23,6 +23,38 @@ create unique index if not exists profiles_username_unique
 
 alter table public.profiles enable row level security;
 
+-- Immutable audit trail for every points movement.
+create table if not exists public.casino_transactions (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  actor_id uuid references auth.users(id) on delete set null,
+  transaction_type text not null check (transaction_type in ('game_round', 'admin_adjustment')),
+  game text,
+  bet integer not null default 0 check (bet >= 0),
+  payout integer not null default 0 check (payout >= 0),
+  balance_before integer not null check (balance_before >= 0),
+  balance_after integer not null check (balance_after >= 0),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists casino_transactions_user_created_idx
+  on public.casino_transactions (user_id, created_at desc);
+
+alter table public.casino_transactions enable row level security;
+revoke all on table public.casino_transactions from anon, authenticated;
+grant select on table public.casino_transactions to authenticated;
+
+drop policy if exists "Players read own transactions or admins read all"
+  on public.casino_transactions;
+create policy "Players read own transactions or admins read all"
+on public.casino_transactions
+for select
+to authenticated
+using (
+  user_id = (select auth.uid())
+  or (select public.is_casino_admin())
+);
+
 revoke all on table public.profiles from anon, authenticated;
 grant select on table public.profiles to authenticated;
 
@@ -107,6 +139,7 @@ set search_path = ''
 as $$
 declare
   updated_points integer;
+  previous_points integer;
 begin
   if (select auth.uid()) is null
      or not (select public.is_casino_admin()) then
@@ -118,14 +151,25 @@ begin
     raise exception 'Invalid player or points amount';
   end if;
 
+  select points into previous_points
+  from public.profiles
+  where id = p_user_id
+  for update;
+
+  if previous_points is null then
+    raise exception 'Player profile not found';
+  end if;
+
   update public.profiles
   set points = p_points
   where id = p_user_id
   returning points into updated_points;
 
-  if updated_points is null then
-    raise exception 'Player profile not found';
-  end if;
+  insert into public.casino_transactions
+    (user_id, actor_id, transaction_type, bet, payout, balance_before, balance_after)
+  values
+    (p_user_id, (select auth.uid()), 'admin_adjustment',
+     0, 0, previous_points, updated_points);
 
   return updated_points;
 end;
@@ -234,6 +278,13 @@ begin
   if v_new_points > 1000000000 then raise exception 'Balance limit reached'; end if;
 
   update public.profiles set points = v_new_points::integer where id = v_uid;
+
+  insert into public.casino_transactions
+    (user_id, actor_id, transaction_type, game, bet, payout, balance_before, balance_after)
+  values
+    (v_uid, v_uid, 'game_round', p_game, p_bet, v_payout,
+     v_points, v_new_points::integer);
+
   return jsonb_build_object(
     'game', p_game,
     'bet', p_bet,
