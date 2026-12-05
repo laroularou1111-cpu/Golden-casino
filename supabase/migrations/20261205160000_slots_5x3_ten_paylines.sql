@@ -191,8 +191,8 @@ begin
     for i in 1..2 loop
       v_player_card := 1 + floor(random()*13)::integer;
       v_dealer_card := 1 + floor(random()*13)::integer;
-      v_player_total := v_player_total + least(v_player_card,9);
-      v_dealer_total := v_dealer_total + least(v_dealer_card,9);
+      v_player_total := v_player_total + case when v_player_card >= 10 then 0 else v_player_card end;
+      v_dealer_total := v_dealer_total + case when v_dealer_card >= 10 then 0 else v_dealer_card end;
     end loop;
     v_player_total := v_player_total % 10;
     v_dealer_total := v_dealer_total % 10;
