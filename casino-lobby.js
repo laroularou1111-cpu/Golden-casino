@@ -21,6 +21,10 @@
    btn.dataset.art=art[0];btn.style.setProperty('--art1',art[1]);btn.style.setProperty('--art2',art[2]);
    btn.innerHTML='<span class="gc-play">PLAY</span><span class="gc-game-name"></span><span class="gc-game-meta">DEMO · FREE PLAY</span>';
    btn.querySelector('.gc-game-name').textContent=label;
+   const fav=document.createElement('span');fav.className='gc-fav';fav.setAttribute('role','button');fav.setAttribute('tabindex','0');fav.setAttribute('aria-label','إضافة للمفضلة');fav.textContent='☆';btn.append(fav);
+   fav.addEventListener('click',e=>{e.stopPropagation();const list=JSON.parse(localStorage.getItem('gc-favorites')||'[]');const at=list.indexOf(key);if(at>=0)list.splice(at,1);else list.push(key);localStorage.setItem('gc-favorites',JSON.stringify(list));fav.textContent=at>=0?'☆':'★';filter();});
+   fav.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fav.click();}});
+   fav.textContent=JSON.parse(localStorage.getItem('gc-favorites')||'[]').includes(key)?'★':'☆';
    btn.dataset.search=label.toLowerCase();
   });
   sections.forEach((s,i)=>{s.dataset.category=['slots','table','instant'][i]||'all';});
