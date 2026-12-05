@@ -22,7 +22,7 @@
   if (!games) return;
   games.querySelector('p').textContent = 'ألعاب متنوعة للتجربة المجانية — لا يتم خصم أو إضافة نقاط إلى رصيد الحساب.';
   const categories = [
-    {title:'🎰 ألعاب السلوتس والبكرات',desc:'ماكينات بكرات بمواضيع ورموز مختلفة',games:[['🎰 Slots Classic','slots'],['🍬 Candy Burst','slot_candy'],['⚡ Olympus Gems','slot_olympus'],['🎣 Fishing Fortune','slot_fishing'],['🌟 Star Queen','slot_star'],['🐶 Lucky Dogs','slot_dogs'],['📖 Pharaoh Book','slot_book'],['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady'],['🐉 Dragon Treasure','slot_dragon'],['🦁 Lions Crown Megaways','slot_lion'],['🏝️ Jungle Quest','slot_jungle'],['🌙 Mystic Moon','slot_moon'],['💰 Golden Vault','slot_vault']]},
+    {title:'🎰 ألعاب السلوتس والبكرات',desc:'ماكينات بكرات بمواضيع ورموز مختلفة',games:[['🎰 Slots Classic','slots'],['🍬 Sugar Rush Carnival','slot_candy'],['⚡ Thunder Gods Reels','slot_olympus'],['🌊 Ocean Treasure Hunt','slot_fishing'],['🌟 Starlight Empress','slot_star'],['🐶 Puppy Gold Parade','slot_dogs'],['📜 Ra’s Golden Scroll','slot_book'],['🍒 Fruit Blaze 7','slot_fruits'],['👑 Lady Fortune Deluxe','slot_lady'],['🐉 Dragonfire Riches','slot_dragon'],['🦁 Lion Megaways Gold','slot_lion'],['🌴 Emerald Jungle Quest','slot_jungle'],['🌙 Moonlit Mysteries','slot_moon'],['💰 Vault of Fortune','slot_vault']]},
     {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],['♠️ Poker','poker']]},
     {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko']] }
   ];
@@ -53,7 +53,7 @@
       const heights=[3,4,5,6,5,4];let multiplier=1,freeSpins=0,busy=false;
       const makeGrid=()=>heights.map(h=>Array.from({length:h},()=>symbols[rand(symbols.length)]));
       const draw=grid=>'<div class="lion-reels">'+grid.map((col,i)=>'<div class="lion-reel" data-reel="'+i+'">'+col.map(v=>'<div class="lion-symbol '+(v==='🦁'?'wild':'')+'">'+v+'</div>').join('')+'</div>').join('')+'</div>';
-      const render=(grid,message)=>show(title('🦁 Lions Crown Megaways')+'<div class="lion-stage"><div class="lion-hero"><div class="lion-emblem">🦁</div><div class="lion-name">LIONS CROWN</div><div class="lion-sub">MEGAWAYS • GOLDEN TEMPLE</div></div><div class="lion-stats"><div class="lion-stat">عدد الطرق<strong id="lionWays">'+grid.reduce((a,c)=>a*c.length,1).toLocaleString()+'</strong></div><div class="lion-stat">المضاعف<strong id="lionMult">x'+multiplier+'</strong></div><div class="lion-stat">الجولات المجانية<strong id="lionFree">'+freeSpins+'</strong></div></div><div id="lionGrid">'+draw(grid)+'</div><button class="lion-spin" id="lionSpin">🦁 ابدأ الدوران</button><div class="lion-message" id="lionMessage">'+message+'</div><div class="lion-ways">WILD 🦁 • SCATTER 🏆 • CASCADE WINS</div></div>'+note);
+      const render=(grid,message)=>show(title('🦁 Lion Megaways Gold')+'<div class="lion-stage"><div class="lion-hero"><div class="lion-emblem">🦁</div><div class="lion-name">LIONS CROWN</div><div class="lion-sub">MEGAWAYS • GOLDEN TEMPLE</div></div><div class="lion-stats"><div class="lion-stat">عدد الطرق<strong id="lionWays">'+grid.reduce((a,c)=>a*c.length,1).toLocaleString()+'</strong></div><div class="lion-stat">المضاعف<strong id="lionMult">x'+multiplier+'</strong></div><div class="lion-stat">الجولات المجانية<strong id="lionFree">'+freeSpins+'</strong></div></div><div id="lionGrid">'+draw(grid)+'</div><button class="lion-spin" id="lionSpin">🦁 ابدأ الدوران</button><div class="lion-message" id="lionMessage">'+message+'</div><div class="lion-ways">WILD 🦁 • SCATTER 🏆 • CASCADE WINS</div></div>'+note);
       const spin=()=>{
         if(busy)return;busy=true;
         const button=document.getElementById('lionSpin');if(button){button.disabled=true;button.textContent='⚡ البكرات تدور...';}
@@ -81,18 +81,18 @@
       document.getElementById('lionSpin').onclick=()=>{if(freeSpins>0)freeSpins--;spin();};
     } else if(game.startsWith('slot_')){
       const themes={
-        slot_candy:{name:'🍬 Candy Burst',symbols:['🍬','🍭','🍇','🍉','⭐','💎'],bonus:'🍬'},
-        slot_olympus:{name:'⚡ Olympus Gems',symbols:['⚡','👑','🏛️','💎','🔱','⭐'],bonus:'⚡'},
-        slot_fishing:{name:'🎣 Fishing Fortune',symbols:['🐟','🦀','🐠','🪙','⚓','💎'],bonus:'🪙'},
-        slot_star:{name:'🌟 Star Queen',symbols:['🌟','👑','🌙','💎','✨','🔮'],bonus:'🌟'},
-        slot_dogs:{name:'🐶 Lucky Dogs',symbols:['🐶','🦴','🏠','🐾','💎','⭐'],bonus:'🐶'},
-        slot_book:{name:'📖 Pharaoh Book',symbols:['📖','𓂀','👑','🏺','💎','☀️'],bonus:'📖'},
-        slot_fruits:{name:'🍒 Hot Fruits',symbols:['🍒','🍋','🍉','🍇','🔔','7️⃣'],bonus:'7️⃣'},
-        slot_lady:{name:'👑 Lucky Lady',symbols:['👑','💃','🌹','💍','⭐','💎'],bonus:'👑'},
-        slot_dragon:{name:'🐉 Dragon Treasure',symbols:['🐉','🔥','💎','👑','🗝️','⭐'],bonus:'🐉'},
-        slot_jungle:{name:'🏝️ Jungle Quest',symbols:['🦜','🐒','🍃','💎','🗿','⭐'],bonus:'🗿'},
-        slot_moon:{name:'🌙 Mystic Moon',symbols:['🌙','🔮','✨','🦉','💎','⭐'],bonus:'🌙'},
-        slot_vault:{name:'💰 Golden Vault',symbols:['💰','🪙','🔑','🏆','💎','7️⃣'],bonus:'🔑'}
+        slot_candy:{name:'🍬 Sugar Rush Carnival',symbols:['🍬','🍭','🍇','🍉','⭐','💎'],bonus:'🍬'},
+        slot_olympus:{name:'⚡ Thunder Gods Reels',symbols:['⚡','👑','🏛️','💎','🔱','⭐'],bonus:'⚡'},
+        slot_fishing:{name:'🌊 Ocean Treasure Hunt',symbols:['🐟','🦀','🐠','🪙','⚓','💎'],bonus:'🪙'},
+        slot_star:{name:'🌟 Starlight Empress',symbols:['🌟','👑','🌙','💎','✨','🔮'],bonus:'🌟'},
+        slot_dogs:{name:'🐶 Puppy Gold Parade',symbols:['🐶','🦴','🏠','🐾','💎','⭐'],bonus:'🐶'},
+        slot_book:{name:'📜 Ra’s Golden Scroll',symbols:['📖','𓂀','👑','🏺','💎','☀️'],bonus:'📖'},
+        slot_fruits:{name:'🍒 Fruit Blaze 7',symbols:['🍒','🍋','🍉','🍇','🔔','7️⃣'],bonus:'7️⃣'},
+        slot_lady:{name:'👑 Lady Fortune Deluxe',symbols:['👑','💃','🌹','💍','⭐','💎'],bonus:'👑'},
+        slot_dragon:{name:'🐉 Dragonfire Riches',symbols:['🐉','🔥','💎','👑','🗝️','⭐'],bonus:'🐉'},
+        slot_jungle:{name:'🌴 Emerald Jungle Quest',symbols:['🦜','🐒','🍃','💎','🗿','⭐'],bonus:'🗿'},
+        slot_moon:{name:'🌙 Moonlit Mysteries',symbols:['🌙','🔮','✨','🦉','💎','⭐'],bonus:'🌙'},
+        slot_vault:{name:'💰 Vault of Fortune',symbols:['💰','🪙','🔑','🏆','💎','7️⃣'],bonus:'🔑'}
       };
       const cfg=themes[game];
       let free=0,busy=false;
