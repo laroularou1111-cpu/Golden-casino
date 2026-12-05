@@ -33,7 +33,7 @@ begin
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
     raise exception 'Bet must be between 1 and 1000000 points';
   end if;
-  if p_game not in ('slots','roulette','dice','coinflip','wheel','keno') then
+  if p_game is null or p_game not in ('slots','roulette','dice','coinflip','wheel','keno') then
     raise exception 'Unsupported game';
   end if;
 
