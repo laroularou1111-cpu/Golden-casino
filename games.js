@@ -73,7 +73,7 @@ function open(name,key){
   const amount=Number(bet.value);
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){result.textContent='أدخل رهانا صحيحا بين 1 ومليون نقطة.';return;}
   if(typeof client==='undefined'){result.textContent='خدمة الحساب غير متاحة حاليا.';return;}
-  play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){box.querySelector('.gc-slot-machine')?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
+  play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-win');machine?.querySelectorAll('.gc-reel-stopped,.gc-cell-win').forEach(cell=>cell.classList.remove('gc-reel-stopped','gc-cell-win'));machine?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
   try{
    const {data,error}=await client.rpc('play_casino_round',{p_game:type,p_bet:amount,p_choice:choices.length?choice.value:null});
    if(error){result.classList.add('gc-error');result.textContent=error.message.includes('Insufficient points')?'رصيدك لا يكفي لهذا الرهان.':error.message;return;}
