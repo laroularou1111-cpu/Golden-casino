@@ -1,80 +1,40 @@
 (() => {
-  const games = document.getElementById('gamesCard');
-  if (!games) return;
-  const row = games.querySelector('.row');
-  if (!row) return;
-  const style = document.createElement('style');
-  style.textContent = `
-    #gamesCard .casino-categories{display:block}
-    #gamesCard .game-category{margin:20px 0;padding:15px;border:1px solid #59451b;border-radius:16px;background:linear-gradient(145deg,#19150d,#0e0d0a)}
-    #gamesCard .category-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}
-    #gamesCard .category-heading h3{margin:0;color:#f4d477}
-    #gamesCard .category-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:11px}
-    #gamesCard button[data-game]{min-height:105px;border:1px solid #806323;border-radius:14px;background:linear-gradient(145deg,#4b3515,#17120b);color:#ffe6a0;font-weight:800;padding:14px;cursor:pointer}
-    #gamesCard button[data-game]:before{content:attr(data-art);display:block;font-size:32px;margin-bottom:7px}
-    #gameArea{margin-top:18px;padding:18px;border:1px solid #c99b37;border-radius:18px;background:radial-gradient(ellipse at top,#49300d,#100e09);text-align:center}
-    #gameArea .game-title{font-size:23px;color:#ffe39a;margin:8px 0 18px}
-    #gameArea .game-result{font-size:32px;min-height:72px;padding:18px;color:#ffe39a}
-    #gameArea .game-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-    #gameArea button{min-width:130px;padding:13px;border-radius:10px;background:linear-gradient(#f5d477,#a76b16);color:#211506;font-weight:900}
-    #gameArea .game-note{font-size:12px;color:#c9bd9d;margin-top:15px}
-    #gameArea .game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:12px auto}
-    #gameArea .game-grid button{min-width:0;min-height:62px;font-size:23px}
-    @media(max-width:450px){#gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  `;
-  document.head.append(style);
-  const categories = [
-    {title:'🎰 ألعاب السلوتس والبكرات',desc:'ماكينات بمواضيع ورموز متنوعة',games:[
-      ['Lion Megaways Gold','slot_lion','🦁'],['Sugar Rush Carnival','slot_candy','🍬'],['Thunder Gods Reels','slot_olympus','⚡'],['Ocean Treasure Hunt','slot_fishing','🐠'],['Starlight Empress','slot_star','🌟'],['Puppy Gold Parade','slot_dogs','🐶'],['Golden Scroll','slot_book','📜'],['Fruit Blaze 7','slot_fruits','🍒'],['Lady Fortune Deluxe','slot_lady','👑'],['Dragonfire Riches','slot_dragon','🐉'],['Emerald Jungle Quest','slot_jungle','🌴'],['Moonlit Mysteries','slot_moon','🌙'],['Vault of Fortune','slot_vault','💰'],['Golden Classic Reels','slots','🎰']
-    ]},
-    {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[
-      ['Golden Roulette','roulette','🎡'],['Royal Blackjack','blackjack','🃏'],['Royal Poker','poker','♠️']
-    ]},
-    {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[
-      ['Diamond Mines','mines','💣'],['Lucky Dice','dice','🎲'],['Gem Drop Plinko','plinko','💎'],['Rocket Rush','crash','🚀'],['Tower Climb','tower','🏰'],['Wheel of Fortune','wheel','🎡'],['Coin Flip Duel','coinflip','🪙'],['High or Low','hilo','🂡'],['Golden Baccarat','baccarat','🎴'],['Golden Keno','keno','🎯'],['Memory Match','memory','🧠'],['Golden Scratch','scratch','✨']
-    ]}
-  ];
-  const adjectives=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic','Eternal','Violet','Scarlet','Storm','Goldenfire','Moonlit','Starlight','Hidden','Crown','Mirage'];
-  const nouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace','Heist','Harbor','Arena','Expedition','Manor'];
-  let count=0;
-  for(let a=0;a<adjectives.length&&count<971;a++) for(let n=0;n<nouns.length&&count<971;n++){
-    count++;
-    const mode=count%5, type=['slots','wheel','dice','treasure','keno'][mode];
-    const category=mode===0?0:mode<3?1:2;
-    categories[category].games.push([adjectives[a]+' '+nouns[n]+' '+type,'variant_'+String(count).padStart(4,'0'),['🎰','🎡','🎲','💎','🎯'][mode]]);
-  }
-  row.replaceChildren();row.classList.add('casino-categories');
-  categories.forEach(cat=>{
-    const section=document.createElement('section');section.className='game-category';
-    const heading=document.createElement('div');heading.className='category-heading';
-    const h=document.createElement('h3');h.textContent=cat.title;
-    const p=document.createElement('p');p.textContent=cat.desc;heading.append(h,p);
-    const grid=document.createElement('div');grid.className='category-games';
-    cat.games.forEach(([name,key,art])=>{
-      const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;b.textContent=name+' · العب الآن';grid.append(b);
-    });
-    section.append(heading,grid);row.append(section);
-  });
-  const area=document.createElement('section');area.id='gameArea';area.className='hidden';games.append(area);
-  const rand=n=>Math.floor(Math.random()*n);
-  const icons=['🍒','⭐','🔔','💎','7️⃣','🍀','👑','🦁'];
-  const draw=(name,key)=>{
-    area.classList.remove('hidden');
-    let mode=key.startsWith('variant_')?Number(key.slice(8))%5:
-      (['slots','slot_lion','slot_candy','slot_olympus','slot_fishing','slot_star','slot_dogs','slot_book','slot_fruits','slot_lady','slot_dragon','slot_jungle','slot_moon','slot_vault'].includes(key)?0:
-      (['roulette','blackjack','poker','wheel'].includes(key)?1:2));
-    const title=document.createElement('div');title.className='game-title';title.textContent=name;
-    const result=document.createElement('div');result.className='game-result';result.textContent=mode===0?'🎰 🎰 🎰':mode===1?'🎡 🃏 ♠️':'✨ اختر وابدأ اللعب';
-    const controls=document.createElement('div');controls.className='game-controls';
-    const action=document.createElement('button');action.type='button';action.textContent=mode===0?'🎰 تدوير البكرات':mode===1?'ابدأ الجولة':'العب الآن';
-    const note=document.createElement('div');note.className='game-note';note.textContent='لعبة ترفيهية مستقلة — لا أموال حقيقية ولا إيداع أو سحب.';
-    action.onclick=()=>{
-      if(mode===0){const spin=Array.from({length:5},()=>icons[rand(icons.length)]);result.textContent=spin.join('  ');result.style.color=spin.every(x=>x===spin[0])?'#fff08a':'#ffe39a';}
-      else if(mode===1){const vals=['🎉 فزت بالجولة!','تعادل — جرب مرة أخرى','هذه الجولة للموزّع','🏆 نتيجة جديدة'];result.textContent=vals[rand(vals.length)];}
-      else {const vals=['💎 نتيجة ممتازة!','🍀 حظ موفق في الجولة القادمة','🎯 أصبت الهدف!','✨ جولة جديدة'];result.textContent=vals[rand(vals.length)];}
-    };
-    const back=document.createElement('button');back.type='button';back.textContent='العودة إلى الألعاب';back.onclick=()=>{area.classList.add('hidden');games.scrollIntoView({behavior:'smooth',block:'start'});};
-    controls.append(action,back);area.replaceChildren(title,result,controls,note);area.scrollIntoView({behavior:'smooth',block:'nearest'});
-  };
-  row.addEventListener('click',e=>{const b=e.target.closest('button[data-game]');if(b)draw(b.textContent.replace(' · العب الآن',''),b.dataset.game);});
+'use strict';
+const card=document.getElementById('gamesCard'),row=card&&card.querySelector('.row');if(!row)return;
+const css="#gcGameStage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at top,#49320e,#090807 65%);color:#fff2ce;padding:12px;overflow:auto;display:flex;flex-direction:column}#gcGameStage[hidden]{display:none!important}#gcGameTop{display:flex;justify-content:space-between;align-items:center;max-width:900px;width:100%;margin:auto;border-bottom:1px solid #806323;padding:10px}#gcGameTop strong{color:#f4d477}#gcGameStage button{background:linear-gradient(#f5d477,#a76b16);color:#211506;border:1px solid #b58a38;border-radius:12px;padding:12px 17px;font-weight:900;cursor:pointer}#gcGameBody{width:100%;max-width:800px;margin:25px auto;text-align:center}#gcGameBody h2{color:#ffe39a;font-size:clamp(24px,5vw,38px)}#gcGameBody .panel{padding:22px 12px;border:1px solid #806323;border-radius:20px;background:#17130d;margin:20px auto;max-width:650px}#gcGameBody .big{font-size:clamp(38px,10vw,76px);padding:25px;min-height:110px}#gcGameBody .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}#gcGameBody .status{color:#ffe39a;min-height:30px;margin:15px}#gcGameBody .grid{display:grid;grid-template-columns:repeat(3,85px);justify-content:center;gap:8px;margin:18px auto}#gcGameBody .grid button{min-height:68px;font-size:25px}#gcGameBody .sub{color:#d5c49b;line-height:1.8}body.gc-playing{overflow:hidden}";
+const st=document.createElement('style');st.textContent=css;document.head.append(st);
+const cats=[
+['🎰 ألعاب السلوتس',['Lion Megaways Gold|slot_lion|🦁','Sugar Rush Carnival|slot_candy|🍬','Thunder Gods Reels|slot_olympus|⚡','Ocean Treasure Hunt|slot_fishing|🐠','Starlight Empress|slot_star|🌟','Puppy Gold Parade|slot_dogs|🐶','Golden Scroll|slot_book|📜','Fruit Blaze 7|slot_fruits|🍒','Lady Fortune Deluxe|slot_lady|👑','Dragonfire Riches|slot_dragon|🐉','Emerald Jungle Quest|slot_jungle|🌴','Moonlit Mysteries|slot_moon|🌙','Vault of Fortune|slot_vault|💰','Golden Classic Reels|slots|🎰']],
+['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
+['💎 ألعاب سريعة',['Diamond Mines|mines|💣','Lucky Dice|dice|🎲','Gem Drop Plinko|plinko|💎','Rocket Rush|crash|🚀','Tower Climb|tower|🏰','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','High or Low|hilo|🂡','Golden Keno|keno|🎯','Memory Match|memory|🧠','Golden Scratch|scratch|✨']]
+];
+const adj=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic'];
+const nouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace'];
+for(let i=0;i<Math.min(950,adj.length*nouns.length);i++){const types=['slots','wheel','dice','mines','keno','memory','coinflip','roulette'];cats[i%3===0?0:i%3===1?1:2][1].push(adj[Math.floor(i/nouns.length)]+' '+nouns[i%nouns.length]+'|variant_'+i+'|'+['🎰','🎡','🎲','💣','🎯','🧠','🪙','🎡'][i%8]);}
+row.replaceChildren();row.classList.add('casino-categories');
+cats.forEach(([title,items])=>{const sec=document.createElement('section');sec.className='game-category';const h=document.createElement('h3');h.textContent=title;const grid=document.createElement('div');grid.className='category-games';items.forEach(s=>{const [name,key,art]=s.split('|');const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;b.textContent=name+' · العب الآن';grid.append(b);});sec.append(h,grid);row.append(sec);});
+let stage=document.getElementById('gcGameStage');if(!stage){stage=document.createElement('section');stage.id='gcGameStage';stage.hidden=true;stage.innerHTML='<div id="gcGameTop"><strong>✦ GOLDEN CASINO</strong><button id="gcExit">✕ خروج إلى الألعاب</button></div><div id="gcGameBody"></div>';document.body.append(stage);}
+const body=stage.querySelector('#gcGameBody'),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function open(name,key){stage.hidden=false;document.body.classList.add('gc-playing');body.replaceChildren();const v=key.startsWith('variant_')?Number(key.slice(8))%8:-1,type=v>=0?['slots','wheel','dice','mines','keno','memory','coinflip','roulette'][v]:key;
+const h=document.createElement('h2');h.textContent=name;const p=document.createElement('p');p.className='sub';p.textContent='لعبة تفاعلية مستقلة — نقاط افتراضية فقط';const box=document.createElement('div');box.className='panel';body.append(h,p,box);
+const big=document.createElement('div');big.className='big';box.append(big);const actions=document.createElement('div');actions.className='actions';box.append(actions);const msg=document.createElement('div');msg.className='status';box.append(msg);
+const act=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b);};
+if(type==='slots'||key.startsWith('slot_')){big.textContent='🎰　🎰　🎰';act('تدوير البكرات',()=>{const a=Array.from({length:5},()=>pick(['🍒','⭐','🔔','💎','7️⃣','🍀','👑','🦁','🐉']));big.textContent=a.join('　');msg.textContent=a.every(x=>x===a[0])?'تطابق كامل!':'جولة جديدة — جرّب مرة أخرى';});}
+else if(type==='roulette'){big.textContent='🎡';['أحمر','أسود','أخضر'].forEach(c=>act('اختيار '+c,()=>{const n=rnd(37),out=n===0?'أخضر':n%2?'أحمر':'أسود';big.textContent=n+' · '+out;msg.textContent=out===c?'أصبت اللون!':'النتيجة: '+out;}));}
+else if(type==='blackjack'||type==='poker'||type==='baccarat'||type==='hilo'){big.textContent='🂠';act('اسحب ورقة',()=>{const c=pick(['A','2','3','4','5','6','7','8','9','10','J','Q','K'])+pick(['♠','♥','♦','♣']);big.textContent=c;msg.textContent='ورقتك الجديدة: '+c;});}
+else if(type==='mines'||type==='tower'){const bombs=new Set();while(bombs.size<3)bombs.add(rnd(9));let ended=false;const grid=document.createElement('div');grid.className='grid';for(let i=0;i<9;i++){const b=document.createElement('button');b.textContent='?';b.onclick=()=>{if(ended)return;if(bombs.has(i)){b.textContent='💣';ended=true;msg.textContent='انتهت الجولة!';}else{b.textContent='💎';msg.textContent='خانة آمنة!';}};grid.append(b);}box.insertBefore(grid,actions);}
+else if(type==='dice'){big.textContent='🎲';act('ارمِ النرد',()=>{const n=1+rnd(6);big.textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][n-1]+' '+n;msg.textContent=n>=4?'رقم مرتفع':'رقم منخفض';});}
+else if(type==='coinflip'){big.textContent='🪙';['وجه','ظهر'].forEach(c=>act(c,()=>{const out=rnd(2)?'وجه':'ظهر';big.textContent=out==='وجه'?'👑':'🪙';msg.textContent=out===c?'اختيار صحيح!':'النتيجة: '+out;}));}
+else if(type==='wheel'){big.textContent='🎡';act('أدر العجلة',()=>{big.textContent=pick(['💎 ألماس','👑 تاج','🍀 حظ','⭐ نجمة','🎁 هدية','7️⃣ سبعة']);msg.textContent='توقفت العجلة!';});}
+else if(type==='keno'){big.textContent='🎯';act('اسحب الأرقام',()=>{big.textContent=Array.from({length:5},()=>1+rnd(40)).sort((a,b)=>a-b).join(' · ');msg.textContent='أرقام الجولة الجديدة';});}
+else if(type==='memory'){const vals=['🍒','💎','⭐','👑','🍒','💎','⭐','👑'];for(let i=7;i>0;i--){const j=rnd(i+1);[vals[i],vals[j]]=[vals[j],vals[i]];}const grid=document.createElement('div');grid.className='grid';let opened=[],found=0;vals.forEach(v=>{const b=document.createElement('button');b.textContent='❔';b.onclick=()=>{if(b.disabled||opened.length===2)return;b.textContent=v;opened.push({b,v});if(opened.length===2){if(opened[0].v===opened[1].v){opened.forEach(x=>x.b.disabled=true);found+=2;opened=[];msg.textContent=found===8?'فزت!':'زوج صحيح';}else{const pair=opened;setTimeout(()=>{pair.forEach(x=>x.b.textContent='❔');opened=[];},650);msg.textContent='حاول مجدداً';}}};grid.append(b);});box.insertBefore(grid,actions);}
+else if(type==='scratch'){big.textContent='✨ اكشف الخانات';for(let i=0;i<3;i++){const b=document.createElement('button');b.textContent='اكشف';b.onclick=()=>{b.textContent=pick(['💎','🍀','👑','⭐','7️⃣']);b.disabled=true;};actions.append(b);}}
+else if(type==='crash'){big.textContent='🚀 ×1.00';act('ابدأ الجولة',()=>{const n=(1+Math.random()*8).toFixed(2);big.textContent='🚀 ×'+n;msg.textContent='انتهت الجولة الافتراضية عند ×'+n;});}
+else if(type==='plinko'){big.textContent='💎';act('أسقط الكرة',()=>{big.textContent=pick(['💎','🟡','🔵','🟣','⭐','💰']);msg.textContent='وصلت الكرة إلى خانة عشوائية';});}
+else{big.textContent='🎲';act('العب جولة',()=>{big.textContent='🎉';msg.textContent='جولة جديدة!';});}
+}
+function close(){stage.hidden=true;document.body.classList.remove('gc-playing');card.scrollIntoView({behavior:'smooth',block:'start'});}
+stage.querySelector('#gcExit').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden)close();});
+row.addEventListener('click',e=>{const b=e.target.closest('button[data-game]');if(b)open(b.textContent.replace(' · العب الآن','').trim(),b.dataset.game);});
 })();
