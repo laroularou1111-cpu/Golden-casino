@@ -44,16 +44,6 @@ alter table public.casino_transactions enable row level security;
 revoke all on table public.casino_transactions from anon, authenticated;
 grant select on table public.casino_transactions to authenticated;
 
-drop policy if exists "Players read own transactions or admins read all"
-  on public.casino_transactions;
-create policy "Players read own transactions or admins read all"
-on public.casino_transactions
-for select
-to authenticated
-using (
-  user_id = (select auth.uid())
-  or (select public.is_casino_admin())
-);
 
 revoke all on table public.profiles from anon, authenticated;
 grant select on table public.profiles to authenticated;
@@ -75,6 +65,17 @@ $$;
 
 revoke all on function public.is_casino_admin() from public, anon;
 grant execute on function public.is_casino_admin() to authenticated;
+
+drop policy if exists "Players read own transactions or admins read all"
+  on public.casino_transactions;
+create policy "Players read own transactions or admins read all"
+on public.casino_transactions
+for select
+to authenticated
+using (
+  user_id = (select auth.uid())
+  or (select public.is_casino_admin())
+);
 
 drop policy if exists "Players can read own profile or admins can read all"
   on public.profiles;
