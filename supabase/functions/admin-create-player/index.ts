@@ -72,21 +72,12 @@ Deno.serve(async (request: Request) => {
 
   const username = cleanUsername(body.username);
   const password = typeof body.password === "string" ? body.password : "";
-  if (username.length < 2 || username.length > 32 || /[<>]/.test(username)) {
-    return reply({ error: "Username must be 2–32 characters." }, 400);
+  if (username.length < 2 || username.length > 32 || !/^[\\p{L}\\p{N}_.-]+$/u.test(username)) {
+    return reply({ error: "Username must be 2–32 characters and use only letters, numbers, dots, underscores, or hyphens." }, 400);
   }
   if (password.length < 8 || password.length > 72) {
     return reply({ error: "Password must be 8–72 characters." }, 400);
   }
-
-  const { data: existing, error: lookupError } = await adminClient
-    .from("profiles")
-    .select("id")
-    .ilike("username", username)
-    .limit(1);
-
-  if (lookupError) return reply({ error: "Could not verify username availability." }, 500);
-  if (existing && existing.length > 0) return reply({ error: "Username already exists." }, 409);
 
   const email = await usernameEmail(username);
   const { data: created, error: createError } = await adminClient.auth.admin.createUser({
