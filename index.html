@@ -73,6 +73,12 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
     <div id="accountMessage" class="message hidden" role="status"></div>
   </section>
 
+  <section id="historyCard" class="card hidden">
+    <h2>آخر حركات النقاط</h2>
+    <p class="muted">سجل آخر 20 جولة وتعديل رصيد على حسابك.</p>
+    <div id="historyList" class="muted" aria-live="polite">جارٍ تحميل السجل...</div>
+  </section>
+
   <section id="adminCard" class="card hidden">
     <h2>إدارة اللاعبين والنقاط</h2>
     <p class="muted">أنشئ حسابات اللاعبين باسم مستخدم وكلمة سر. كل حساب جديد يبدأ بصفر نقطة. اختر الرصيد بعد إنشاء الحساب.</p>
@@ -205,6 +211,7 @@ el('logoutBtn').addEventListener('click', async () => {
   await client.auth.signOut();
   el('accountCard').classList.add('hidden');
   el('adminCard').classList.add('hidden');
+  el('historyCard').classList.add('hidden');
   el('gamesCard').classList.add('hidden');
   el('authCard').classList.remove('hidden');
 });
@@ -230,6 +237,8 @@ async function loadAccount() {
   el('gamesCard').classList.remove('hidden');
   el('playerName').textContent = profile.username || 'لاعب';
   el('balance').textContent = Number(profile.points).toLocaleString('en-US');
+  el('historyCard').classList.remove('hidden');
+  await loadHistory(user.id);
 
   const isAdmin = profile.role === 'admin';
   el('adminTag').classList.toggle('hidden', !isAdmin);
@@ -304,6 +313,42 @@ async function loadPlayers() {
     el('playersList').append(card);
   });
 }
+async function loadHistory(userId) {
+  const list = el('historyList');
+  list.textContent = 'جارٍ تحميل السجل...';
+  const { data, error } = await client
+    .from('casino_transactions')
+    .select('transaction_type,game,bet,payout,balance_after,created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(20);
+  if (error) {
+    list.textContent = 'تعذّر تحميل السجل. تأكد من تطبيق supabase/setup.sql.';
+    return;
+  }
+  list.replaceChildren();
+  if (!data.length) {
+    list.textContent = 'لا توجد حركات بعد. ستظهر جولاتك وتعديلات الرصيد هنا.';
+    return;
+  }
+  const names = { slots: 'Slots', roulette: 'Roulette', dice: 'Dice', coinflip: 'Coin Flip', wheel: 'Wheel', keno: 'Keno' };
+  data.forEach(item => {
+    const entry = document.createElement('div');
+    entry.className = 'player';
+    const title = document.createElement('strong');
+    title.textContent = item.transaction_type === 'game_round' ? (names[item.game] || item.game || 'جولة لعبة') : 'تعديل رصيد من المدير';
+    const detail = document.createElement('div');
+    detail.className = 'muted';
+    detail.textContent = 'رهان: ' + Number(item.bet).toLocaleString('en-US') +
+      ' · عائد: ' + Number(item.payout).toLocaleString('en-US') +
+      ' · الرصيد بعد الحركة: ' + Number(item.balance_after).toLocaleString('en-US');
+    const date = document.createElement('small');
+    date.textContent = new Date(item.created_at).toLocaleString();
+    entry.append(title, detail, date);
+    list.append(entry);
+  });
+}
+
 async function loadOwnBalance() {
   const { data: userData } = await client.auth.getUser();
   if (!userData.user) return;
