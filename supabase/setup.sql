@@ -225,6 +225,28 @@ declare
   v_dealer_aces integer;
   v_player_natural boolean;
   v_dealer_natural boolean;
+  v_player_counts integer[] := array_fill(0, ARRAY[15]);
+  v_dealer_counts integer[] := array_fill(0, ARRAY[15]);
+  v_player_suit integer;
+  v_dealer_suit integer;
+  v_player_first_suit integer;
+  v_dealer_first_suit integer;
+  v_player_flush boolean;
+  v_dealer_flush boolean;
+  v_player_straight integer;
+  v_dealer_straight integer;
+  v_player_pairs integer;
+  v_dealer_pairs integer;
+  v_player_trips integer;
+  v_dealer_trips integer;
+  v_player_quads integer;
+  v_dealer_quads integer;
+  v_player_rank integer;
+  v_dealer_rank integer;
+  v_player_score integer;
+  v_dealer_score integer;
+  v_player_hand text;
+  v_dealer_hand text;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
@@ -385,23 +407,74 @@ begin
       v_outcome := 'Blackjack: يدك ' || v_player_total || ' مقابل الموزّع ' || v_dealer_total || ' · خسارة';
     end if;
   elsif p_game = 'poker' then
-    -- Quick poker demo round: server compares five-card high-card scores.
-    v_player_total := 0;
-    v_dealer_total := 0;
+    -- Server-dealt five-card demo poker. Evaluates pairs, trips, straights,
+    -- flushes, full houses and four of a kind (no community-card betting).
+    v_player_counts := array_fill(0, ARRAY[15]);
+    v_dealer_counts := array_fill(0, ARRAY[15]);
+    v_player_first_suit := 0;
+    v_dealer_first_suit := 0;
+    v_player_flush := true;
+    v_dealer_flush := true;
     for i in 1..5 loop
       v_player_card := 2 + floor(random()*13)::integer;
       v_dealer_card := 2 + floor(random()*13)::integer;
-      v_player_total := v_player_total + v_player_card;
-      v_dealer_total := v_dealer_total + v_dealer_card;
+      v_player_suit := 1 + floor(random()*4)::integer;
+      v_dealer_suit := 1 + floor(random()*4)::integer;
+      v_player_counts[v_player_card] := v_player_counts[v_player_card] + 1;
+      v_dealer_counts[v_dealer_card] := v_dealer_counts[v_dealer_card] + 1;
+      if i = 1 then
+        v_player_first_suit := v_player_suit;
+        v_dealer_first_suit := v_dealer_suit;
+      else
+        if v_player_suit <> v_player_first_suit then v_player_flush := false; end if;
+        if v_dealer_suit <> v_dealer_first_suit then v_dealer_flush := false; end if;
+      end if;
     end loop;
-    if v_player_total > v_dealer_total then
+    v_player_pairs := 0; v_dealer_pairs := 0;
+    v_player_trips := 0; v_dealer_trips := 0;
+    v_player_quads := 0; v_dealer_quads := 0;
+    v_player_rank := 0; v_dealer_rank := 0;
+    v_player_straight := 0; v_dealer_straight := 0;
+    for i in 2..14 loop
+      if v_player_counts[i] = 2 then v_player_pairs := v_player_pairs + 1; v_player_rank := greatest(v_player_rank,i); end if;
+      if v_dealer_counts[i] = 2 then v_dealer_pairs := v_dealer_pairs + 1; v_dealer_rank := greatest(v_dealer_rank,i); end if;
+      if v_player_counts[i] = 3 then v_player_trips := i; end if;
+      if v_dealer_counts[i] = 3 then v_dealer_trips := i; end if;
+      if v_player_counts[i] = 4 then v_player_quads := i; end if;
+      if v_dealer_counts[i] = 4 then v_dealer_quads := i; end if;
+    end loop;
+    for i in 2..10 loop
+      if v_player_counts[i] > 0 and v_player_counts[i+1] > 0 and v_player_counts[i+2] > 0 and v_player_counts[i+3] > 0 and v_player_counts[i+4] > 0 then v_player_straight := i+4; end if;
+      if v_dealer_counts[i] > 0 and v_dealer_counts[i+1] > 0 and v_dealer_counts[i+2] > 0 and v_dealer_counts[i+3] > 0 and v_dealer_counts[i+4] > 0 then v_dealer_straight := i+4; end if;
+    end loop;
+    if v_player_counts[14] > 0 and v_player_counts[2] > 0 and v_player_counts[3] > 0 and v_player_counts[4] > 0 and v_player_counts[5] > 0 then v_player_straight := greatest(v_player_straight,5); end if;
+    if v_dealer_counts[14] > 0 and v_dealer_counts[2] > 0 and v_dealer_counts[3] > 0 and v_dealer_counts[4] > 0 and v_dealer_counts[5] > 0 then v_dealer_straight := greatest(v_dealer_straight,5); end if;
+    if v_player_flush and v_player_straight > 0 then v_player_score := 800 + v_player_straight; v_player_hand := 'Straight Flush';
+    elsif v_player_quads > 0 then v_player_score := 700 + v_player_quads; v_player_hand := 'Four of a Kind';
+    elsif v_player_trips > 0 and v_player_pairs > 0 then v_player_score := 600 + v_player_trips; v_player_hand := 'Full House';
+    elsif v_player_flush then v_player_score := 500 + (select max(i) from generate_series(2,14) i where v_player_counts[i] > 0); v_player_hand := 'Flush';
+    elsif v_player_straight > 0 then v_player_score := 400 + v_player_straight; v_player_hand := 'Straight';
+    elsif v_player_trips > 0 then v_player_score := 300 + v_player_trips; v_player_hand := 'Three of a Kind';
+    elsif v_player_pairs = 2 then v_player_score := 200 + v_player_rank; v_player_hand := 'Two Pair';
+    elsif v_player_pairs = 1 then v_player_score := 100 + v_player_rank; v_player_hand := 'One Pair';
+    else v_player_score := 0 + (select max(i) from generate_series(2,14) i where v_player_counts[i] > 0); v_player_hand := 'High Card'; end if;
+    if v_dealer_flush and v_dealer_straight > 0 then v_dealer_score := 800 + v_dealer_straight; v_dealer_hand := 'Straight Flush';
+    elsif v_dealer_quads > 0 then v_dealer_score := 700 + v_dealer_quads; v_dealer_hand := 'Four of a Kind';
+    elsif v_dealer_trips > 0 and v_dealer_pairs > 0 then v_dealer_score := 600 + v_dealer_trips; v_dealer_hand := 'Full House';
+    elsif v_dealer_flush then v_dealer_score := 500 + (select max(i) from generate_series(2,14) i where v_dealer_counts[i] > 0); v_dealer_hand := 'Flush';
+    elsif v_dealer_straight > 0 then v_dealer_score := 400 + v_dealer_straight; v_dealer_hand := 'Straight';
+    elsif v_dealer_trips > 0 then v_dealer_score := 300 + v_dealer_trips; v_dealer_hand := 'Three of a Kind';
+    elsif v_dealer_pairs = 2 then v_dealer_score := 200 + v_dealer_rank; v_dealer_hand := 'Two Pair';
+    elsif v_dealer_pairs = 1 then v_dealer_score := 100 + v_dealer_rank; v_dealer_hand := 'One Pair';
+    else v_dealer_score := 0 + (select max(i) from generate_series(2,14) i where v_dealer_counts[i] > 0); v_dealer_hand := 'High Card'; end if;
+    if v_player_score > v_dealer_score then
       v_multiplier := 2;
-      v_outcome := 'Poker: مجموع يدك ' || v_player_total || ' · فوز على ' || v_dealer_total;
-    elsif v_player_total = v_dealer_total then
+      v_outcome := 'Poker: ' || v_player_hand || ' · فوز على ' || v_dealer_hand;
+    elsif v_player_score = v_dealer_score then
       v_multiplier := 1;
-      v_outcome := 'Poker: تعادل · ' || v_player_total;
+      v_outcome := 'Poker: تعادل · ' || v_player_hand;
     else
-      v_outcome := 'Poker: مجموع يدك ' || v_player_total || ' · خسارة أمام ' || v_dealer_total;
+      v_outcome := 'Poker: ' || v_player_hand || ' · خسارة أمام ' || v_dealer_hand;
     end if;
   elsif p_game = 'baccarat' then
     v_player_total := 0;
