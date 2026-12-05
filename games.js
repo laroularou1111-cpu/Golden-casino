@@ -54,5 +54,5 @@ function open(name,key){
 function close(){stage.hidden=true;document.body.classList.remove('gc-playing');card.scrollIntoView({behavior:'smooth',block:'start'});}
 stage.querySelector('#gcExit').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden)close();});
-row.addEventListener('click',e=>{const b=e.target.closest('button[data-game]');if(b)open(b.querySelector('.gc-game-name')?.textContent||b.textContent.replace(' · العب الآن','').trim(),b.dataset.game);});
+row.addEventListener('click',e=>{if(e.target.closest('.gc-fav'))return;const b=e.target.closest('button[data-game]');if(b)open(b.querySelector('.gc-game-name')?.textContent||b.textContent.replace(' · العب الآن','').trim(),b.dataset.game);});
 })();
