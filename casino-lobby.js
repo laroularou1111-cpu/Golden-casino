@@ -1,0 +1,56 @@
+(() => {
+ const boot=()=>{
+  const games=document.getElementById('gamesCard'),wrap=document.querySelector('main.wrap');
+  if(!games||!wrap||document.getElementById('gcHero'))return;
+  const auth=document.getElementById('authCard');
+  if(auth)wrap.insertBefore(games,auth);
+  const side=document.createElement('aside');side.id='gcSide';
+  side.innerHTML='<div class="gc-side-brand">✦ GOLDEN CASINO</div><nav class="gc-side-menu"><a class="gc-side-link active" data-filter="all">🏠 <span>كل الألعاب</span></a><a class="gc-side-link" data-filter="slots">🎰 <span>ألعاب السلوتس</span></a><a class="gc-side-link" data-filter="table">🎲 <span>ألعاب الطاولة</span></a><a class="gc-side-link" data-filter="instant">💎 <span>الألعاب السريعة</span></a><a class="gc-side-link" data-favs="1">♥ <span>المفضلة</span></a><a class="gc-side-link" data-login="1">👤 <span>حساب اللاعب</span></a></nav><div class="gc-side-note">منصة ألعاب تجريبية مستقلة<br>رصيد افتراضي فقط · لا إيداع ولا سحب</div>';
+  wrap.append(side);
+  const hero=document.createElement('section');hero.className='gc-hero';hero.id='gcHero';
+  hero.innerHTML='<div class="gc-hero-copy"><div class="gc-kicker">WELCOME TO THE GOLDEN WORLD</div><h1>عالمك… لعبتك… حظّك</h1><p>اكتشف مجموعة ألعاب تفاعلية برسوم متحركة وأجواء كازينو فاخرة. اختر لعبتك وابدأ التجربة.</p><button type="button" id="gcFeatured">العب Lions Crown Megaways</button></div>';
+  games.prepend(hero);
+  const toolbar=document.createElement('div');toolbar.className='gc-toolbar';
+  toolbar.innerHTML='<div class="gc-search"><input id="gcSearch" type="search" placeholder="ابحث عن لعبة..." aria-label="ابحث عن لعبة"></div><div class="gc-filter"><button class="active" data-filter="all">الكل</button><button data-filter="slots">Slots</button><button data-filter="table">Table</button><button data-filter="instant">Instant</button></div>';
+  hero.after(toolbar);
+  const sections=[...games.querySelectorAll('.game-category')];
+  const artMap={'slot_lion':['🦁',' #8d4a13','#28130e'],'slot_dragon':['🐉','#8c251d','#1c101a'],'slot_olympus':['⚡','#3b5b94','#141b38'],'slot_fishing':['🐠','#14677a','#10243c'],'slot_candy':['🍭','#9a326d','#35152f'],'slot_star':['🌟','#594c9d','#191634'],'slot_dogs':['🐶','#986326','#32200d'],'slot_book':['📜','#98732c','#32200d'],'slot_fruits':['🍒','#a33235','#30151d'],'slot_lady':['👑','#75529c','#24152f'],'slot_jungle':['🌴','#26704d','#10271e'],'slot_moon':['🌙','#405b8e','#141b36'],'slot_vault':['💰','#9b7725','#33230c'],'slots':['🎰','#8a6326','#25180c'],'roulette':['🎡','#246d54','#10241d'],'blackjack':['🃏','#384f83','#151d35'],'poker':['♠️','#3c4c70','#151c2d'],'mines':['💣','#80533a','#281a18'],'dice':['🎲','#416f7b','#14272d'],'plinko':['💎','#39778a','#142532']};
+  games.querySelectorAll('button[data-game]').forEach(btn=>{
+   const key=btn.dataset.game, art=artMap[key]||['🎮','#69512b','#1b1a20'];
+   const label=btn.textContent.replace(/\s*العب الآن\s*/,'').trim();
+   btn.dataset.art=art[0];btn.style.setProperty('--art1',art[1]);btn.style.setProperty('--art2',art[2]);
+   btn.innerHTML='<span class="gc-play">PLAY</span><span class="gc-game-name"></span><span class="gc-game-meta">DEMO · FREE PLAY</span>';
+   btn.querySelector('.gc-game-name').textContent=label;
+   btn.dataset.search=label.toLowerCase();
+  });
+  sections.forEach((s,i)=>{s.dataset.category=['slots','table','instant'][i]||'all';});
+  const empty=document.createElement('div');empty.className='gc-empty';empty.textContent='ما لقيناش ألعاب مطابقة للبحث.';toolbar.after(empty);
+  let active='all',favorites=false;
+  const filter=()=>{
+   const q=(document.getElementById('gcSearch').value||'').trim().toLowerCase();let count=0;
+   sections.forEach(section=>{
+    let visible=false;
+    section.querySelectorAll('button[data-game]').forEach(btn=>{
+     const fav=(JSON.parse(localStorage.getItem('gc-favorites')||'[]')).includes(btn.dataset.game);
+     const ok=(active==='all'||section.dataset.category===active)&&(!favorites||fav)&&(!q||btn.dataset.search.includes(q));
+     btn.classList.toggle('gc-hidden',!ok);if(ok){visible=true;count++;}
+    });
+    section.classList.toggle('gc-hidden',!visible);
+   });
+   empty.style.display=count?'none':'block';
+   document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===active));
+  };
+  document.getElementById('gcSearch').addEventListener('input',filter);
+  document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.filter;favorites=false;filter();}));
+  side.querySelector('[data-favs]').addEventListener('click',()=>{favorites=!favorites;active='all';filter();});
+  side.querySelector('[data-login]').addEventListener('click',()=>document.getElementById('authCard')?.scrollIntoView({behavior:'smooth'}));
+  document.getElementById('gcFeatured').addEventListener('click',()=>games.querySelector('[data-game="slot_lion"]')?.click());
+  games.querySelectorAll('button[data-game]').forEach(btn=>{
+   const old=btn.onclick;
+   btn.addEventListener('contextmenu',e=>e.preventDefault());
+   btn.addEventListener('dblclick',()=>{});
+  });
+  filter();
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
