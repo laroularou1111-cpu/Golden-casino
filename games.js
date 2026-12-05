@@ -11,7 +11,7 @@ const cats=[
 // Show only games with a defined server-side round type. Do not inflate the lobby
 // with hundreds of duplicate names that merely point to the same eight mechanics.
 cats[1][1]=cats[1][1].filter(item=>!/(blackjack|poker|baccarat)/.test(item));
-cats[2][1]=cats[2][1].filter(item=>!/(tower|hilo|mines|plinko|crash|keno|memory|scratch)/.test(item));
+cats[2][1]=cats[2][1].filter(item=>!/(tower|hilo|mines|plinko|crash|memory|scratch)/.test(item));
 row.replaceChildren();row.classList.add('casino-categories');
 cats.forEach(([title,items])=>{const sec=document.createElement('section');sec.className='game-category';const h=document.createElement('h3');h.textContent=title;const grid=document.createElement('div');grid.className='category-games';items.forEach(s=>{const [name,key,art]=s.split('|');const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;b.textContent=name+' · العب الآن';grid.append(b);});sec.append(h,grid);row.append(sec);});
 let stage=document.getElementById('gcGameStage');if(!stage){stage=document.createElement('section');stage.id='gcGameStage';stage.hidden=true;stage.innerHTML='<div id="gcGameTop"><strong>✦ GOLDEN CASINO</strong><button id="gcExit">✕ خروج إلى الألعاب</button></div><div id="gcGameBody"></div>';document.body.append(stage);}
@@ -23,12 +23,12 @@ function open(name,key){
  const h=document.createElement('h2');h.textContent=name;
  const p=document.createElement('p');p.className='sub';p.textContent='جولة بالنقاط الافتراضية. النتيجة والمضاعف والرصيد تصدر من الخادم، ولا تعتمد على حركة بصرية منفصلة.';
  const box=document.createElement('div');box.className='panel';body.append(h,p,box);
- const big=document.createElement('div');big.className='big';big.textContent=isSlot?'🎰 🎰 🎰':({roulette:'🎡',dice:'🎲',coinflip:'🪙',wheel:'🎡'}[type]||'🎮');box.append(big);
+ const big=document.createElement('div');big.className='big';big.textContent=isSlot?'🎰 🎰 🎰':({roulette:'🎡',dice:'🎲',coinflip:'🪙',wheel:'🎡',keno:'🎯'}[type]||'🎮');box.append(big);
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='الرهان بالنقاط الافتراضية';
  const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','عدد النقاط');
  const choice=document.createElement('select');choice.setAttribute('aria-label','اختيار الجولة');
- const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:[];
+ const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
  choices.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;choice.append(option);});
  choice.hidden=!choices.length;
  const play=document.createElement('button');play.type='button';play.textContent='العب الجولة';
@@ -43,7 +43,7 @@ function open(name,key){
   play.disabled=false;
   if(error){result.textContent=error.message.includes('Insufficient points')?'رصيدك لا يكفي لهذا الرهان.':error.message;return;}
   big.textContent=data.outcome||'انتهت الجولة';
-  result.textContent='المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد '+Number(data.balance).toLocaleString('en-US')+' نقطة';
+  result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' نقطة · الرصيد '+Number(data.balance).toLocaleString('en-US')+' نقطة';
   const balance=document.getElementById('balance');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
  });
 }
