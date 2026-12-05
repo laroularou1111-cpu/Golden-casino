@@ -26,6 +26,19 @@
     {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],['♠️ Poker','poker']]},
     {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['🚀 Rocket Rush','crash'],['🏰 Tower Climb','tower'],['🎡 Wheel of Fortune','wheel'],['🪙 Coin Flip Duel','coinflip'],['⬆️ High or Low','hilo'],['🎴 Baccarat','baccarat'],['🎯 Golden Keno','keno'],['🧠 Memory Match','memory'],['✨ Golden Scratch','scratch']] }
   ];
+  // Expand the lobby to exactly 1,000 distinct playable demo titles.
+  const variantAdjectives=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic','Eternal','Violet','Scarlet','Storm','Goldenfire','Moonlit','Starlight','Hidden','Crown','Mirage'];
+  const variantNouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace','Heist','Harbor','Arena','Expedition','Manor'];
+  let variantCount=0;
+  for(let a=0;a<variantAdjectives.length&&variantCount<971;a++){
+    for(let n=0;n<variantNouns.length&&variantCount<971;n++){
+      const id=String(++variantCount).padStart(4,'0');
+      const mode=variantCount%5;
+      const label='🎮 '+variantAdjectives[a]+' '+variantNouns[n]+' '+(mode===0?'Slots':mode===1?'Wheel':mode===2?'Dice':mode===3?'Treasure':'Keno');
+      const category=mode===0?0:mode===1||mode===2?1:2;
+      categories[category].games.push([label,'variant_'+id]);
+    }
+  }
   const buttonRow=games.querySelector('.row'); buttonRow.replaceChildren(); buttonRow.classList.add('casino-categories');
   categories.forEach(category=>{
     const section=document.createElement('section'); section.className='game-category';
@@ -296,6 +309,37 @@
         document.getElementById('pokerAgain').onclick=start;
       };
       start();
+    } else if(game.startsWith('variant_')){
+      const number=Number(game.slice(8)),mode=number%5;
+      const adjectives=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic','Eternal','Violet','Scarlet','Storm','Goldenfire','Moonlit','Starlight','Hidden','Crown','Mirage'];
+      const nouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace','Heist','Harbor','Arena','Expedition','Manor'];
+      const name=adjectives[Math.floor((number-1)/30)]+' '+nouns[(number-1)%30];
+      let round=0;
+      const render=message=>{
+        let body='';
+        if(mode===0)body='<div class="slot-cabinet"><div class="slot-marquee">'+name.toUpperCase()+'</div><div class="slot-reels" id="variantReels">'+Array.from({length:5},()=>'<div class="slot-reel">❔</div>').join('')+'</div><button class="slot-lever" id="variantAction">🎰 SPIN</button></div>';
+        else if(mode===1)body='<div class="arcade-panel"><div class="arcade-sub">دوّر العجلة واكتشف الرمز</div><div class="game-result" id="variantResult">🎡</div><button class="arcade-action" id="variantAction">دوّر العجلة</button></div>';
+        else if(mode===2)body='<div class="arcade-panel"><div class="arcade-sub">ارمِ النرد وشاهد النتيجة</div><div class="game-result" id="variantResult">🎲 🎲</div><button class="arcade-action" id="variantAction">ارمِ النرد</button></div>';
+        else if(mode===3)body='<div class="arcade-panel"><div class="arcade-sub">افتح الصناديق التسعة وابحث عن الجوهرة</div><div class="mine-grid">'+Array.from({length:9},(_,i)=>'<button data-vpick="'+i+'">❔</button>').join('')+'</div><div class="game-result" id="variantResult">اختر صندوقاً</div><button id="variantAction">جولة جديدة</button></div>';
+        else body='<div class="arcade-panel"><div class="arcade-sub">اختر خمسة أرقام ثم اكشف السحب</div><div class="mine-grid">'+Array.from({length:25},(_,i)=>'<button data-vnum="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="game-result" id="variantResult">اختر 5 أرقام</div><button class="arcade-action" id="variantAction" disabled>اسحب الأرقام</button></div>';
+        show(title(name+' — '+(['Slots','Wheel','Dice','Treasure','Keno'][mode]))+'<div class="arcade-panel">'+body+'</div>'+note);
+      };
+      const selected=new Set();let treasure=[];
+      render('ابدأ اللعب');
+      if(mode===0){
+        document.getElementById('variantAction').onclick=()=>{const s=['💎','🍒','👑','🔔','⭐','7️⃣','🍀','🦁'];document.getElementById('variantReels').innerHTML=Array.from({length:5},()=>'<div class="slot-reel">'+s[rand(s.length)]+'</div>').join('');};
+      }else if(mode===1){
+        document.getElementById('variantAction').onclick=()=>{const s=['💎','👑','🍀','⭐','🔥','🎁','🦁','🏆'];document.getElementById('variantResult').textContent=s[rand(s.length)];};
+      }else if(mode===2){
+        document.getElementById('variantAction').onclick=()=>{const a=rand(6)+1,b=rand(6)+1;document.getElementById('variantResult').textContent='🎲 '+a+'  +  🎲 '+b+'  =  '+(a+b);};
+      }else if(mode===3){
+        treasure=Array.from({length:9},()=> '🪙');treasure[rand(9)]='💎';
+        area.querySelectorAll('[data-vpick]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.vpick);b.textContent=treasure[i];b.disabled=true;document.getElementById('variantResult').textContent=treasure[i]==='💎'?'💎 وجدت الجوهرة!':'واصل البحث عن الجوهرة';});
+        document.getElementById('variantAction').onclick=()=>{render();treasure=Array.from({length:9},()=> '🪙');treasure[rand(9)]='💎';area.querySelectorAll('[data-vpick]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.vpick);b.textContent=treasure[i];b.disabled=true;document.getElementById('variantResult').textContent=treasure[i]==='💎'?'💎 وجدت الجوهرة!':'واصل البحث عن الجوهرة';});};
+      }else{
+        area.querySelectorAll('[data-vnum]').forEach(b=>b.onclick=()=>{const v=Number(b.dataset.vnum);if(selected.has(v))selected.delete(v);else if(selected.size<5)selected.add(v);b.style.background=selected.has(v)?'#d6a83c':'';const action=document.getElementById('variantAction');action.disabled=selected.size!==5;document.getElementById('variantResult').textContent='الأرقام المختارة: '+[...selected].join(' · ');});
+        document.getElementById('variantAction').onclick=()=>{const draw=[];while(draw.length<5){const v=rand(25)+1;if(!draw.includes(v))draw.push(v);}document.getElementById('variantResult').textContent='السحب: '+draw.join(' · ')+' — إصاباتك: '+draw.filter(v=>selected.has(v)).length;};
+      }
     }
     area.scrollIntoView({behavior:'smooth',block:'nearest'});
   }));
