@@ -252,13 +252,18 @@ begin
       end loop;
     end loop;
 
-    for line_no in 1..5 loop
+    for line_no in 1..10 loop
       v_line_rows := case line_no
         when 1 then array[1,1,1,1,1]
         when 2 then array[2,2,2,2,2]
         when 3 then array[3,3,3,3,3]
         when 4 then array[1,2,3,2,1]
-        else array[3,2,1,2,3]
+        when 5 then array[3,2,1,2,3]
+        when 6 then array[1,1,2,3,3]
+        when 7 then array[3,3,2,1,1]
+        when 8 then array[2,1,1,1,2]
+        when 9 then array[2,3,3,3,2]
+        else array[1,2,2,2,1]
       end;
       v_symbol := v_grid[v_line_rows[1]][1];
       v_line_matches := 1;
