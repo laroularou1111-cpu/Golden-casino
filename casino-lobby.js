@@ -13,6 +13,8 @@
   const toolbar=document.createElement('div');toolbar.className='gc-toolbar';
   toolbar.innerHTML='<div class="gc-search"><input id="gcSearch" type="search" placeholder="ابحث عن لعبة..." aria-label="ابحث عن لعبة"></div><div class="gc-filter"><button class="active" data-filter="all">الكل</button><button data-filter="slots">Slots</button><button data-filter="table">Table</button><button data-filter="instant">Instant</button></div>';
   hero.after(toolbar);
+  const getFavorites=()=>{try{const value=JSON.parse(localStorage.getItem('gc-favorites')||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string'):[];}catch(_){return[];}};
+  const setFavorites=value=>{try{localStorage.setItem('gc-favorites',JSON.stringify(value));}catch(_){}};
   const sections=[...games.querySelectorAll('.game-category')];
   const artMap={'slot_lion':['🦁',' #8d4a13','#28130e'],'slot_dragon':['🐉','#8c251d','#1c101a'],'slot_olympus':['⚡','#3b5b94','#141b38'],'slot_fishing':['🐠','#14677a','#10243c'],'slot_candy':['🍭','#9a326d','#35152f'],'slot_star':['🌟','#594c9d','#191634'],'slot_dogs':['🐶','#986326','#32200d'],'slot_book':['📜','#98732c','#32200d'],'slot_fruits':['🍒','#a33235','#30151d'],'slot_lady':['👑','#75529c','#24152f'],'slot_jungle':['🌴','#26704d','#10271e'],'slot_moon':['🌙','#405b8e','#141b36'],'slot_vault':['💰','#9b7725','#33230c'],'slots':['🎰','#8a6326','#25180c'],'roulette':['🎡','#246d54','#10241d'],'blackjack':['🃏','#384f83','#151d35'],'poker':['♠️','#3c4c70','#151c2d'],'mines':['💣','#80533a','#281a18'],'dice':['🎲','#416f7b','#14272d'],'plinko':['💎','#39778a','#142532'],'crash':['🚀','#9c3d29','#27111b'],'tower':['🏰','#8b642e','#251a0e'],'wheel':['🎡','#a77a27','#30200b'],'coinflip':['🪙','#a28b43','#211b0c'],'hilo':['🂡','#3b6992','#121e36'],'baccarat':['🎴','#2c8060','#10251d'],'keno':['🎯','#386f88','#10232d'],'memory':['🧠','#69549b','#21162e'],'scratch':['✨','#9a702a','#2b1c08']};
   games.querySelectorAll('button[data-game]').forEach(btn=>{
@@ -24,9 +26,9 @@
    btn.innerHTML='<span class="gc-play">PLAY</span><span class="gc-game-name"></span><span class="gc-game-meta">FREE PLAY · POINTS</span>';
    btn.querySelector('.gc-game-name').textContent=label;
    const fav=document.createElement('span');fav.className='gc-fav';fav.setAttribute('role','button');fav.setAttribute('tabindex','0');fav.setAttribute('aria-label','إضافة للمفضلة');fav.textContent='☆';btn.append(fav);
-   fav.addEventListener('click',e=>{e.stopPropagation();const list=JSON.parse(localStorage.getItem('gc-favorites')||'[]');const at=list.indexOf(key);if(at>=0)list.splice(at,1);else list.push(key);localStorage.setItem('gc-favorites',JSON.stringify(list));fav.textContent=at>=0?'☆':'★';filter();});
+   fav.addEventListener('click',e=>{e.stopPropagation();const list=getFavorites();const at=list.indexOf(key);if(at>=0)list.splice(at,1);else list.push(key);setFavorites(list);fav.textContent=at>=0?'☆':'★';filter();});
    fav.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fav.click();}});
-   fav.textContent=JSON.parse(localStorage.getItem('gc-favorites')||'[]').includes(key)?'★':'☆';
+   fav.textContent=getFavorites().includes(key)?'★':'☆';
    btn.dataset.search=label.toLowerCase();
   });
   sections.forEach((s,i)=>{s.dataset.category=['slots','table','instant'][i]||'all';});
@@ -37,7 +39,7 @@
    sections.forEach(section=>{
     let visible=false;
     section.querySelectorAll('button[data-game]').forEach(btn=>{
-     const fav=(JSON.parse(localStorage.getItem('gc-favorites')||'[]')).includes(btn.dataset.game);
+     const fav=(getFavorites()).includes(btn.dataset.game);
      const ok=(active==='all'||section.dataset.category===active)&&(!favorites||fav)&&(!q||btn.dataset.search.includes(q));
      btn.classList.toggle('gc-hidden',!ok);if(ok){visible=true;count++;}
     });
