@@ -14,6 +14,7 @@
     #gameArea .plinko-board{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:16px auto;max-width:360px}
     #gameArea .plinko-board span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#66501f;color:#fff}
   `;
+  style.textContent += "\n    /* Casino-style lobby and animated slot cabinet */\n    #gamesCard .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}\n    #gamesCard button[data-game]{position:relative;min-height:112px;padding:18px 10px;border:1px solid #71551f;border-radius:15px;background:radial-gradient(circle at 50% 0%,#554016 0,#21190b 52%,#12100b 100%);box-shadow:inset 0 1px 0 #ffe6a044,0 7px 18px #0008;color:#ffe6a0;font-size:15px;line-height:1.6;transition:transform .18s,border-color .18s,box-shadow .18s}\n    #gamesCard button[data-game]:before{content:'✦';display:block;font-size:25px;color:#f4d477;text-shadow:0 0 14px #e5b84a;margin-bottom:5px}\n    #gamesCard button[data-game]:hover{transform:translateY(-3px);border-color:#f4d477;box-shadow:0 0 18px #d8ad4544}\n    #gameArea{overflow:hidden;background:radial-gradient(ellipse at top,#352609 0,#100e09 58%);border:1px solid #a27a2d;box-shadow:inset 0 0 35px #000b,0 12px 30px #0009}\n    #gameArea .game-title{text-align:center;font-size:22px;padding:8px 0 15px;text-shadow:0 0 12px #d6a83c66}\n    #gameArea .slot-cabinet{max-width:560px;margin:12px auto;padding:15px;border:3px ridge #c99b37;border-radius:20px;background:linear-gradient(145deg,#6b4715,#211507 35%,#090806 80%);box-shadow:0 0 24px #d4a13b44,inset 0 0 20px #000}\n    #gameArea .slot-marquee{text-align:center;color:#ffe6a0;font-size:14px;letter-spacing:3px;font-weight:900;margin:0 0 12px;text-shadow:0 0 12px #ffcf55}\n    #gameArea .slot-reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;border-radius:12px;background:linear-gradient(#eee0b8,#9d7b3e 12%,#18130a 13%,#18130a 87%,#9d7b3e 88%,#eee0b8);border:2px solid #e0bd69}\n    #gameArea .slot-reel{min-height:75px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(90deg,#bda56c,#fff4d0 18%,#fff 50%,#d8c28f 82%,#a98c50);color:#1a1308;font-size:clamp(25px,6vw,38px);box-shadow:inset 0 0 9px #5d421d}\n    #gameArea .slot-reel.spinning{animation:reelBlur .11s linear infinite;filter:blur(1px)}\n    @keyframes reelBlur{0%{transform:translateY(-4px);opacity:.75}50%{transform:translateY(4px);opacity:1}100%{transform:translateY(-4px);opacity:.75}}\n    #gameArea .slot-win{color:#ffe27b;text-shadow:0 0 16px #ffbf35;animation:winGlow .7s ease-in-out infinite alternate}\n    @keyframes winGlow{from{filter:brightness(1)}to{filter:brightness(1.7)}}\n    #gameArea .slot-lever{display:block;margin:14px auto 0;min-width:190px;font-size:17px}\n    @media(max-width:430px){#gamesCard .row{grid-template-columns:repeat(2,minmax(0,1fr))}#gameArea .slot-reel{min-height:61px}}\n";
   document.head.append(style);
   const games = document.getElementById('gamesCard');
   if (!games) return;
@@ -29,7 +30,7 @@
   buttonRow.replaceChildren();
   names.forEach(([label,key]) => {
     const b=document.createElement('button');
-    b.textContent=label+' — تجربة';
+    b.textContent=label+'\n العب الآن';
     b.dataset.game=key;
     buttonRow.append(b);
   });
@@ -61,18 +62,34 @@
         slot_vault:{name:'💰 Golden Vault',symbols:['💰','🪙','🔑','🏆','💎','7️⃣'],bonus:'🔑'}
       };
       const cfg=themes[game];
-      let free=0;
+      let free=0,busy=false;
+      const makeGrid=()=>Array.from({length:3},()=>Array.from({length:5},()=>cfg.symbols[rand(cfg.symbols.length)]));
+      const drawGrid=(grid,spinning=false)=>grid.map(row=>'<div class="slot-reels">'+row.map(symbol=>'<div class="slot-reel '+(spinning?'spinning':'')+'">'+symbol+'</div>').join('')+'</div>').join('');
       const spin=()=>{
-        const grid=Array.from({length:3},()=>Array.from({length:5},()=>cfg.symbols[rand(cfg.symbols.length)]));
-        const line=grid[1];
-        const counts={};line.forEach(s=>counts[s]=(counts[s]||0)+1);
+        if(busy)return;busy=true;
+        const finalGrid=makeGrid();
+        const line=finalGrid[1],counts={};line.forEach(symbol=>counts[symbol]=(counts[symbol]||0)+1);
         const best=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
-        const scatters=grid.flat().filter(s=>s===cfg.bonus).length;
+        const scatters=finalGrid.flat().filter(symbol=>symbol===cfg.bonus).length;
         const win=best[1]>=3;
         if(scatters>=4)free+=5;
-        const gridHtml=grid.map(row=>'<div class="cards" style="padding:3px;font-size:25px">'+row.join('　')+'</div>').join('');
-        show(title(cfg.name)+'<div id="slotGrid">'+gridHtml+'</div><div class="game-result">'+(win?'🎉 '+best[0]+' × '+best[1]+' — ربح تجريبي!':'لا يوجد تطابق على الخط الأوسط هذه المرة.')+'<br>'+(scatters>=4?'🎁 '+scatters+' رموز مكافأة: +5 جولات مجانية!':'رموز المكافأة: '+scatters+'/4')+'<br>الجولات المجانية المتبقية: '+free+'</div><div class="game-controls"><button class="primary" id="themeSpin">لفّ البكرات</button></div>'+note);
-        document.getElementById('themeSpin').onclick=()=>{if(free>0)free--;spin();};
+        show(title(cfg.name)+'<div class="slot-cabinet"><div class="slot-marquee">✦ GOLDEN JACKPOT ✦</div><div id="slotGrid">'+drawGrid(makeGrid(),true)+'</div><button class="primary slot-lever" id="themeSpin" disabled>⏳ البكرات تدور...</button></div><div class="game-result" id="slotOutcome">حظاً موفقاً!</div>'+note);
+        let ticks=0;
+        const timer=setInterval(()=>{
+          ticks++;
+          const grid=ticks>=14?finalGrid:makeGrid();
+          const target=document.getElementById('slotGrid');
+          if(target)target.innerHTML=drawGrid(grid,ticks<14);
+          if(ticks>=14){
+            clearInterval(timer);busy=false;
+            const reels=document.querySelectorAll('#slotGrid .slot-reel');
+            if(win)reels.forEach((reel,i)=>{if(finalGrid[Math.floor(i/5)][i%5]===best[0])reel.classList.add('slot-win');});
+            const outcome=document.getElementById('slotOutcome');
+            if(outcome)outcome.innerHTML=(win?'🎉 تطابق '+best[0]+' × '+best[1]+' — فوز تجريبي!':'لم يكتمل التطابق على الخط الأوسط.')+'<br>'+(scatters>=4?'🎁 '+scatters+' رموز مكافأة: +5 جولات مجانية!':'رموز المكافأة: '+scatters+'/4')+'<br>الجولات المجانية المتبقية: '+free;
+            const button=document.getElementById('themeSpin');
+            if(button){button.disabled=false;button.textContent=free>0?'🎁 جولة مجانية — لفّ':'🎰 لفّ البكرات';button.onclick=()=>{if(free>0)free--;spin();};}
+          }
+        },95);
       };
       spin();
     } else if(game==='slots'){
