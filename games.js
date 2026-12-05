@@ -8,15 +8,16 @@ const cats=[
 ['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
 ['💎 ألعاب سريعة',['Diamond Mines|mines|💣','Lucky Dice|dice|🎲','Gem Drop Plinko|plinko|💎','Rocket Rush|crash|🚀','Tower Climb|tower|🏰','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','High or Low|hilo|🂡','Golden Keno|keno|🎯','Memory Match|memory|🧠','Golden Scratch|scratch|✨']]
 ];
-const adj=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic'];
-const nouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace'];
-for(let i=0;i<Math.min(971,adj.length*nouns.length);i++){const types=['slots','wheel','dice','mines','keno','memory','coinflip','roulette'];cats[i%3===0?0:i%3===1?1:2][1].push(adj[Math.floor(i/nouns.length)]+' '+nouns[i%nouns.length]+'|variant_'+i+'|'+['🎰','🎡','🎲','💣','🎯','🧠','🪙','🎡'][i%8]);}
+// Show only games with a defined server-side round type. Do not inflate the lobby
+// with hundreds of duplicate names that merely point to the same eight mechanics.
+cats[1][1]=cats[1][1].filter(item=>!/(blackjack|poker|baccarat)/.test(item));
+cats[2][1]=cats[2][1].filter(item=>!/(tower|hilo)/.test(item));
 row.replaceChildren();row.classList.add('casino-categories');
 cats.forEach(([title,items])=>{const sec=document.createElement('section');sec.className='game-category';const h=document.createElement('h3');h.textContent=title;const grid=document.createElement('div');grid.className='category-games';items.forEach(s=>{const [name,key,art]=s.split('|');const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;b.textContent=name+' · العب الآن';grid.append(b);});sec.append(h,grid);row.append(sec);});
 let stage=document.getElementById('gcGameStage');if(!stage){stage=document.createElement('section');stage.id='gcGameStage';stage.hidden=true;stage.innerHTML='<div id="gcGameTop"><strong>✦ GOLDEN CASINO</strong><button id="gcExit">✕ خروج إلى الألعاب</button></div><div id="gcGameBody"></div>';document.body.append(stage);}
 const body=stage.querySelector('#gcGameBody'),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 function open(name,key){stage.hidden=false;document.body.classList.add('gc-playing');body.replaceChildren();const v=key.startsWith('variant_')?Number(key.slice(8))%8:-1,type=v>=0?['slots','wheel','dice','mines','keno','memory','coinflip','roulette'][v]:key;
-const h=document.createElement('h2');h.textContent=name;const p=document.createElement('p');p.className='sub';p.textContent='محاكاة ترفيهية بالنقاط الافتراضية. نتيجة النقاط يحسمها الخادم، والحركات المرئية للتسلية وليست ألعاب مزوّدين مرخّصة.';const box=document.createElement('div');box.className='panel';body.append(h,p,box);
+const h=document.createElement('h2');h.textContent=name;const p=document.createElement('p');p.className='sub';p.textContent='ألعاب ترفيهية بالنقاط الافتراضية. كل لعبة متاحة تستخدم نوع جولة مدعوماً من الخادم؛ لا توجد ألعاب مزوّدين خارجيين أو نسخ مرخّصة.';const box=document.createElement('div');box.className='panel';body.append(h,p,box);
 const big=document.createElement('div');big.className='big';box.append(big);const actions=document.createElement('div');actions.className='actions';box.append(actions);const msg=document.createElement('div');msg.className='status';box.append(msg);
 let pendingAction=null;const act=(label,fn,prepare)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(play.disabled)return;if(prepare)prepare();pendingAction=fn;play.click();};actions.append(b);};
 const round=document.createElement('div');round.className='gc-round-panel';
