@@ -32,6 +32,25 @@ jobs:
             console.log(`Inline script ${index + 1}: syntax OK`);
           });
           NODE
+      - name: Check slot grid and payout contract
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const js = fs.readFileSync('games.js', 'utf8');
+          const sql = fs.readFileSync('supabase/setup.sql', 'utf8');
+          const required = [
+            [js, 'gc-slot-grid', 'Frontend 5x3 slot grid is missing'],
+            [js, 'data.winning_lines', 'Frontend winning paylines rendering is missing'],
+            [js, 'gc-slot-paytable', 'Slot paytable is missing'],
+            [sql, "array_fill('cherry'::text, ARRAY[3,5])", 'Server 5x3 grid generation is missing'],
+            [sql, "'grid', to_jsonb(v_grid)", 'Server grid response is missing'],
+            [sql, "'winning_lines', to_jsonb(v_winning_lines)", 'Server paylines response is missing']
+          ];
+          for (const [source, needle, message] of required) {
+            if (!source.includes(needle)) throw new Error(message);
+          }
+          console.log('Slot grid, paytable, and server payout contract: OK');
+          NODE
       - name: Check account and points security guards
         run: |
           node <<'NODE'
