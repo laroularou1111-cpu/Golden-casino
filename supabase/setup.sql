@@ -241,8 +241,8 @@ begin
       v_outcome := '0 · أخضر';
       if p_choice = 'green' then v_multiplier := 36; end if;
     else
-      v_outcome := v_roll::text || case when v_roll % 2 = 1 then ' · أحمر' else ' · أسود' end;
-      if (p_choice = 'red' and v_roll % 2 = 1) or (p_choice = 'black' and v_roll % 2 = 0) then v_multiplier := 2; end if;
+      v_outcome := v_roll::text || case when v_roll in (1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36) then ' · أحمر' else ' · أسود' end;
+      if (p_choice = 'red' and v_roll in (1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36)) or (p_choice = 'black' and v_roll in (2,4,6,8,10,11,13,15,17,20,22,24,26,28,29,31,33,35)) then v_multiplier := 2; end if;
     end if;
   elsif p_game = 'dice' then
     if p_choice is null or p_choice not in ('high','low') then raise exception 'Choose high or low'; end if;
