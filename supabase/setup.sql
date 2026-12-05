@@ -211,7 +211,6 @@ declare
   v_symbol_roll integer;
   v_symbol text;
   v_symbol_multiplier numeric(8,2);
-  v_line_multiplier numeric(8,2);
   v_total_multiplier numeric(12,2) := 0;
   v_matches integer := 0;
   v_line_matches integer;
