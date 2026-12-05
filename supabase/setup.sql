@@ -78,7 +78,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if (select auth.uid()) is null then
     raise exception 'Authentication required';
@@ -96,7 +96,7 @@ begin
 
   return found;
 end;
-$;
+$$;
 
 revoke all on function public.claim_first_casino_admin() from public, anon;
 grant execute on function public.claim_first_casino_admin() to authenticated;
