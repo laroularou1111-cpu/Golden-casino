@@ -92,7 +92,7 @@ function open(name,key){
  const betLabel=document.createElement('label');betLabel.textContent='الرهان بالنقاط الافتراضية';
  const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','عدد النقاط');
  const choice=document.createElement('select');choice.setAttribute('aria-label','اختيار الجولة');
- const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
+ const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر']]:type==='baccarat'?[['player','اللاعب'],['banker','الموزّع'],['tie','تعادل']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
  choices.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;choice.append(option);});
  choice.hidden=!choices.length;
  const play=document.createElement('button');play.type='button';play.textContent='العب الجولة';
