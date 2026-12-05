@@ -32,6 +32,8 @@ declare
   v_dealer_total integer;
   v_player_card integer;
   v_dealer_card integer;
+  v_player_aces integer;
+  v_dealer_aces integer;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
@@ -145,15 +147,32 @@ begin
     -- One-hand blackjack demo: server deals two cards and draws for dealer to 17.
     v_player_total := 0;
     v_dealer_total := 0;
+    v_player_aces := 0;
+    v_dealer_aces := 0;
     for i in 1..2 loop
       v_player_card := 1 + floor(random()*13)::integer;
       v_dealer_card := 1 + floor(random()*13)::integer;
-      v_player_total := v_player_total + least(v_player_card,10);
-      v_dealer_total := v_dealer_total + least(v_dealer_card,10);
+      v_player_total := v_player_total + case when v_player_card = 1 then 11 else least(v_player_card,10) end;
+      v_dealer_total := v_dealer_total + case when v_dealer_card = 1 then 11 else least(v_dealer_card,10) end;
+      if v_player_card = 1 then v_player_aces := v_player_aces + 1; end if;
+      if v_dealer_card = 1 then v_dealer_aces := v_dealer_aces + 1; end if;
+    end loop;
+    while v_player_total > 21 and v_player_aces > 0 loop
+      v_player_total := v_player_total - 10;
+      v_player_aces := v_player_aces - 1;
+    end loop;
+    while v_dealer_total > 21 and v_dealer_aces > 0 loop
+      v_dealer_total := v_dealer_total - 10;
+      v_dealer_aces := v_dealer_aces - 1;
     end loop;
     while v_dealer_total < 17 loop
       v_dealer_card := 1 + floor(random()*13)::integer;
-      v_dealer_total := v_dealer_total + least(v_dealer_card,10);
+      v_dealer_total := v_dealer_total + case when v_dealer_card = 1 then 11 else least(v_dealer_card,10) end;
+      if v_dealer_card = 1 then v_dealer_aces := v_dealer_aces + 1; end if;
+      while v_dealer_total > 21 and v_dealer_aces > 0 loop
+        v_dealer_total := v_dealer_total - 10;
+        v_dealer_aces := v_dealer_aces - 1;
+      end loop;
     end loop;
     if v_player_total > 21 then
       v_outcome := 'Blackjack: يدك ' || v_player_total || ' · خسارة';
