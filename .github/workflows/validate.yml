@@ -42,7 +42,9 @@ jobs:
             [js, 'gc-slot-grid', 'Frontend 5x3 slot grid is missing'],
             [js, 'data.winning_lines', 'Frontend winning paylines rendering is missing'],
             [js, 'gc-slot-paytable', 'Slot paytable is missing'],
+            [js, '10 خطوط ربح', 'Ten paylines are missing from the slot UI'],
             [sql, "array_fill('cherry'::text, ARRAY[3,5])", 'Server 5x3 grid generation is missing'],
+            [sql, 'for line_no in 1..10 loop', 'Server ten-payline calculation is missing'],
             [sql, "'grid', to_jsonb(v_grid)", 'Server grid response is missing'],
             [sql, "'winning_lines', to_jsonb(v_winning_lines)", 'Server paylines response is missing']
           ];
