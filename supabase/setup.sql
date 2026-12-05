@@ -207,6 +207,10 @@ declare
   v_multiplier numeric(8,2) := 0;
   v_payout integer := 0;
   v_outcome text := '';
+  v_symbols text[] := array[]::text[];
+  v_symbol_roll integer;
+  v_symbol text;
+  v_matches integer := 0;
   v_new_points bigint;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
@@ -226,14 +230,45 @@ begin
   if v_points < p_bet then raise exception 'Insufficient points'; end if;
 
   if p_game = 'slots' then
-    v_roll := floor(random()*100)::integer;
-    if v_roll = 0 then v_multiplier := 10;
-    elsif v_roll < 5 then v_multiplier := 4;
-    elsif v_roll < 18 then v_multiplier := 2;
-    elsif v_roll < 46 then v_multiplier := 1;
-    else v_multiplier := 0;
+    -- Server-authoritative five-reel result; the client only displays these symbols.
+    for i in 1..5 loop
+      v_symbol_roll := 1 + floor(random()*100)::integer;
+      v_symbol := case
+        when v_symbol_roll <= 25 then 'cherry'
+        when v_symbol_roll <= 47 then 'lemon'
+        when v_symbol_roll <= 65 then 'bell'
+        when v_symbol_roll <= 79 then 'grape'
+        when v_symbol_roll <= 87 then 'seven'
+        when v_symbol_roll <= 93 then 'diamond'
+        when v_symbol_roll <= 97 then 'crown'
+        else 'dragon'
+      end;
+      v_symbols := array_append(v_symbols, v_symbol);
+    end loop;
+    while v_matches < 5 and v_symbols[v_matches + 1] = v_symbols[1] loop
+      v_matches := v_matches + 1;
+    end loop;
+    if v_matches >= 3 then
+      v_symbol_multiplier := case v_symbols[1]
+        when 'cherry' then 2 when 'lemon' then 3 when 'bell' then 4
+        when 'grape' then 5 when 'seven' then 8 when 'diamond' then 12
+        when 'crown' then 20 when 'dragon' then 30 else 0 end;
+      if v_matches = 4 then
+        v_symbol_multiplier := case v_symbols[1]
+          when 'cherry' then 5 when 'lemon' then 8 when 'bell' then 12
+          when 'grape' then 20 when 'seven' then 40 when 'diamond' then 80
+          when 'crown' then 150 when 'dragon' then 250 else 0 end;
+      elsif v_matches = 5 then
+        v_symbol_multiplier := case v_symbols[1]
+          when 'cherry' then 10 when 'lemon' then 20 when 'bell' then 40
+          when 'grape' then 75 when 'seven' then 150 when 'diamond' then 300
+          when 'crown' then 500 when 'dragon' then 1000 else 0 end;
+      end if;
+      v_multiplier := v_symbol_multiplier;
+      v_outcome := 'فوز بـ ' || v_matches::text || ' رموز متطابقة!';
+    else
+      v_outcome := 'لم تربح هذه الجولة';
     end if;
-    v_outcome := case when v_multiplier >= 4 then 'جائزة كبيرة!' when v_multiplier >= 1 then 'فوز!' else 'لم تربح هذه الجولة' end;
   elsif p_game = 'roulette' then
     if p_choice is null or p_choice not in ('red','black','green') then raise exception 'Choose red, black, or green'; end if;
     v_roll := floor(random()*37)::integer;
@@ -289,7 +324,9 @@ begin
     'multiplier', v_multiplier,
     'payout', v_payout,
     'balance', v_new_points,
-    'outcome', v_outcome
+    'outcome', v_outcome,
+    'symbols', to_jsonb(v_symbols),
+    'matches', v_matches
   );
 end;
 $$;
