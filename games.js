@@ -20,7 +20,7 @@
   document.head.append(style);
   const games = document.getElementById('gamesCard');
   if (!games) return;
-  games.querySelector('p').textContent = 'سبع ألعاب متاحة للتجربة المجانية. لا يتم خصم أو إضافة نقاط إلى رصيد الحساب.';
+  games.querySelector('p').textContent = 'ألعاب متنوعة للتجربة المجانية — لا يتم خصم أو إضافة نقاط إلى رصيد الحساب.';
   const categories = [
     {title:'🎰 ألعاب السلوتس والبكرات',desc:'ماكينات بكرات بمواضيع ورموز مختلفة',games:[['🎰 Slots Classic','slots'],['🍬 Candy Burst','slot_candy'],['⚡ Olympus Gems','slot_olympus'],['🎣 Fishing Fortune','slot_fishing'],['🌟 Star Queen','slot_star'],['🐶 Lucky Dogs','slot_dogs'],['📖 Pharaoh Book','slot_book'],['🍒 Hot Fruits','slot_fruits'],['👑 Lucky Lady','slot_lady'],['🐉 Dragon Treasure','slot_dragon'],['🦁 Lions Crown Megaways','slot_lion'],['🏝️ Jungle Quest','slot_jungle'],['🌙 Mystic Moon','slot_moon'],['💰 Golden Vault','slot_vault']]},
     {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],['♠️ Poker','poker']]},
