@@ -10,7 +10,7 @@ const cats=[
 ];
 const adj=['Golden','Mystic','Royal','Neon','Dragon','Crystal','Lucky','Ancient','Cosmic','Emerald','Phoenix','Diamond','Velvet','Thunder','Sapphire','Wild','Secret','Imperial','Sunset','Midnight','Ocean','Solar','Jade','Ruby','Silver','Turbo','Magic','Legend','Jungle','Arctic','Desert','Galaxy','Fortune','Shadow','Electric','Celestial','Treasure','Inferno','Glacier','Majestic'];
 const nouns=['Reels','Fortune','Temple','Treasures','Legends','Quest','Jackpot','Kingdom','Riches','Adventure','Empire','Vault','Wonders','Rush','Odyssey','Crown','Islands','Mystery','Festival','Dreams','Dynasty','Sands','Gems','Safari','Palace'];
-for(let i=0;i<Math.min(950,adj.length*nouns.length);i++){const types=['slots','wheel','dice','mines','keno','memory','coinflip','roulette'];cats[i%3===0?0:i%3===1?1:2][1].push(adj[Math.floor(i/nouns.length)]+' '+nouns[i%nouns.length]+'|variant_'+i+'|'+['🎰','🎡','🎲','💣','🎯','🧠','🪙','🎡'][i%8]);}
+for(let i=0;i<Math.min(971,adj.length*nouns.length);i++){const types=['slots','wheel','dice','mines','keno','memory','coinflip','roulette'];cats[i%3===0?0:i%3===1?1:2][1].push(adj[Math.floor(i/nouns.length)]+' '+nouns[i%nouns.length]+'|variant_'+i+'|'+['🎰','🎡','🎲','💣','🎯','🧠','🪙','🎡'][i%8]);}
 row.replaceChildren();row.classList.add('casino-categories');
 cats.forEach(([title,items])=>{const sec=document.createElement('section');sec.className='game-category';const h=document.createElement('h3');h.textContent=title;const grid=document.createElement('div');grid.className='category-games';items.forEach(s=>{const [name,key,art]=s.split('|');const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;b.textContent=name+' · العب الآن';grid.append(b);});sec.append(h,grid);row.append(sec);});
 let stage=document.getElementById('gcGameStage');if(!stage){stage=document.createElement('section');stage.id='gcGameStage';stage.hidden=true;stage.innerHTML='<div id="gcGameTop"><strong>✦ GOLDEN CASINO</strong><button id="gcExit">✕ خروج إلى الألعاب</button></div><div id="gcGameBody"></div>';document.body.append(stage);}
@@ -36,5 +36,5 @@ else{big.textContent='🎲';act('العب جولة',()=>{big.textContent='🎉';
 function close(){stage.hidden=true;document.body.classList.remove('gc-playing');card.scrollIntoView({behavior:'smooth',block:'start'});}
 stage.querySelector('#gcExit').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden)close();});
-row.addEventListener('click',e=>{const b=e.target.closest('button[data-game]');if(b)open(b.textContent.replace(' · العب الآن','').trim(),b.dataset.game);});
+row.addEventListener('click',e=>{const b=e.target.closest('button[data-game]');if(b)open(b.querySelector('.gc-game-name')?.textContent||b.textContent.replace(' · العب الآن','').trim(),b.dataset.game);});
 })();
