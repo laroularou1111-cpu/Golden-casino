@@ -93,10 +93,26 @@
       };
       spin();
     } else if(game==='slots'){
-      show(title('🎰 ماكينة الحظ')+'<div class="game-result" id="slotResult">🍒　⭐　🔔</div><div class="game-controls"><button class="primary" id="spin">لفّ البكرات</button></div>'+note);
+      let spinning=false;
+      const render=()=>show(title('🎰 ماكينة الحظ')+'<div class="slot-cabinet"><div class="slot-marquee">✦ GOLDEN CLASSIC ✦</div><div class="slot-reels" id="classicReels">'+Array.from({length:3},()=>'<div class="slot-reel">'+symbols[rand(symbols.length)]+'</div>').join('')+'</div><button class="primary slot-lever" id="spin">🎰 لفّ البكرات</button></div><div class="game-result" id="slotResult">اضغط لبدء الجولة</div>'+note);
+      render();
       document.getElementById('spin').onclick=()=>{
-        const result=Array.from({length:3},()=>symbols[rand(symbols.length)]);
-        document.getElementById('slotResult').textContent=result.join('　')+(result.every(x=>x===result[0])?' — 🎉 ثلاثة متطابقة!':' — حاول مرة أخرى');
+        if(spinning)return;spinning=true;
+        const button=document.getElementById('spin');button.disabled=true;button.textContent='⏳ تدور البكرات...';
+        const timer=setInterval(()=>{
+          const result=Array.from({length:3},()=>symbols[rand(symbols.length)]);
+          const reels=document.getElementById('classicReels');
+          if(reels)reels.innerHTML=result.map(symbol=>'<div class="slot-reel spinning">'+symbol+'</div>').join('');
+          if(timer && !document.getElementById('classicReels'))clearInterval(timer);
+          if(!document.getElementById('classicReels')){clearInterval(timer);spinning=false;return;}
+          if((window.__classicSpinTicks=(window.__classicSpinTicks||0)+1)>=12){
+            clearInterval(timer);window.__classicSpinTicks=0;spinning=false;
+            if(reels)reels.innerHTML=result.map(symbol=>'<div class="slot-reel">'+symbol+'</div>').join('');
+            const out=document.getElementById('slotResult');
+            if(out)out.innerHTML=result.every(symbol=>symbol===result[0])?'<span class="slot-win">🎉 ثلاثة متطابقة! فوز تجريبي</span>':'حظ أوفر في الجولة القادمة';
+            const b=document.getElementById('spin');if(b){b.disabled=false;b.textContent='🎰 لفّ البكرات';}
+          }
+        },110);
       };
     } else if(game==='roulette'){
       show(title('🎡 الروليت')+'<div class="game-result" id="rouletteResult">اختر اللون ثم أدر العجلة</div><div class="game-controls"><button data-color="أحمر">أحمر</button><button data-color="أسود">أسود</button><button data-color="أخضر">أخضر</button><button class="primary" id="roll">أدر العجلة</button></div>'+note);
