@@ -247,6 +247,8 @@ declare
   v_dealer_score integer;
   v_player_hand text;
   v_dealer_hand text;
+  v_player_deck integer[];
+  v_dealer_deck integer[];
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   if p_bet is null or p_bet < 1 or p_bet > 1000000 then
@@ -411,15 +413,17 @@ begin
     -- flushes, full houses and four of a kind (no community-card betting).
     v_player_counts := array_fill(0, ARRAY[15]);
     v_dealer_counts := array_fill(0, ARRAY[15]);
+    select array_agg(card_id order by random()) into v_player_deck from generate_series(0,51) as deck(card_id);
+    select array_agg(card_id order by random()) into v_dealer_deck from generate_series(0,51) as deck(card_id);
     v_player_first_suit := 0;
     v_dealer_first_suit := 0;
     v_player_flush := true;
     v_dealer_flush := true;
     for i in 1..5 loop
-      v_player_card := 2 + floor(random()*13)::integer;
-      v_dealer_card := 2 + floor(random()*13)::integer;
-      v_player_suit := 1 + floor(random()*4)::integer;
-      v_dealer_suit := 1 + floor(random()*4)::integer;
+      v_player_card := (v_player_deck[i] % 13) + 2;
+      v_dealer_card := (v_dealer_deck[i] % 13) + 2;
+      v_player_suit := (v_player_deck[i] / 13) + 1;
+      v_dealer_suit := (v_dealer_deck[i] / 13) + 1;
       v_player_counts[v_player_card] := v_player_counts[v_player_card] + 1;
       v_dealer_counts[v_dealer_card] := v_dealer_counts[v_dealer_card] + 1;
       if i = 1 then
