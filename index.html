@@ -52,7 +52,7 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
     <label for="username">اسم المستخدم</label>
     <input id="username" autocomplete="username" placeholder="اكتب اسم المستخدم">
     <label for="password">كلمة السر</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="6 أحرف على الأقل">
+    <input id="password" type="password" autocomplete="current-password" placeholder="8 أحرف على الأقل">
     <div class="row" style="margin-top:15px">
       <button class="primary" id="loginBtn">دخول</button>
       <button id="firstAdminBtn">إنشاء حساب جديد</button>
@@ -141,8 +141,8 @@ el('firstAdminBtn').addEventListener('click', async () => {
   hideMessage('authMessage');
   const username = cleanUsername(el('username').value);
   const password = el('password').value;
-  if (!validUsername(username) || password.length < 6) {
-    showMessage('authMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 6 أحرف على الأقل.');
+  if (!validUsername(username) || password.length < 8) {
+    showMessage('authMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 8 أحرف على الأقل.');
     return;
   }
   setBusy(true);
