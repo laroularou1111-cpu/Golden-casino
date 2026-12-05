@@ -52,7 +52,7 @@ const slotThemes={
  slot_vault:{cherry:'💰',lemon:'🪙',bell:'🧰',grape:'🏦',seven:'7️⃣',diamond:'💎',crown:'👑',dragon:'🔑'}
 };
 const cats=[
-['🎰 ألعاب السلوتس',['Lion Megaways Gold|slot_lion|🦁','Sugar Rush Carnival|slot_candy|🍬','Thunder Gods Reels|slot_olympus|⚡','Ocean Treasure Hunt|slot_fishing|🐠','Starlight Empress|slot_star|🌟','Puppy Gold Parade|slot_dogs|🐶','Golden Scroll|slot_book|📜','Fruit Blaze 7|slot_fruits|🍒','Lady Fortune Deluxe|slot_lady|👑','Dragonfire Riches|slot_dragon|🐉','Emerald Jungle Quest|slot_jungle|🌴','Moonlit Mysteries|slot_moon|🌙','Vault of Fortune|slot_vault|💰','Golden Classic Reels|slots|🎰']],
+['🎰 ألعاب السلوتس',['Golden Lion Reels|slot_lion|🦁','Sugar Rush Carnival|slot_candy|🍬','Thunder Gods Reels|slot_olympus|⚡','Ocean Treasure Hunt|slot_fishing|🐠','Starlight Empress|slot_star|🌟','Puppy Gold Parade|slot_dogs|🐶','Golden Scroll|slot_book|📜','Fruit Blaze 7|slot_fruits|🍒','Lady Fortune Deluxe|slot_lady|👑','Dragonfire Riches|slot_dragon|🐉','Emerald Jungle Quest|slot_jungle|🌴','Moonlit Mysteries|slot_moon|🌙','Vault of Fortune|slot_vault|💰','Golden Classic Reels|slots|🎰']],
 ['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
 ['💎 ألعاب سريعة',['Diamond Mines|mines|💣','Lucky Dice|dice|🎲','Gem Drop Plinko|plinko|💎','Rocket Rush|crash|🚀','Tower Climb|tower|🏰','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','High or Low|hilo|🂡','Golden Keno|keno|🎯','Memory Match|memory|🧠','Golden Scratch|scratch|✨']]
 ];
