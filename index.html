@@ -44,7 +44,6 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 <header>
   <div class="logo">✦ GOLDEN CASINO ✦</div>
   <div class="tag">منصة ألعاب تفاعلية — رصيد افتراضي</div>
-  <div style="margin-top:12px"><a href="./demo-ar.html" style="color:#f4d477;border:1px solid #59451b;border-radius:20px;padding:7px 13px;text-decoration:none;font-size:13px">عرض المشروع والشركات — بالعربية</a></div>
 </header>
 <main class="wrap">
   <section id="authCard" class="card">
@@ -151,7 +150,7 @@ el('firstAdminBtn').addEventListener('click', async () => {
     return;
   }
   if (data.session) {
-    showMessage('authMessage', 'تم إنشاء الحساب. يلزم تشغيل ملف إعداد قاعدة البيانات ثم تعيين هذا الاسم مديراً من SQL كما هو موضح في الملف.');
+    showMessage('authMessage', 'تم إنشاء الحساب. إذا لم يوجد مدير سابق، سيُفعّل كمدير أول بعد تطبيق إعداد قاعدة البيانات.');
     await loadAccount();
   } else {
     showMessage('authMessage', 'الحساب تسجّل، لكن Supabase ما زال يطلب تأكيد البريد. يلزم تعطيل Confirm email من إعدادات Authentication.');
