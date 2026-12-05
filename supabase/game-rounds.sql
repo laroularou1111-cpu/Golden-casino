@@ -89,6 +89,14 @@ begin
   if v_new_points > 1000000000 then raise exception 'Balance limit reached'; end if;
 
   update public.profiles set points = v_new_points::integer where id = v_uid;
+
+  -- Keep the standalone migration consistent with setup.sql: every round is auditable.
+  insert into public.casino_transactions
+    (user_id, actor_id, transaction_type, game, bet, payout, balance_before, balance_after)
+  values
+    (v_uid, v_uid, 'game_round', p_game, p_bet, v_payout,
+     v_points, v_new_points::integer);
+
   return jsonb_build_object(
     'game', p_game,
     'bet', p_bet,
