@@ -24,7 +24,7 @@
   const categories = [
     {title:'🎰 ألعاب السلوتس والبكرات',desc:'ماكينات بكرات بمواضيع ورموز مختلفة',games:[['🎰 Slots Classic','slots'],['🍬 Sugar Rush Carnival','slot_candy'],['⚡ Thunder Gods Reels','slot_olympus'],['🌊 Ocean Treasure Hunt','slot_fishing'],['🌟 Starlight Empress','slot_star'],['🐶 Puppy Gold Parade','slot_dogs'],['📜 Ra’s Golden Scroll','slot_book'],['🍒 Fruit Blaze 7','slot_fruits'],['👑 Lady Fortune Deluxe','slot_lady'],['🐉 Dragonfire Riches','slot_dragon'],['🦁 Lion Megaways Gold','slot_lion'],['🌴 Emerald Jungle Quest','slot_jungle'],['🌙 Moonlit Mysteries','slot_moon'],['💰 Vault of Fortune','slot_vault']]},
     {title:'🎡 ألعاب الطاولة والكازينو',desc:'روليت وورق وتحديات كلاسيكية',games:[['🎡 Roulette','roulette'],['🃏 Blackjack','blackjack'],['♠️ Poker','poker']]},
-    {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['🚀 Rocket Rush','crash'],['🏰 Tower Climb','tower'],['🎡 Wheel of Fortune','wheel'],['🪙 Coin Flip Duel','coinflip'],['⬆️ High or Low','hilo'],['🎴 Baccarat','baccarat']] }
+    {title:'💎 ألعاب سريعة وفورية',desc:'جولات قصيرة وتفاعلية',games:[['💣 Mines','mines'],['🎲 Dice','dice'],['💎 Plinko','plinko'],['🚀 Rocket Rush','crash'],['🏰 Tower Climb','tower'],['🎡 Wheel of Fortune','wheel'],['🪙 Coin Flip Duel','coinflip'],['⬆️ High or Low','hilo'],['🎴 Baccarat','baccarat'],['🎯 Golden Keno','keno'],['🧠 Memory Match','memory'],['✨ Golden Scratch','scratch']] }
   ];
   const buttonRow=games.querySelector('.row'); buttonRow.replaceChildren(); buttonRow.classList.add('casino-categories');
   categories.forEach(category=>{
@@ -232,6 +232,25 @@
       const result=ps>bs?'🎉 اللاعب يفوز':bs>ps?'🏆 البنك يفوز':'🤝 تعادل';
       show(title('🎴 Baccarat')+'<div class="arcade-panel"><div class="cards">أوراق اللاعب<br>'+fmt(p)+'<br><strong>'+ps+'</strong></div><div class="cards">أوراق البنك<br>'+fmt(b)+'<br><strong>'+bs+'</strong></div><div class="game-result">'+result+'</div><button class="arcade-action" id="baccaratAgain">جولة جديدة</button></div>'+note);
       document.getElementById('baccaratAgain').onclick=()=>btn.click();
+    } else if(game==='keno'){
+      const picks=new Set();let drawn=[];
+      const render=()=>{show(title('🎯 Golden Keno')+'<div class="arcade-panel"><div class="arcade-sub">اختار 5 أرقام ثم اسحب الكرات</div><div class="mine-grid" id="kenoGrid">'+Array.from({length:25},(_,i)=>'<button data-keno="'+(i+1)+'" style="'+(picks.has(i+1)?'background:#d6a83c;color:#171108':'')+'">'+(i+1)+'</button>').join('')+'</div><div class="game-result" id="kenoResult">'+(drawn.length?'الأرقام المسحوبة: '+drawn.join(' · '):'اختار خمسة أرقام')+'</div><button class="arcade-action" id="kenoDraw" '+(picks.size!==5?'disabled':'')+'>🎱 اسحب الأرقام</button><button id="kenoReset">جولة جديدة</button></div>'+note);
+        area.querySelectorAll('[data-keno]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.keno);if(picks.has(n))picks.delete(n);else if(picks.size<5)picks.add(n);render();});
+        document.getElementById('kenoDraw').onclick=()=>{drawn=[];while(drawn.length<5){const n=rand(25)+1;if(!drawn.includes(n))drawn.push(n);}const hits=drawn.filter(n=>picks.has(n)).length;document.getElementById('kenoResult').textContent='الأرقام: '+drawn.join(' · ')+' — أصبت '+hits+' من 5!';document.getElementById('kenoDraw').disabled=true;};
+        document.getElementById('kenoReset').onclick=()=>{picks.clear();drawn=[];render();};
+      };render();
+    } else if(game==='memory'){
+      const icons=['💎','🦁','👑','🍀','🔥','🌟'];let deck=[...icons,...icons].sort(()=>Math.random()-.5),opened=[],matched=new Set(),moves=0,lock=false;
+      const render=()=>{show(title('🧠 Memory Match')+'<div class="arcade-panel"><div class="arcade-sub">اكشف الأزواج المتشابهة بأقل عدد من المحاولات</div><div class="mine-grid" id="memoryGrid">'+deck.map((v,i)=>'<button data-memory="'+i+'" style="font-size:25px">'+(matched.has(i)||opened.includes(i)?v:'❔')+'</button>').join('')+'</div><div class="game-result" id="memoryStatus">المحاولات: '+moves+' · الأزواج: '+matched.size/2+'/6</div><button class="arcade-action" id="memoryReset">إعادة اللعب</button></div>'+note);
+        area.querySelectorAll('[data-memory]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.memory);if(lock||matched.has(i)||opened.includes(i))return;opened.push(i);if(opened.length===2){moves++;if(deck[opened[0]]===deck[opened[1]]){opened.forEach(x=>matched.add(x));opened=[];render();if(matched.size===12)document.getElementById('memoryStatus').textContent='🏆 ممتاز! أكملت كل الأزواج في '+moves+' محاولة.';}else{lock=true;const pair=[...opened];render();setTimeout(()=>{opened=[];lock=false;render();},750);}}else render();});
+        document.getElementById('memoryReset').onclick=()=>{deck=[...icons,...icons].sort(()=>Math.random()-.5);opened=[];matched.clear();moves=0;lock=false;render();};
+      };render();
+    } else if(game==='scratch'){
+      let revealed=new Set(),symbols=Array.from({length:9},()=>['💎','🍀','👑','⭐','7️⃣'][rand(5)]);
+      const render=()=>{show(title('✨ Golden Scratch')+'<div class="arcade-panel"><div class="arcade-sub">اكشف الخانات التسع وابحث عن ثلاثة رموز متطابقة</div><div class="mine-grid" id="scratchGrid">'+symbols.map((v,i)=>'<button data-scratch="'+i+'" style="font-size:25px">'+(revealed.has(i)?v:'❔')+'</button>').join('')+'</div><div class="game-result" id="scratchStatus">الخانات المكشوفة: '+revealed.size+'/9</div><button class="arcade-action" id="scratchReset">بطاقة جديدة</button></div>'+note);
+        area.querySelectorAll('[data-scratch]').forEach(b=>b.onclick=()=>{revealed.add(Number(b.dataset.scratch));render();if(revealed.size===9){const counts={};symbols.forEach(s=>counts[s]=(counts[s]||0)+1);const best=Math.max(...Object.values(counts));document.getElementById('scratchStatus').textContent=best>=3?'🎉 وجدت '+best+' رموز متطابقة!':'انتهت البطاقة — جرّب بطاقة جديدة.';}});
+        document.getElementById('scratchReset').onclick=()=>{revealed.clear();symbols=Array.from({length:9},()=>['💎','🍀','👑','⭐','7️⃣'][rand(5)]);render();};
+      };render();
     } else if(game==='poker'){
       const suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
       const deal=()=>{
