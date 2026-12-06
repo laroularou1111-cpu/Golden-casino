@@ -81,13 +81,13 @@ a{color:var(--gold2)}footer{text-align:center;padding:28px;color:#71684f;font-si
   if(!/^[a-z0-9_.-]{2,32}$/.test(username)||password.length<8){say('createStatus','تحقق من اسم اللاعب وكلمة المرور (8 أحرف على الأقل).');return}
   $('createPlayer').disabled=true;say('createStatus','جارٍ إنشاء الحساب...');
   try{
-   const {data,error}=await playerCreator.auth.signUp({email:emailFor(username),password,options:{data:{username}}});
+   const {data,error}=await client.functions.invoke('admin-create-player',{body:{username,password}});
    if(error)throw error;
-   if(!data.user)throw new Error('لم يتم تأكيد إنشاء الحساب.');
-   say('createStatus','تم إنشاء حساب '+username+' بنجاح. رصيده الابتدائي صفر نقطة.');
+   if(!data?.ok)throw new Error(data?.error||'تعذر إنشاء الحساب.');
+   say('createStatus','تم إنشاء حساب '+data.username+' بنجاح. رصيده الابتدائي صفر نقطة.');
    $('newUsername').value='';$('newPassword').value='';
    await loadLedger();
-  }catch(e){say('createStatus','فشل إنشاء الحساب: '+(e.message||'تحقق من إعدادات تأكيد البريد في Supabase.'))}
+  }catch(e){say('createStatus','فشل إنشاء الحساب: '+(e.message||'تحقق من نشر وظيفة admin-create-player في Supabase.'))}
   finally{$('createPlayer').disabled=false}
  });
  $('topupBalance').addEventListener('click',async()=>{
