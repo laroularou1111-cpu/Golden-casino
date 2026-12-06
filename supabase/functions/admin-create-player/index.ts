@@ -17,16 +17,8 @@ function cleanUsername(value: unknown): string {
   return typeof value === "string" ? value.trim().normalize("NFKC") : "";
 }
 
-async function usernameEmail(username: string): Promise<string> {
-  const normalized = username.toLocaleLowerCase();
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(normalized),
-  );
-  const hex = Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-  return "u-" + hex.slice(0, 40) + "@login.goldencasino.invalid";
+function usernameEmail(username: string): string {
+  return username.toLowerCase() + "@login.goldenroyale.invalid";
 }
 
 Deno.serve(async (request: Request) => {
