@@ -158,3 +158,113 @@ header .tag{font-size:13px;color:#d6c8a5}
  #gamesCard .gc-toolbar{padding:9px}
  #gcSide .gc-side-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Login screen refresh: put authentication first and give it a casino-style panel */
+@media(min-width:901px){
+  .wrap{grid-template-areas:"auth side" "games side" "account side" "admin side"!important}
+}
+#authCard{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  width:min(100%,760px);
+  justify-self:center;
+  margin:4px auto 8px!important;
+  padding:clamp(22px,4vw,38px)!important;
+  border:1px solid #b58a40!important;
+  border-radius:22px!important;
+  background:
+    radial-gradient(circle at 88% 18%,#8c5c252e 0,transparent 34%),
+    linear-gradient(145deg,#211b2b 0%,#151a27 55%,#10131d 100%)!important;
+  box-shadow:0 22px 55px #000b,inset 0 1px #fff2!important;
+}
+#authCard:before{
+  content:"♛";
+  position:absolute;
+  z-index:-1;
+  left:5%;
+  top:-28px;
+  color:#f4d47712;
+  font-size:clamp(150px,20vw,230px);
+  line-height:1;
+  pointer-events:none;
+}
+#authCard:after{
+  content:"GOLDEN CASINO  •  MEMBER ACCESS";
+  display:block;
+  margin-top:22px;
+  padding-top:14px;
+  border-top:1px solid #ffffff18;
+  color:#b9a77c;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-align:center;
+}
+#authCard h2{
+  position:relative;
+  font-size:clamp(24px,3vw,31px)!important;
+  text-align:center;
+  margin:0 0 8px!important;
+  color:#ffe5a0!important;
+}
+#authCard>p{
+  position:relative;
+  max-width:540px;
+  margin:0 auto 22px!important;
+  text-align:center;
+  color:#c7c0b3!important;
+  font-size:14px;
+}
+#authCard label{
+  position:relative;
+  color:#f0d58e!important;
+  font-weight:800;
+  margin:15px 0 7px!important;
+}
+#authCard input{
+  position:relative;
+  min-height:52px;
+  padding:14px 16px!important;
+  border:1px solid #66563a!important;
+  border-radius:11px!important;
+  background:#0b101a!important;
+  box-shadow:inset 0 2px 8px #0008;
+  transition:border-color .18s,box-shadow .18s;
+}
+#authCard input:focus{
+  outline:none;
+  border-color:#f3cf70!important;
+  box-shadow:0 0 0 3px #f3cf7022,inset 0 2px 8px #0008;
+}
+#authCard .row{margin-top:22px!important;gap:12px}
+#authCard .row button{
+  min-height:50px;
+  border-radius:11px;
+  font-size:15px;
+  font-weight:900;
+}
+#authCard #loginBtn{
+  flex:1.35;
+  box-shadow:0 8px 20px #b77c2533;
+}
+#authCard #firstAdminBtn{
+  flex:1;
+  background:linear-gradient(145deg,#242638,#171b29);
+  border:1px solid #8e713c;
+  color:#f8dfa0;
+}
+#authCard #loginBtn:hover,#authCard #firstAdminBtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#authCard .message{position:relative}
+@media(max-width:900px){
+  .wrap{grid-template-areas:"auth" "games" "side" "account" "admin"!important}
+  #authCard{width:100%;max-width:720px;margin:0 auto!important}
+}
+@media(max-width:560px){
+  #authCard{padding:22px 17px!important;border-radius:17px!important}
+  #authCard>p{font-size:13px;margin-bottom:17px!important}
+  #authCard .row{flex-direction:column;align-items:stretch}
+  #authCard .row button{width:100%;min-height:49px}
+  #authCard:before{left:-5%;top:0;font-size:145px}
+}
