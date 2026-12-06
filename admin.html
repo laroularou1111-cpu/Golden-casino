@@ -44,6 +44,7 @@ a{color:var(--gold2)}footer{text-align:center;padding:28px;color:#71684f;font-si
 <script>
 (()=> {
  const $=id=>document.getElementById(id),say=(id,msg)=>$(id).textContent=msg;
+ const emailFor=username=>username.toLowerCase()+'@login.goldenroyale.invalid';
  const url='https://ezkojgzrrbqemyitbgwm.supabase.co';
  const key='sb_publishable_VH68cjORBpcX3XQpRE1c2A_bfnLPegP';
  let client=null,profile=null;
