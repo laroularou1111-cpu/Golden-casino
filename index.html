@@ -300,9 +300,12 @@ document.getElementById('miniPlay').addEventListener('click',async()=>{
  async function signIn(){
   setBusy(true);say(status,'جارٍ التحقق من بيانات الدخول...');
   try{
-   const {email,password}=getCredentials();
-   const {error}=await client.auth.signInWithPassword({email,password});
-   if(error)throw error;
+   const {username,password}=getCredentials();
+   const {data,error}=await client.functions.invoke('username-login',{body:{username,password}});
+   if(error){let detail=error.message||'تعذر الاتصال بخدمة الدخول.';try{const body=await error.context?.clone?.json();if(body?.error)detail=body.error}catch(_){}throw new Error(detail)}
+   if(!data?.ok||!data.session?.access_token||!data.session?.refresh_token)throw new Error(data?.error||'لم يتم إنشاء جلسة دخول صالحة.');
+   const {error:sessionError}=await client.auth.setSession(data.session);
+   if(sessionError)throw sessionError;
    await refresh();
   }catch(e){say(status,'تعذر تسجيل الدخول: '+(e.message||'تحقق من الاتصال وحاول مجدداً.'))}
   finally{setBusy(false)}
