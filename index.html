@@ -68,29 +68,68 @@ footer{text-align:center;padding:28px;color:#71684f;font-size:12px}
 @keyframes plinkoDrop{0%{transform:translateY(-110px) translateX(-55px) scale(.7);opacity:.4}45%{transform:translateY(0) translateX(30px)}75%{transform:translateY(55px) translateX(-22px)}100%{transform:translateY(105px) translateX(0);opacity:1}}
 .arcade-result{font-size:16px;color:#ffe6a0;font-weight:bold;margin-top:10px}
 @media(max-width:440px){.plinko-board{grid-template-columns:repeat(7,21px);gap:6px}}
+
+/* Joker-reference mobile lobby refresh: original Golden Royale identity */
+:root{--green:#00583d;--green2:#006c49;--deep:#002c20;--gold:#f4b51b;--gold2:#ffd15a;--bg:#001f17}
+body{background:#00271c;color:#f5fff9;font-family:Arial,Tahoma,sans-serif}
+header{background:#00583d;border:0;position:sticky;top:0}
+.top{max-width:none;padding:13px 18px;min-height:76px}
+.brand{color:#ffd15a;text-shadow:none;font-style:italic;font-size:27px}
+.brand small{color:#d9f4e7}
+.pill{background:#f4b51b;color:#153426;border:0;border-radius:12px}
+main{max-width:1100px;padding:12px 18px 100px}
+main>nav{background:#00271c;margin:0 -18px 14px;padding:10px 18px;gap:20px;border-bottom:1px solid #17684d}
+main>nav button{background:transparent;border:0;border-radius:0;padding:8px 4px;color:#f5fff9}
+main>nav button.active{background:transparent;color:#ffc52e;border-bottom:3px solid #ffc52e}
+.lobby-hero{min-height:175px;border:0;border-radius:0;background:linear-gradient(110deg,#001c24,#003c35 52%,#00664b);box-shadow:none;padding:25px;margin:0 0 14px}
+.lobby-hero h1{color:white;font-size:clamp(26px,5vw,40px)}
+.lobby-hero p{color:#d7eee5}
+.lobby-mark{color:#ffc52e}
+.quick-cats{margin:10px 0;background:transparent}
+.quick-cats button{background:#00583d;border:0;border-radius:10px;min-width:110px;color:white;padding:13px 18px}
+.quick-cats button.active{background:#f4b51b;color:#173326}
+.featured-grid,.provider-strip{display:none}
+.lobby-head{margin:18px 0 10px}
+.lobby-head h2{color:#fff}
+.provider-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.provider{background:#00583d;border:0;border-radius:10px;padding:12px 5px}
+.provider strong{color:#fff;font-size:13px}
+.provider small{display:none}
+.catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:14px 0}
+.catalog-toolbar input{min-width:0;width:100%;background:#fff;color:#1c2924;border:0;border-radius:9px;padding:15px;font-size:16px}
+.catalog-toolbar button{background:#f4b51b;color:#173326;border:0;border-radius:9px}
+.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.catalog-game{border:1px solid #08734e;background:#006344;border-radius:13px;padding:7px;color:#fff}
+.catalog-cover{height:auto;aspect-ratio:1/1;border:0;border-radius:8px;background:radial-gradient(circle at 35% 25%,#ffdc66,#d17a09 45%,#71320a);font-size:clamp(36px,9vw,58px)}
+.catalog-cover:after{display:none}
+.catalog-info{min-height:0;padding:8px 2px 3px;text-align:right}
+.catalog-info strong{color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catalog-info small,.catalog-tag{display:none}
+.catalog-game:after{content:'★';position:absolute}
+.catalog-empty{color:white}
+.notice{background:#003b2b;color:#d8eee4;border-color:#f4b51b}
+footer{color:#9ac9b5}
+#goldenBottomNav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:#00583d;border-top:1px solid #167454;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+#goldenBottomNav button{border:0;border-radius:0;background:transparent;color:white;padding:7px 2px;font-size:11px;white-space:normal}
+#goldenBottomNav button span{display:block;font-size:22px;margin-bottom:3px}
+#goldenBottomNav button.active{background:#f4b51b;color:#173326;border-radius:8px}
+@media(min-width:700px){.catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.catalog-cover{aspect-ratio:1.12/1}}
+@media(max-width:440px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.provider-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lobby-hero{padding:20px;min-height:150px}.lobby-hero p{font-size:13px}.top{padding:10px 13px}.brand{font-size:23px}}
 </style></head>
 <body>
-<header><div class="top"><div class="brand">✦ GOLDEN ROYALE<small>VIRTUAL PLAY CLUB</small></div><div class="pill">رصيد تجريبي: <span id="credits">1000</span> نقطة</div></div></header>
+<header><div class="top"><div class="brand">✦ GOLDEN ROYALE<small>VIRTUAL PLAY CLUB</small></div><button class="gold" data-go-account>تسجيل الدخول</button><div class="pill"><span id="credits">1000</span> نقطة</div></div></header>
 <main>
 <section class="lobby-hero"><div><h1>مرحباً بك في Golden Royale</h1><p>اكتشف مكتبة ألعاب ترفيهية متنوعة، العب بنقاط افتراضية وتابع ألعابك المفضلة من مكان واحد.</p><div class="lobby-actions"><button class="gold" data-go-account>تسجيل / إنشاء حساب</button><button data-go-library>اكتشف الألعاب</button><button data-go-slots>ابدأ اللعب</button></div></div><div class="lobby-mark">♛</div></section>
-<nav><button class="active" data-view="home">الرئيسية</button><button data-view="slots">Slots</button><button data-view="roulette">Roulette</button><button data-view="blackjack">Blackjack</button><button data-view="library">مكتبة الألعاب</button><button data-view="account">تسجيل / حساب اللاعب</button><button data-view="rules">القواعد</button></nav>
+
 <section id="home" class="view show">
-<div class="lobby-head"><div><h2>أهلاً بك في صالة الألعاب</h2><p>ألعاب مختارة وتجارب جديدة كل مرة</p></div><button data-go-library>عرض المكتبة ←</button></div>
-<div class="quick-cats"><button class="active" data-home-cat="all">الكل</button><button data-home-cat="slots">Slots</button><button data-home-cat="table">ألعاب الطاولة</button><button data-home-cat="arcade">أركيد</button></div>
-<div class="featured-grid">
-<button class="featured-tile" data-feature="slot-golden"><div class="big">🍒</div><strong>Golden Fruits</strong><small>سلوتس · لعبة مميزة</small></button>
-<button class="featured-tile" data-feature="slot-dragon"><div class="big">🐉</div><strong>Dragon Vault</strong><small>سلوتس · مغامرة</small></button>
-<button class="featured-tile" data-feature="roulette"><div class="big">🎡</div><strong>Royal Roulette</strong><small>طاولة · روليت</small></button>
-<button class="featured-tile" data-feature="dice"><div class="big">🎲</div><strong>Dice Duel</strong><small>أركيد · نرد</small></button>
-</div>
-<div class="lobby-head"><div><h2>مزوّدو المحتوى</h2><p>دليل الشركات التي يمكن ربط محتواها باتفاق رسمي</p></div></div>
-<div class="provider-strip"><div class="provider-chip"><b>Pragmatic Play</b><small>غير مربوط حالياً</small></div><div class="provider-chip"><b>Amatic</b><small>غير مربوط حالياً</small></div><div class="provider-chip"><b>BGaming</b><small>غير مربوط حالياً</small></div><div class="provider-chip"><b>Play’n GO</b><small>غير مربوط حالياً</small></div><div class="provider-chip"><b>Evolution</b><small>غير مربوط حالياً</small></div></div>
-<div class="lobby-head"><div><h2>ألعاب شائعة</h2><p>ابدأ جولة بنقاط افتراضية</p></div></div>
-<div class="grid">
-<article class="card game"><div><div class="gameIcon">🎰</div><h2>Golden Slots</h2><p>ثلاث بكرات ورموز متعددة.</p></div><button class="gold" data-open-slots>العب الآن</button></article>
-<article class="card game"><div><div class="gameIcon">🎡</div><h2>Roulette</h2><p>اختر الأحمر أو الأسود أو الأخضر.</p></div><button class="gold" data-open-roulette>العب الآن</button></article>
-<article class="card game"><div><div class="gameIcon">🃏</div><h2>Blackjack</h2><p>اقترب من 21 دون تجاوزها.</p></div><button class="gold" data-open-blackjack>العب الآن</button></article>
-</div></section>
+<div class="lobby-hero"><div><h1>Welcome to Golden Royale</h1><p>اكتشف ألعابنا الترفيهية والعب بنقاط افتراضية.</p><div class="lobby-actions"><button class="gold" data-go-account>SE CONNECTER</button></div></div><div class="lobby-mark">♛</div></div>
+<div class="quick-cats"><button class="active" data-home-cat="all">TOUS</button><button data-home-cat="favorites">FAVORIS</button><button data-home-cat="drops">DROPS & WINS</button><button data-home-cat="new">NOUVEAU</button></div>
+<div class="lobby-head"><div><h2>مزوّدو الألعاب</h2></div></div>
+<div class="provider-grid"><div class="provider"><strong>TOUS</strong></div><div class="provider"><strong>PRAGMATIC PLAY</strong></div><div class="provider"><strong>AMATIC</strong></div></div>
+<div class="catalog-toolbar"><input id="lobbySearch" type="search" placeholder="Rechercher le jeu..."><button type="button" id="lobbySearchBtn">RECHERCHER</button></div>
+<div id="catalogMount"></div>
+<div class="catalog-empty" id="lobbyEmpty">لا توجد ألعاب تطابق البحث.</div>
+</section>
 <section id="slots" class="view"><div class="card slot premium-slot"><div class="slot-topline"><span>GOLDEN ROYALE</span><span class="slot-live">● لعبة تجريبية بالنقاط</span></div><h2>👑 GOLDEN FORTUNE</h2><p>ثلاث بكرات، مؤثرات دوران، وجوائز متعددة. جرّب حظك بالنقاط الافتراضية.</p><div class="jackpot-panel"><small>الجائزة الكبرى التجريبية</small><strong>✨ 10,000 <span>نقطة</span> ✨</strong></div><div class="reels premium-reels"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">🍋</div><div class="reel" id="r3">💎</div></div><div class="paytable"><span>7️⃣ 7️⃣ 7️⃣ <b>×25</b></span><span>💎 💎 💎 <b>×12</b></span><span>أي ثلاث متطابقة <b>×6</b></span><span>رمزان متطابقان <b>×1</b></span></div><div class="controls"><label>الرهان <input id="bet" type="number" min="5" max="100" step="5" value="10"></label><button id="spin" class="gold spin-button">لفّ البكرات</button></div><div id="result" class="status" aria-live="polite">استعد للجولة التالية!</div><div class="slot-footnote">للتسلية فقط — لا توجد أموال حقيقية أو جوائز قابلة للسحب.</div></div></section>
 <section id="roulette" class="view"><div class="card tableGame"><h2>🎡 ROYAL ROULETTE</h2><p>اختَر لوناً. الأحمر أو الأسود يدفع ضعف الرهان، والأخضر يدفع 14 ضعفاً.</p><div class="felt"><div style="font-size:54px" id="wheel">🎡</div><div class="status" id="rouletteResult">العجلة بانتظارك</div></div><div class="controls"><label>الرهان <input id="rouletteBet" type="number" min="5" max="100" step="5" value="10"></label></div><div class="choice"><button data-color="red">🔴 أحمر</button><button data-color="black">⚫ أسود</button><button data-color="green">🟢 أخضر</button></div></div></section>
 <section id="blackjack" class="view"><div class="card tableGame"><h2>🃏 BLACKJACK 21</h2><p>اسحب ورقة أو قف. الفوز إذا اقترب مجموعك من 21 أكثر من الموزّع دون تجاوزها.</p><div class="felt"><div>أوراق الموزّع</div><div class="cards" id="dealerCards">—</div><div class="score" id="dealerScore">المجموع: ؟</div><hr style="border-color:#b7a36b"><div>أوراقك</div><div class="cards" id="playerCards">—</div><div class="score" id="playerScore">المجموع: 0</div></div><div class="controls" style="margin-top:16px"><label>الرهان <input id="blackjackBet" type="number" min="5" max="100" step="5" value="10"></label></div><div class="choice"><button class="gold" id="startBlackjack">ابدأ جولة</button><button id="hit" disabled>اسحب ورقة</button><button id="stand" disabled>قف</button></div><div id="blackjackResult" class="status">ابدأ جولة جديدة</div></div></section>
@@ -98,12 +137,13 @@ footer{text-align:center;padding:28px;color:#71684f;font-size:12px}
 <section id="rules" class="view"><div class="card"><h2>قواعد اللعب</h2><p>• الرصيد نقاط افتراضية بلا قيمة مالية.</p><p>• لا توجد إيداعات أو سحوبات أو جوائز مالية.</p><p>• النسخة الحالية نموذج أولي للواجهة وآلية لعبة Slots؛ الحسابات الآمنة ولوحة المدير وحفظ البيانات على الخادم لم تُربط بعد.</p></div></section>
 <div class="notice">تنبيه: هذا نموذج ترفيهي تجريبي بأرصدة افتراضية فقط. لا يمثل أموالاً حقيقية ولا يتيح الإيداع أو السحب.</div>
 </main><footer>GOLDEN ROYALE · VIRTUAL PLAY ONLY</footer>
+<nav id="goldenBottomNav"><button class="active" data-bottom-view="home"><span>⌂</span>الرئيسية</button><button data-bottom-view="roulette"><span>◉</span>LIVE</button><button data-bottom-view="library"><span>🎲</span>CASINO</button><button data-bottom-view="slots"><span>🍒</span>SLOTS</button><button data-bottom-view="account"><span>♙</span>حسابي</button></nav>
 <script>
 const symbols=['🍒','🍋','🔔','⭐','💎','7️⃣'];let credits=Number(localStorage.getItem('gr-demo-credits'));if(!Number.isFinite(credits)||credits<0)credits=1000;
 const creditNodes=[document.getElementById('credits'),document.getElementById('accountCredits')];
 function render(){creditNodes.forEach(n=>n.textContent=credits.toLocaleString('en-US'));localStorage.setItem('gr-demo-credits',String(credits))}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id))}
-document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-bottom-view]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.bottomView);document.querySelectorAll('[data-bottom-view]').forEach(x=>x.classList.toggle('active',x===b))}));
 document.querySelector('[data-open-slots]').addEventListener('click',()=>show('slots'));
 document.querySelector('[data-open-roulette]').addEventListener('click',()=>show('roulette'));
 document.querySelector('[data-open-blackjack]').addEventListener('click',()=>show('blackjack'));
@@ -134,11 +174,12 @@ document.getElementById('startBlackjack').addEventListener('click',()=>{const b=
 document.getElementById('hit').addEventListener('click',()=>{if(!bjActive)return;hand.push(drawCard());showBJ();if(total(hand)>=21)endBJ()});
 document.getElementById('stand').addEventListener('click',()=>{if(bjActive)endBJ()});
 document.getElementById('reset').addEventListener('click',()=>{credits=1000;render();document.getElementById('result').textContent='تمت إعادة الرصيد التجريبي.'});render();
-const catalogCards=[...document.querySelectorAll('.catalog-game')];let catalogFilter='all';function filterCatalog(){const q=(document.getElementById('gameSearch').value||'').trim().toLowerCase();let shown=0;catalogCards.forEach(card=>{const ok=(catalogFilter==='all'||card.dataset.kind===catalogFilter)&&card.textContent.toLowerCase().includes(q);card.style.display=ok?'block':'none';if(ok)shown++});document.getElementById('catalogEmpty').style.display=shown?'none':'block'}document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{catalogFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));filterCatalog()}));document.getElementById('gameSearch').addEventListener('input',filterCatalog);
+const catalogMount=document.getElementById('catalogMount');if(catalogMount){const grid=document.getElementById('catalogGrid');if(grid)catalogMount.appendChild(grid)}
+const catalogCards=[...document.querySelectorAll('.catalog-game')];let catalogFilter='all';function filterCatalog(){const q=((document.getElementById('lobbySearch')?.value||document.getElementById('gameSearch')?.value)||'').trim().toLowerCase();let shown=0;catalogCards.forEach(card=>{const ok=(catalogFilter==='all'||card.dataset.kind===catalogFilter)&&card.textContent.toLowerCase().includes(q);card.style.display=ok?'block':'none';if(ok)shown++});document.getElementById('catalogEmpty').style.display=shown?'none':'block'}document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{catalogFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));filterCatalog()}));document.getElementById('gameSearch')?.addEventListener('input',filterCatalog);document.getElementById('lobbySearch')?.addEventListener('input',filterCatalog);document.getElementById('lobbySearchBtn')?.addEventListener('click',filterCatalog);
 document.querySelectorAll('[data-go-library]').forEach(b=>b.addEventListener('click',()=>show('library')));document.querySelectorAll('[data-go-account]').forEach(b=>b.addEventListener('click',()=>{show('account');document.getElementById('authUsername').focus()}));
 document.querySelectorAll('[data-go-slots]').forEach(b=>b.addEventListener('click',()=>show('slots')));
 document.querySelectorAll('[data-feature]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.feature;if(g==='roulette'){show('roulette');return}if(g==='dice'){show('library');miniGame='dice';mini.style.display='block';miniTitle.textContent='Dice Duel';miniHelp.textContent='ارمِ النردين؛ الأعلى يفوز بضعف الرهان.';miniDisplay.textContent='🎲';mini.scrollIntoView({behavior:'smooth',block:'center'});return}if(themes[g]){slotTheme=themes[g][0];symbols.splice(0,symbols.length,...themes[g][1]);document.querySelector('#slots h2').textContent='🎰 '+slotTheme;show('slots')}}));
-document.querySelectorAll('[data-home-cat]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-home-cat]').forEach(x=>x.classList.toggle('active',x===b));const kind=b.dataset.homeCat;show('library');catalogFilter=kind;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter===kind));filterCatalog()}));
+document.querySelectorAll('[data-home-cat]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-home-cat]').forEach(x=>x.classList.toggle('active',x===b));const kind=b.dataset.homeCat;catalogFilter=kind==='all'||kind==='favorites'||kind==='drops'||kind==='new'?'all':kind;catalogCards.forEach(card=>{card.style.display=(kind==='new'?card.dataset.game==='dragon-kingdom':kind==='favorites'?card.dataset.favorite==='yes':true)?'block':'none'});filterCatalog()}));
 
 const mini=document.getElementById('miniArcade'),miniTitle=document.getElementById('miniTitle'),miniHelp=document.getElementById('miniHelp'),miniDisplay=document.getElementById('miniDisplay'),miniResult=document.getElementById('miniResult'),pickWrap=document.getElementById('pickWrap');
 let miniGame='';let slotTheme='Golden Slots';
