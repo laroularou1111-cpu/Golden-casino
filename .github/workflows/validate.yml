@@ -2,9 +2,9 @@ name: Validate casino frontend
 
 on:
   push:
-    branches: [main]
+    branches: [new-virtual-casino]
   pull_request:
-    branches: [main]
+    branches: [new-virtual-casino]
 
 jobs:
   syntax:
