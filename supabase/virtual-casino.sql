@@ -19,7 +19,7 @@ create table if not exists public.virtual_point_ledger (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles(id) on delete cascade,
   actor_id uuid references auth.users(id) on delete set null,
-  entry_type text not null check (entry_type in ('welcome_bonus','admin_grant','admin_adjust','slots_round')),
+  entry_type text not null check (entry_type in ('welcome_bonus','admin_grant','admin_adjust','slots_round','roulette_round')),
   delta bigint not null check (delta >= -1000000000 and delta <= 1000000000),
   balance_after bigint not null check (balance_after >= 0),
   details jsonb not null default '{}'::jsonb,
@@ -234,10 +234,75 @@ begin
 end;
 $$;
 
+create or replace function public.play_virtual_roulette(p_bet bigint, p_choice text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  player_id uuid := auth.uid();
+  bytes bytea;
+  n integer;
+  landed_color text;
+  payout bigint := 0;
+  new_balance bigint;
+  delta bigint;
+begin
+  if player_id is null then raise exception 'Authentication required'; end if;
+  if p_bet is null or p_bet < 5 or p_bet > 100 then
+    raise exception 'Bet must be between 5 and 100 virtual points';
+  end if;
+  if p_choice not in ('red','black','green') then
+    raise exception 'Invalid roulette choice';
+  end if;
+
+  bytes := extensions.gen_random_bytes(4);
+  n := mod(
+    get_byte(bytes,0)::bigint * 16777216 +
+    get_byte(bytes,1)::bigint * 65536 +
+    get_byte(bytes,2)::bigint * 256 +
+    get_byte(bytes,3)::bigint,
+    37
+  )::integer;
+  if n = 0 then
+    landed_color := 'green';
+  elsif n in (1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36) then
+    landed_color := 'red';
+  else
+    landed_color := 'black';
+  end if;
+
+  update public.profiles
+  set points = points - p_bet
+  where id = player_id and points >= p_bet
+  returning points into new_balance;
+  if new_balance is null then raise exception 'Insufficient virtual points'; end if;
+
+  if p_choice = landed_color then
+    payout := p_bet * case when landed_color = 'green' then 14 else 2 end;
+  end if;
+  if payout > 0 then
+    update public.profiles set points = points + payout
+    where id = player_id returning points into new_balance;
+  end if;
+
+  delta := payout - p_bet;
+  insert into public.virtual_point_ledger(user_id, actor_id, entry_type, delta, balance_after, details)
+  values (player_id, player_id, 'roulette_round', delta, new_balance,
+          jsonb_build_object('bet',p_bet,'payout',payout,'number',n,'color',landed_color,'choice',p_choice));
+
+  return jsonb_build_object('number',n,'color',landed_color,'choice',p_choice,
+    'bet',p_bet,'payout',payout,'net',delta,'balance',new_balance);
+end;
+$;
+
 revoke all on function public.admin_grant_virtual_points(uuid,bigint,text) from public, anon;
 grant execute on function public.admin_grant_virtual_points(uuid,bigint,text) to authenticated;
 revoke all on function public.play_virtual_slots(bigint) from public, anon;
 grant execute on function public.play_virtual_slots(bigint) to authenticated;
+revoke all on function public.play_virtual_roulette(bigint,text) from public, anon;
+grant execute on function public.play_virtual_roulette(bigint,text) to authenticated;
 
 -- Promote the owner's account manually after signing up (run once as project owner):
 -- update public.profiles set role='admin' where lower(username)=lower('YOUR_USERNAME');
