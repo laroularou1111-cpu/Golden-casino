@@ -117,7 +117,7 @@ footer{color:#9ac9b5}
 @media(max-width:440px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.provider-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lobby-hero{padding:20px;min-height:150px}.lobby-hero p{font-size:13px}.top{padding:10px 13px}.brand{font-size:23px}}
 </style></head>
 <body>
-<header><div class="top"><div class="brand">✦ GOLDEN ROYALE<small>VIRTUAL PLAY CLUB</small></div><button class="gold" data-go-account>تسجيل الدخول</button><div class="pill"><span id="credits">1000</span> نقطة</div></div></header>
+<header><div class="top"><div class="brand">✦ GOLDEN ROYALE<small>VIRTUAL PLAY CLUB</small></div><button class="gold" data-go-account>تسجيل الدخول</button></div></header>
 <main>
 <section class="lobby-hero"><div><h1>مرحباً بك في Golden Royale</h1><p>اكتشف مكتبة ألعاب ترفيهية متنوعة وتابع ألعابك المفضلة من مكان واحد.</p><div class="lobby-actions"><button class="gold" data-go-account>تسجيل / إنشاء حساب</button><button data-go-library>اكتشف الألعاب</button><button data-go-slots>ابدأ اللعب</button></div></div><div class="lobby-mark">♛</div></section>
 
@@ -140,7 +140,7 @@ footer{color:#9ac9b5}
 <nav id="goldenBottomNav"><button class="active" data-bottom-view="home"><span>⌂</span>الرئيسية</button><button data-bottom-view="roulette"><span>◉</span>LIVE</button><button data-bottom-view="library"><span>🎲</span>CASINO</button><button data-bottom-view="slots"><span>🍒</span>SLOTS</button><button data-bottom-view="account"><span>♙</span>حسابي</button></nav>
 <script>
 const symbols=['🍒','🍋','🔔','⭐','💎','7️⃣'];let credits=Number(localStorage.getItem('gr-demo-credits'));if(!Number.isFinite(credits)||credits<0)credits=1000;
-const creditNodes=[document.getElementById('credits'),document.getElementById('accountCredits')];
+const creditNodes=[document.getElementById('credits'),document.getElementById('accountCredits')].filter(Boolean);
 function render(){creditNodes.forEach(n=>n.textContent=credits.toLocaleString('en-US'));localStorage.setItem('gr-demo-credits',String(credits))}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id))}
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));document.querySelectorAll('[data-bottom-view]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.bottomView);document.querySelectorAll('[data-bottom-view]').forEach(x=>x.classList.toggle('active',x===b))}));
