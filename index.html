@@ -181,15 +181,8 @@ el('loginBtn').addEventListener('click', async () => {
   setBusy(true);
   let data, error;
   try {
-    ({ data, error } = await client.functions.invoke('username-login', {
-      body: { username, password }
-    }));
-    if (!error && data?.session) {
-      const { error: sessionError } = await client.auth.setSession(data.session);
-      error = sessionError;
-    } else if (!error) {
-      error = new Error(data?.error || 'تعذّر إنشاء جلسة الدخول.');
-    }
+    const email = await usernameEmail(username);
+    ({ data, error } = await client.auth.signInWithPassword({ email, password }));
   } catch (err) {
     setBusy(false);
     showMessage('authMessage', 'تعذّر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.');
