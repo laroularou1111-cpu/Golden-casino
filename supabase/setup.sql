@@ -91,6 +91,12 @@ using (
 
 
 -- Admin promotion is intentionally restricted to the project owner in the Supabase SQL Editor.
+-- Remove the legacy signup trigger from virtual-casino.sql before installing the current profile trigger.
+-- Leaving both triggers active attempts to insert the same profile twice and makes Auth return
+-- the generic 'Database error creating new user' message.
+drop trigger if exists on_auth_user_created_virtual_player on auth.users;
+drop function if exists public.handle_new_virtual_player();
+
 drop function if exists public.claim_first_casino_admin();
 
 create or replace function public.create_casino_profile()
