@@ -256,10 +256,12 @@ document.getElementById('miniPlay').addEventListener('click',async()=>{
   if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
   const {data,error}=await client.rpc('play_casino_round',{p_game:'slots',p_bet:bet,p_choice:null});
   if(error)throw new Error(error.message);
-  const grid=Array.isArray(data.grid)?data.grid:[];
-  const row=Array.isArray(grid[0])?grid[0]:[];
-  const symbols=row.slice(0,3);
-  const result={...data,symbols,outcome:Number(data.payout)>Number(data.bet)?'triple':Number(data.payout)===Number(data.bet)&&Number(data.payout)>0?'pair':'loss'};
+  const multiplier=Number(data.multiplier)||0;
+  const symbols=multiplier>=10?['diamond','diamond','diamond']:
+   multiplier>=4?['seven','seven','seven']:
+   multiplier>=2?['cherry','cherry','cherry']:
+   multiplier>=1?['lemon','lemon','bell']:['cherry','lemon','bell'];
+  const result={...data,symbols,outcome:multiplier>=2?'triple':multiplier>=1?'pair':'loss'};
   if(currentProfile)currentProfile={...currentProfile,points:data.balance};
   credits=Number(data.balance);render();$('serverBalance').textContent=credits.toLocaleString('en-US');
   return result;
