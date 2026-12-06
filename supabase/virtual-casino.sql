@@ -20,7 +20,7 @@ create table if not exists public.virtual_point_ledger (
   user_id uuid not null references public.profiles(id) on delete cascade,
   actor_id uuid references auth.users(id) on delete set null,
   entry_type text not null check (entry_type in ('welcome_bonus','admin_grant','slots_round')),
-  delta bigint not null check (delta <> 0),
+  delta bigint not null check (delta >= -1000000000 and delta <= 1000000000),
   balance_after bigint not null check (balance_after >= 0),
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
@@ -59,6 +59,21 @@ create trigger on_auth_user_created_virtual_player
   after insert on auth.users
   for each row execute function public.handle_new_virtual_player();
 
+create or replace function public.is_virtual_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role = 'admin'
+  );
+$;
+revoke all on function public.is_virtual_admin() from public, anon;
+grant execute on function public.is_virtual_admin() to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.virtual_point_ledger enable row level security;
 
@@ -66,22 +81,14 @@ drop policy if exists "Players read own profile; admins read all" on public.prof
 create policy "Players read own profile; admins read all"
 on public.profiles for select to authenticated
 using (
-  id = (select auth.uid())
-  or exists (
-    select 1 from public.profiles me
-    where me.id = (select auth.uid()) and me.role = 'admin'
-  )
+  id = (select auth.uid()) or public.is_virtual_admin()
 );
 
 drop policy if exists "Players read own ledger; admins read all" on public.virtual_point_ledger;
 create policy "Players read own ledger; admins read all"
 on public.virtual_point_ledger for select to authenticated
 using (
-  user_id = (select auth.uid())
-  or exists (
-    select 1 from public.profiles me
-    where me.id = (select auth.uid()) and me.role = 'admin'
-  )
+  user_id = (select auth.uid()) or public.is_virtual_admin()
 );
 
 -- No client-side INSERT/UPDATE/DELETE policies are created for wallet tables.
