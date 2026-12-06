@@ -26,11 +26,16 @@ a{color:var(--gold2)}footer{text-align:center;padding:28px;color:#71684f;font-si
 </section>
 <section id="dashboard" class="hidden">
 <div class="card"><div class="controls" style="justify-content:space-between;align-items:center"><div><h2 id="welcome">لوحة التحكم</h2><p>المدير هو الجهة الوحيدة التي تحدد رصيد اللاعب.</p></div><button id="logout" type="button">تسجيل الخروج</button></div></div>
-<div class="card"><h2>تحديد رصيد لاعب</h2><p>أدخل اسم اللاعب والرصيد النهائي. كل تغيير يُسجّل في سجل العمليات.</p>
+<div class="card"><h2>إنشاء حساب لاعب</h2><p>أنشئ حساباً جديداً باسم مستخدم وكلمة مرور. يبدأ الحساب برصيد صفر، ثم يمكنك تعبئته.</p>
+<div class="controls"><label>اسم اللاعب الجديد<input id="newUsername" maxlength="32" autocomplete="off" placeholder="مثال: player01"></label><label>كلمة مرور اللاعب<input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل"></label><button id="createPlayer" class="gold" type="button">إنشاء حساب اللاعب</button></div>
+<div id="createStatus" class="status" role="status" aria-live="polite"></div></div>
+<div class="card"><h2>تعبئة رصيد لاعب</h2><p>أضف نقاطاً إلى رصيد اللاعب الحالي. كل عملية تسجل في دفتر الحسابات.</p>
+<div class="controls"><label>اسم اللاعب<input id="topupUsername" maxlength="32" placeholder="اسم حساب اللاعب"></label><label>مقدار التعبئة<input id="topupAmount" type="number" min="1" max="1000000" step="1" value="100"></label><button id="topupBalance" class="gold" type="button">تعبئة الرصيد</button></div>
+<div id="topupStatus" class="status" role="status" aria-live="polite"></div></div>
+<div class="card"><h2>إفراغ الرصيد أو تحديده</h2><p>أدخل اسم اللاعب والرصيد النهائي. اكتب صفراً لإفراغ الرصيد بالكامل.</p>
 <div class="controls"><label>اسم اللاعب<input id="targetUsername" maxlength="32" placeholder="اسم حساب اللاعب"></label><label>الرصيد النهائي بالنقاط<input id="targetBalance" type="number" min="0" max="1000000000" step="1" value="0"></label></div>
 <label style="display:block;margin:14px 0;color:#d9c79b">ملاحظة العملية<input id="adminNote" style="display:block;width:100%;margin-top:6px" maxlength="200" placeholder="سبب تعديل الرصيد (اختياري)"></label>
-<button id="saveBalance" class="gold" type="button">حفظ الرصيد</button><div id="adminStatus" class="status" role="status" aria-live="polite"></div>
-</div>
+<button id="saveBalance" class="gold" type="button">حفظ الرصيد النهائي</button><button id="emptyBalance" type="button">إفراغ الرصيد إلى صفر</button><div id="adminStatus" class="status" role="status" aria-live="polite"></div></div>
 <div class="card"><h2>آخر عمليات الأرصدة</h2><div id="ledgerList" class="muted">جارٍ تحميل السجل...</div></div>
 <div class="card muted">تنبيه: الرصيد نقاط افتراضية فقط. لا توجد إيداعات أو سحوبات أو جوائز مالية. حماية الصلاحيات تُطبّق في قاعدة البيانات أيضاً.</div>
 </section>
@@ -45,6 +50,7 @@ a{color:var(--gold2)}footer{text-align:center;padding:28px;color:#71684f;font-si
  try{if(!window.supabase?.createClient)throw new Error('تعذر تحميل خدمة الحساب. تحقق من الإنترنت وحدّث الصفحة.');client=window.supabase.createClient(url,key)}
  catch(e){say('loginStatus',e.message);return}
  const emailFor=u=>u.trim().toLowerCase()+'@login.goldenroyale.invalid';
+ const playerCreator=window.supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  async function loadLedger(){
   const {data,error}=await client.from('virtual_point_ledger').select('entry_type,delta,balance_after,created_at,details').order('created_at',{ascending:false}).limit(30);
   if(error){say('ledgerList','تعذر تحميل السجل: '+error.message);return}
@@ -69,6 +75,39 @@ a{color:var(--gold2)}footer{text-align:center;padding:28px;color:#71684f;font-si
   finally{$('login').disabled=false}
  });
  $('logout').addEventListener('click',async()=>{try{await client.auth.signOut();await refresh();say('loginStatus','تم تسجيل الخروج.')}catch(e){say('adminStatus',e.message)}});
+ $('createPlayer').addEventListener('click',async()=>{
+  const username=$('newUsername').value.trim().toLowerCase(),password=$('newPassword').value;
+  if(!profile||profile.role!=='admin'){say('createStatus','غير مصرح.');return}
+  if(!/^[a-z0-9_.-]{2,32}$/.test(username)||password.length<8){say('createStatus','تحقق من اسم اللاعب وكلمة المرور (8 أحرف على الأقل).');return}
+  $('createPlayer').disabled=true;say('createStatus','جارٍ إنشاء الحساب...');
+  try{
+   const {data,error}=await playerCreator.auth.signUp({email:emailFor(username),password,options:{data:{username}}});
+   if(error)throw error;
+   if(!data.user)throw new Error('لم يتم تأكيد إنشاء الحساب.');
+   say('createStatus','تم إنشاء حساب '+username+' بنجاح. رصيده الابتدائي صفر نقطة.');
+   $('newUsername').value='';$('newPassword').value='';
+   await loadLedger();
+  }catch(e){say('createStatus','فشل إنشاء الحساب: '+(e.message||'تحقق من إعدادات تأكيد البريد في Supabase.'))}
+  finally{$('createPlayer').disabled=false}
+ });
+ $('topupBalance').addEventListener('click',async()=>{
+  if(!profile||profile.role!=='admin'){say('topupStatus','غير مصرح.');return}
+  const username=$('topupUsername').value.trim(),amount=Number($('topupAmount').value);
+  if(!username||!Number.isSafeInteger(amount)||amount<1||amount>1000000){say('topupStatus','أدخل اسم لاعب ومقداراً بين 1 و1,000,000.');return}
+  $('topupBalance').disabled=true;say('topupStatus','جارٍ تعبئة الرصيد...');
+  try{
+   const {data:target,error:findError}=await client.from('profiles').select('id,username').ilike('username',username).maybeSingle();
+   if(findError)throw findError;if(!target)throw new Error('لم يتم العثور على اللاعب.');
+   const {data,error}=await client.rpc('admin_grant_virtual_points',{p_user_id:target.id,p_amount:amount,p_note:'تعبئة من لوحة المدير'});
+   if(error)throw error;say('topupStatus','تمت تعبئة '+target.username+' بـ '+amount+' نقطة. الرصيد الجديد: '+data+'.');
+   $('targetUsername').value=target.username;await loadLedger();
+  }catch(e){say('topupStatus','فشلت التعبئة: '+(e.message||'خطأ غير معروف'))}
+  finally{$('topupBalance').disabled=false}
+ });
+ $('emptyBalance').addEventListener('click',async()=>{
+  $('targetBalance').value='0';
+  $('saveBalance').click();
+ });
  $('saveBalance').addEventListener('click',async()=>{
   if(!profile||profile.role!=='admin'){say('adminStatus','غير مصرح.');return}
   const username=$('targetUsername').value.trim(),balance=Number($('targetBalance').value),note=$('adminNote').value.trim();
