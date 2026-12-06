@@ -109,15 +109,19 @@ document.querySelector('[data-open-roulette]').addEventListener('click',()=>show
 document.querySelector('[data-open-blackjack]').addEventListener('click',()=>show('blackjack'));
 const spin=document.getElementById('spin');let slotBusy=false;spin.addEventListener('click',()=>{if(slotBusy)return;const bet=Number(document.getElementById('bet').value),out=document.getElementById('result');if(!Number.isInteger(bet)||bet<5||bet>100){out.textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}if(bet>credits){out.textContent='رصيدك لا يكفي لهذا الرهان.';return}slotBusy=true;spin.disabled=true;credits-=bet;render();out.textContent='البكرات تدور...';const results=[1,2,3].map(()=>symbols[Math.floor(Math.random()*symbols.length)]);[1,2,3].forEach((n,i)=>{const reel=document.getElementById('r'+n);reel.classList.add('spinning');let ticks=0;const timer=setInterval(()=>{reel.textContent=symbols[Math.floor(Math.random()*symbols.length)];ticks++;if(ticks>=10+i*5){clearInterval(timer);reel.textContent=results[i];reel.classList.remove('spinning');if(i===2){let multiplier=0,message='حظ أوفر في الجولة القادمة.';if(results.every(x=>x===results[0])){multiplier=results[0]==='7️⃣'?25:results[0]==='💎'?12:6;message='🎉 ثلاث رموز متطابقة!'}else if(new Set(results).size===2){multiplier=1;message='رمزان متطابقان — استرجعت رهانك.'}const payout=bet*multiplier;credits+=payout;render();if(multiplier>1)message+=' ربحت '+payout+' نقطة (×'+multiplier+').';else if(multiplier===1)message+=' العائد '+payout+' نقطة.';else message+=' خسرت '+bet+' نقطة.';out.textContent=message;slotBusy=false;spin.disabled=false}}},75)});});
 
-// Roulette: payout includes the returned stake.
-document.querySelectorAll('[data-color]').forEach(btn=>btn.addEventListener('click',()=>{
+// Roulette outcomes and balance are generated and stored by Supabase.
+document.querySelectorAll('[data-color]').forEach(btn=>btn.addEventListener('click',async()=>{
  const bet=Number(document.getElementById('rouletteBet').value),out=document.getElementById('rouletteResult');
  if(!Number.isInteger(bet)||bet<5||bet>100){out.textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}
- if(bet>credits){out.textContent='رصيدك لا يكفي.';return}
- const redNumbers=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);const n=Math.floor(Math.random()*37),color=n===0?'green':(redNumbers.has(n)?'red':'black');
- credits-=bet;const win=btn.dataset.color===color;const payout=win?bet*(color==='green'?14:2):0;credits+=payout;render();
- document.getElementById('wheel').textContent=n===0?'🟢 0':(color==='red'?'🔴 ':'⚫ ')+n;
- out.textContent=win?'أحسنت! ربحت '+payout+' نقطة.':'النتيجة '+n+' — '+(color==='red'?'أحمر':color==='black'?'أسود':'أخضر')+'. حظاً أوفر!';
+ if(typeof window.playGoldenRoulette!=='function'){out.textContent='خدمة الحساب غير جاهزة. سجّل الدخول أولاً.';return}
+ document.querySelectorAll('[data-color]').forEach(b=>b.disabled=true);
+ out.textContent='العجلة تدور...';
+ try{
+  const result=await window.playGoldenRoulette(bet,btn.dataset.color);
+  document.getElementById('wheel').textContent=result.number===0?'🟢 0':(result.color==='red'?'🔴 ':'⚫ ')+result.number;
+  out.textContent=result.choice===result.color?'أحسنت! ربحت '+result.payout+' نقطة. رصيدك الآن '+result.balance+'.':'النتيجة '+result.number+' — '+(result.color==='red'?'أحمر':result.color==='black'?'أسود':'أخضر')+'. رصيدك الآن '+result.balance+'.';
+ }catch(error){out.textContent=error.message||'تعذر تنفيذ الجولة.'}
+ finally{document.querySelectorAll('[data-color]').forEach(b=>b.disabled=false)}
 }));
 // Blackjack: simple single-player round with dealer drawing to 17.
 const deckValues=[2,3,4,5,6,7,8,9,10,10,10,10,11],suits=['♠','♥','♦','♣'];
@@ -183,6 +187,15 @@ document.getElementById('miniPlay').addEventListener('click',()=>{
   if(data.role==='admin') await loadLedger();
   say(status,'تم تسجيل الدخول بنجاح.');
  }
+ window.playGoldenRoulette=async function(bet,choice){
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
+  const {data,error}=await client.rpc('play_virtual_roulette',{p_bet:bet,p_choice:choice});
+  if(error)throw new Error(error.message);
+  currentProfile={...currentProfile,points:data.balance};
+  $('serverBalance').textContent=Number(data.balance).toLocaleString('en-US');
+  return data;
+ };
  async function signIn(){
   const username=$('authUsername').value.trim().toLowerCase(),password=$('authPassword').value;
   if(!/^[a-z0-9_.-]{2,32}$/.test(username)){say(status,'اسم اللاعب يجب أن يكون 2-32 حرفاً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.');return}
