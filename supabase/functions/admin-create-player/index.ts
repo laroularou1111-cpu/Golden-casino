@@ -37,6 +37,7 @@ Deno.serve(async (request: Request) => {
   if (!token) return reply({ error: "Sign-in required." }, 401);
 
   const authClient = createClient(url, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: authData, error: authError } = await authClient.auth.getUser(token);
@@ -45,7 +46,10 @@ Deno.serve(async (request: Request) => {
   const adminClient = createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: callerProfile, error: profileError } = await adminClient
+  // Read the caller's profile with the caller's JWT so RLS evaluates the
+  // signed-in administrator. Do not rely on a misconfigured service-role
+  // key for ordinary profile authorization checks.
+  const { data: callerProfile, error: profileError } = await authClient
     .from("profiles")
     .select("role")
     .eq("id", authData.user.id)
@@ -80,7 +84,7 @@ Deno.serve(async (request: Request) => {
     return reply({ error: "Password must be 8–72 characters." }, 400);
   }
 
-  const { data: existingProfile, error: existingError } = await adminClient
+  const { data: existingProfile, error: existingError } = await authClient
     .from("profiles")
     .select("id")
     .ilike("username", username)
