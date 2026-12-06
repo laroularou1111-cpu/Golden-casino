@@ -239,7 +239,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   player_id uuid := auth.uid();
   bytes bytea;
@@ -295,7 +295,7 @@ begin
   return jsonb_build_object('number',n,'color',landed_color,'choice',p_choice,
     'bet',p_bet,'payout',payout,'net',delta,'balance',new_balance);
 end;
-$;
+$$;
 
 revoke all on function public.admin_grant_virtual_points(uuid,bigint,text) from public, anon;
 grant execute on function public.admin_grant_virtual_points(uuid,bigint,text) to authenticated;
