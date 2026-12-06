@@ -8,7 +8,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null,
   role text not null default 'player' check (role in ('player','admin')),
-  points bigint not null default 1000 check (points >= 0 and points <= 1000000000),
+  points bigint not null default 0 check (points >= 0 and points <= 1000000000),
   created_at timestamptz not null default now()
 );
 
@@ -19,7 +19,7 @@ create table if not exists public.virtual_point_ledger (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles(id) on delete cascade,
   actor_id uuid references auth.users(id) on delete set null,
-  entry_type text not null check (entry_type in ('welcome_bonus','admin_grant','slots_round')),
+  entry_type text not null check (entry_type in ('welcome_bonus','admin_grant','admin_adjust','slots_round')),
   delta bigint not null check (delta >= -1000000000 and delta <= 1000000000),
   balance_after bigint not null check (balance_after >= 0),
   details jsonb not null default '{}'::jsonb,
@@ -45,10 +45,7 @@ begin
   end if;
 
   insert into public.profiles(id, username, points)
-  values (new.id, chosen_username, 1000);
-
-  insert into public.virtual_point_ledger(user_id, actor_id, entry_type, delta, balance_after, details)
-  values (new.id, new.id, 'welcome_bonus', 1000, 1000, jsonb_build_object('note','Starting virtual points'));
+  values (new.id, chosen_username, 0);
 
   return new;
 end;
@@ -128,6 +125,45 @@ begin
 end;
 $$;
 
+-- Administrator sets the player's exact balance; new accounts start at zero.
+create or replace function public.admin_set_virtual_balance(p_user_id uuid, p_balance bigint, p_note text default '')
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  actor uuid := auth.uid();
+  old_balance bigint;
+  new_balance bigint;
+begin
+  if actor is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = actor and role = 'admin') then
+    raise exception 'Administrator permission required';
+  end if;
+  if p_balance is null or p_balance < 0 or p_balance > 1000000000 then
+    raise exception 'Balance must be between 0 and 1000000000';
+  end if;
+
+  select points into old_balance
+  from public.profiles where id = p_user_id for update;
+  if old_balance is null then raise exception 'Player not found'; end if;
+
+  update public.profiles set points = p_balance
+  where id = p_user_id returning points into new_balance;
+
+  if new_balance <> old_balance then
+    insert into public.virtual_point_ledger(user_id, actor_id, entry_type, delta, balance_after, details)
+    values (p_user_id, actor, 'admin_adjust', new_balance - old_balance, new_balance,
+      jsonb_build_object('note', left(coalesce(p_note,''),200), 'old_balance', old_balance));
+  end if;
+  return new_balance;
+end;
+$;
+
+revoke all on function public.admin_set_virtual_balance(uuid,bigint,text) from public, anon;
+grant execute on function public.admin_set_virtual_balance(uuid,bigint,text) to authenticated;
+
 create or replace function public.play_virtual_slots(p_bet bigint)
 returns jsonb
 language plpgsql
@@ -195,5 +231,6 @@ grant execute on function public.admin_grant_virtual_points(uuid,bigint,text) to
 revoke all on function public.play_virtual_slots(bigint) from public, anon;
 grant execute on function public.play_virtual_slots(bigint) to authenticated;
 
--- Promote only the owner's account manually after signing up:
+-- Promote the owner's account manually after signing up (run once as project owner):
 -- update public.profiles set role='admin' where lower(username)=lower('YOUR_USERNAME');
+-- All new players start with 0 points. The admin sets their exact balance via admin_set_virtual_balance.
