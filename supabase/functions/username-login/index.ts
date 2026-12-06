@@ -13,14 +13,22 @@ function reply(body: Record<string, unknown>, status = 200) {
   });
 }
 
+async function usernameEmail(username: string): Promise<string> {
+  const normalized = username.trim().normalize("NFKC").toLocaleLowerCase();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+  const hex = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  return "u-" + hex.slice(0, 40) + "@login.goldencasino.invalid";
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return reply({ error: "Method not allowed" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !anonKey || !serviceRoleKey) return reply({ error: "Server configuration is incomplete." }, 500);
+  if (!url || !anonKey) return reply({ error: "Server configuration is incomplete." }, 500);
 
   let body: { username?: unknown; password?: unknown };
   try { body = await request.json(); } catch { return reply({ error: "Invalid request body." }, 400); }
@@ -31,21 +39,18 @@ Deno.serve(async (request: Request) => {
     return reply({ error: "Invalid username or password." }, 400);
   }
 
-  const adminClient = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: profile, error: lookupError } = await adminClient
-    .from("profiles")
-    .select("email")
-    .eq("username", username)
-    .maybeSingle();
-  if (lookupError) {
-    console.error("Username login lookup failed:", lookupError.message);
-    return reply({ error: "Login is temporarily unavailable." }, 500);
-  }
-  if (!profile?.email) return reply({ error: "Invalid username or password." }, 401);
-
-  const authClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await authClient.auth.signInWithPassword({ email: profile.email, password });
+  const authClient = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const email = await usernameEmail(username);
+  const { data, error } = await authClient.auth.signInWithPassword({ email, password });
   if (error || !data.session) return reply({ error: "Invalid username or password." }, 401);
 
-  return reply({ ok: true, session: { access_token: data.session.access_token, refresh_token: data.session.refresh_token } });
+  return reply({
+    ok: true,
+    session: {
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    },
+  });
 });
