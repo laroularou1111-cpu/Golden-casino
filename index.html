@@ -38,7 +38,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 @media(max-width:500px){.wrap{padding:12px}.card{padding:16px}.row{flex-direction:column;align-items:stretch}.player .row{flex-direction:row}}
 </style>
-<link rel="stylesheet" href="casino-theme.css?v=casino-fix-1">
+<link rel="stylesheet" href="casino-theme.css?v=fixcache-2">
 </head>
 <body>
 <header>
@@ -385,8 +385,8 @@ async function loadHistory(userId) {
   const list = el('historyList');
   list.textContent = 'جارٍ تحميل السجل...';
   const { data, error } = await client
-    .from('casino_transactions')
-    .select('transaction_type,game,bet,payout,balance_before,balance_after,created_at')
+    .from('virtual_point_ledger')
+    .select('entry_type,delta,balance_after,details,created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .limit(20);
@@ -404,13 +404,13 @@ async function loadHistory(userId) {
     const entry = document.createElement('div');
     entry.className = 'player';
     const title = document.createElement('strong');
-    const game = item.game;
-    title.textContent = item.transaction_type === 'game_round'
+    const game = item.details?.game;
+    title.textContent = item.entry_type.endsWith('_round')
       ? (names[game] || game || 'جولة لعبة')
-      : 'تعديل رصيد من المدير';
+      : item.entry_type === 'welcome_bonus' ? 'رصيد ترحيبي' : 'تعديل رصيد من المدير';
     const detail = document.createElement('div');
     detail.className = 'muted';
-    const delta = Number(item.balance_after) - Number(item.balance_before);
+    const delta = Number(item.delta);
     detail.textContent = 'التغيير: ' + (delta > 0 ? '+' : '') + delta.toLocaleString('en-US') +
       ' · الرصيد بعد الحركة: ' + Number(item.balance_after).toLocaleString('en-US');
     const date = document.createElement('small');
@@ -441,7 +441,7 @@ client.auth.onAuthStateChange((_event, session) => {
   el('firstAdminBtn').classList.remove('hidden');
 })();
 </script>
-<script src="games.js?v=casino-fix-1"></script>
-<script src="casino-lobby.js?v=casino-fix-1"></script>
+<script src="games.js?v=fixcache-2"></script>
+<script src="casino-lobby.js?v=fixcache-2"></script>
 </body>
 </html>
