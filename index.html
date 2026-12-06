@@ -318,9 +318,10 @@ async function loadPlayers() {
       save.disabled = true;
       let updateError;
       try {
-        ({ error: updateError } = await client.rpc('admin_set_casino_points', {
+        ({ error: updateError } = await client.rpc('admin_set_virtual_balance', {
           p_user_id: player.id,
-          p_points: points
+          p_balance: points,
+          p_note: 'Admin balance adjustment'
         }));
       } catch (err) {
         save.disabled = false;
@@ -346,7 +347,7 @@ async function loadPlayers() {
     const addAmount = document.createElement('input');
     addAmount.type = 'number';
     addAmount.min = '1';
-    addAmount.max = '1000000000';
+    addAmount.max = '1000000';
     addAmount.step = '1';
     addAmount.placeholder = 'عدد النقاط للشحن';
     addAmount.setAttribute('aria-label', 'عدد النقاط المراد إضافتها للاعب ' + (player.username || 'لاعب'));
@@ -356,8 +357,8 @@ async function loadPlayers() {
     topUp.textContent = 'شحن النقاط';
     topUp.addEventListener('click', async () => {
       const pointsToAdd = Number(addAmount.value);
-      if (!Number.isSafeInteger(pointsToAdd) || pointsToAdd < 1 || pointsToAdd > 1000000000) {
-        showMessage('adminMessage', 'أدخل عدد نقاط صحيحاً بين 1 ومليار.');
+      if (!Number.isSafeInteger(pointsToAdd) || pointsToAdd < 1 || pointsToAdd > 1000000) {
+        showMessage('adminMessage', 'أدخل عدد نقاط صحيحاً بين 1 ومليون.');
         return;
       }
       topUp.disabled = true;
