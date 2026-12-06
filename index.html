@@ -94,7 +94,7 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
     <div id="adminMessage" class="message hidden" role="status"></div>
   </section>
 
-  <section id="gamesCard" class="card">
+  <section id="gamesCard" class="card hidden">
     <h2>الألعاب</h2>
     <p class="muted">اختار لعبتك وابدأ اللعب. رصيد النقاط الافتراضي يُدار من لوحة المدير.</p>
     <div class="row">
@@ -179,10 +179,17 @@ el('loginBtn').addEventListener('click', async () => {
     return;
   }
   setBusy(true);
-  let error;
+  let data, error;
   try {
-    const email = await usernameEmail(username);
-    ({ error } = await client.auth.signInWithPassword({ email, password }));
+    ({ data, error } = await client.functions.invoke('username-login', {
+      body: { username, password }
+    }));
+    if (!error && data?.session) {
+      const { error: sessionError } = await client.auth.setSession(data.session);
+      error = sessionError;
+    } else if (!error) {
+      error = new Error(data?.error || 'تعذّر إنشاء جلسة الدخول.');
+    }
   } catch (err) {
     setBusy(false);
     showMessage('authMessage', 'تعذّر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.');
@@ -356,9 +363,10 @@ async function loadPlayers() {
       topUp.disabled = true;
       let topUpError;
       try {
-        ({ error: topUpError } = await client.rpc('admin_add_casino_points', {
+        ({ error: topUpError } = await client.rpc('admin_grant_virtual_points', {
           p_user_id: player.id,
-          p_amount: pointsToAdd
+          p_amount: pointsToAdd,
+          p_note: 'Admin top-up'
         }));
       } catch (err) {
         topUp.disabled = false;
@@ -383,8 +391,8 @@ async function loadHistory(userId) {
   const list = el('historyList');
   list.textContent = 'جارٍ تحميل السجل...';
   const { data, error } = await client
-    .from('casino_transactions')
-    .select('transaction_type,game,bet,payout,balance_after,created_at')
+    .from('virtual_point_ledger')
+    .select('entry_type,delta,balance_after,details,created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .limit(20);
@@ -397,16 +405,19 @@ async function loadHistory(userId) {
     list.textContent = 'لا توجد حركات بعد. ستظهر جولاتك وتعديلات الرصيد هنا.';
     return;
   }
-  const names = { slots: 'Slots', roulette: 'Roulette', dice: 'Dice', coinflip: 'Coin Flip', wheel: 'Wheel', keno: 'Keno' };
+  const names = { slots: 'Slots', roulette: 'Roulette', dice: 'Dice', coinflip: 'Coin Flip', wheel: 'Wheel', keno: 'Keno', blackjack: 'Blackjack', poker: 'Poker', baccarat: 'Baccarat' };
   data.forEach(item => {
     const entry = document.createElement('div');
     entry.className = 'player';
     const title = document.createElement('strong');
-    title.textContent = item.transaction_type === 'game_round' ? (names[item.game] || item.game || 'جولة لعبة') : 'تعديل رصيد من المدير';
+    const game = item.details?.game;
+    title.textContent = item.entry_type.endsWith('_round')
+      ? (names[game] || game || 'جولة لعبة')
+      : item.entry_type === 'welcome_bonus' ? 'رصيد ترحيبي' : 'تعديل رصيد من المدير';
     const detail = document.createElement('div');
     detail.className = 'muted';
-    detail.textContent = 'رهان: ' + Number(item.bet).toLocaleString('en-US') +
-      ' · عائد: ' + Number(item.payout).toLocaleString('en-US') +
+    const delta = Number(item.delta);
+    detail.textContent = 'التغيير: ' + (delta > 0 ? '+' : '') + delta.toLocaleString('en-US') +
       ' · الرصيد بعد الحركة: ' + Number(item.balance_after).toLocaleString('en-US');
     const date = document.createElement('small');
     date.textContent = new Date(item.created_at).toLocaleString();
