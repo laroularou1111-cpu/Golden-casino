@@ -187,10 +187,10 @@ function drawCard(){const v=deckValues[Math.floor(Math.random()*deckValues.lengt
 function total(cards){let t=cards.reduce((s,c)=>s+c.v,0),aces=cards.filter(c=>c.v===11).length;while(t>21&&aces-- >0)t-=10;return t}
 function showBJ(reveal=false){document.getElementById('playerCards').textContent=hand.map(c=>c.label).join('  ')||'—';document.getElementById('playerScore').textContent='المجموع: '+total(hand);document.getElementById('dealerCards').textContent=reveal?dealer.map(c=>c.label).join('  '):dealer[0].label+'  🂠';document.getElementById('dealerScore').textContent='المجموع: '+(reveal?total(dealer):'?')}
 function endBJ(){while(total(dealer)<17)dealer.push(drawCard());const p=total(hand),d=total(dealer);let payout=0,msg;if(p>21)msg='تجاوزت 21. خسرت الرهان.';else if(d>21||p>d){payout=bjStake*2;msg='فزت! عائدك '+payout+' نقطة.'}else if(p===d){payout=bjStake;msg='تعادل. استرجعت رهانك.'}else msg='الموزّع فاز. حظاً أوفر.';credits+=payout;render();bjActive=false;showBJ(true);document.getElementById('blackjackResult').textContent=msg;document.getElementById('hit').disabled=true;document.getElementById('stand').disabled=true}
-document.getElementById('startBlackjack').addEventListener('click',()=>{const b=Number(document.getElementById('blackjackBet').value);if(bjActive)return;if(!Number.isInteger(b)||b<5||b>100){document.getElementById('blackjackResult').textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}if(b>credits){document.getElementById('blackjackResult').textContent='رصيدك لا يكفي.';return}bjStake=b;credits-=b;hand=[drawCard(),drawCard()];dealer=[drawCard(),drawCard()];bjActive=true;render();showBJ();document.getElementById('blackjackResult').textContent='اسحب ورقة أو قف.';document.getElementById('hit').disabled=false;document.getElementById('stand').disabled=false;if(total(hand)===21)endBJ()});
+document.getElementById('startBlackjack').addEventListener('click',async()=>{const b=Number(document.getElementById('blackjackBet').value),out=document.getElementById('blackjackResult');if(bjActive)return;if(!Number.isInteger(b)||b<1||b>1000000){out.textContent='الرهان يجب أن يكون بين 1 و1,000,000 نقطة.';return}const btn=document.getElementById('startBlackjack');btn.disabled=true;out.textContent='جارٍ تنفيذ الجولة على الخادم...';try{if(typeof window.playGoldenArcade!=='function')throw new Error('سجّل الدخول أولاً.');const result=await window.playGoldenArcade('highcard',b,null);out.textContent=result.outcome;document.getElementById('playerCards').textContent='🎴';document.getElementById('dealerCards').textContent='🎴';document.getElementById('playerScore').textContent='';document.getElementById('dealerScore').textContent='';document.getElementById('hit').disabled=true;document.getElementById('stand').disabled=true;}catch(e){out.textContent=e.message||'تعذر تنفيذ الجولة.'}finally{btn.disabled=false}});
 document.getElementById('hit').addEventListener('click',()=>{if(!bjActive)return;hand.push(drawCard());showBJ();if(total(hand)>=21)endBJ()});
 document.getElementById('stand').addEventListener('click',()=>{if(bjActive)endBJ()});
-document.getElementById('reset').addEventListener('click',()=>{credits=1000;render();document.getElementById('result').textContent='تمت إعادة الرصيد التجريبي.'});render();
+document.getElementById('reset').addEventListener('click',()=>{document.getElementById('result').textContent='لا يمكن إعادة ضبط الرصيد من اللاعب. اطلب من المدير تعديل رصيدك.'});render();
 const catalogMount=document.getElementById('catalogMount');if(catalogMount){const grid=document.getElementById('catalogGrid');if(grid)catalogMount.appendChild(grid)}
 const catalogCards=[...document.querySelectorAll('.catalog-game')];let catalogFilter='all',homeCategory='all';let favoriteGames=new Set();try{favoriteGames=new Set(JSON.parse(localStorage.getItem('gr-favorites')||'[]'))}catch(e){}catalogCards.forEach(card=>{const star=document.createElement('span');star.className='game-favorite';star.textContent=favoriteGames.has(card.dataset.game)?'★':'☆';star.title='إضافة للمفضلة';star.addEventListener('click',ev=>{ev.stopPropagation();if(favoriteGames.has(card.dataset.game))favoriteGames.delete(card.dataset.game);else favoriteGames.add(card.dataset.game);localStorage.setItem('gr-favorites',JSON.stringify([...favoriteGames]));star.textContent=favoriteGames.has(card.dataset.game)?'★':'☆';filterCatalog()});card.querySelector('.catalog-info').appendChild(star)});function filterCatalog(){const q=((document.getElementById('lobbySearch')?.value||document.getElementById('gameSearch')?.value)||'').trim().toLowerCase();let shown=0;catalogCards.forEach(card=>{const categoryOk=homeCategory==='all'||(homeCategory==='favorites'&&favoriteGames.has(card.dataset.game))||(homeCategory==='drops'&&['plinko','crash','mines'].includes(card.dataset.game))||(homeCategory==='new'&&card.dataset.game==='dragon-kingdom');const ok=categoryOk&&(catalogFilter==='all'||card.dataset.kind===catalogFilter)&&card.textContent.toLowerCase().includes(q);card.style.display=ok?'block':'none';if(ok)shown++});const empty=document.getElementById('lobbyEmpty')||document.getElementById('catalogEmpty');if(empty)empty.style.display=shown?'none':'block'}document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{catalogFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));filterCatalog()}));document.getElementById('gameSearch')?.addEventListener('input',filterCatalog);document.getElementById('lobbySearch')?.addEventListener('input',filterCatalog);document.getElementById('lobbySearchBtn')?.addEventListener('click',filterCatalog);
 document.querySelectorAll('[data-go-library]').forEach(b=>b.addEventListener('click',()=>show('library')));document.querySelectorAll('[data-go-account]').forEach(b=>b.addEventListener('click',()=>{show('account');document.getElementById('authUsername').focus()}));
@@ -252,23 +252,44 @@ document.getElementById('miniPlay').addEventListener('click',async()=>{
   }catch(e){say(status,'تعذر تحميل الحساب: '+(e.message||'خطأ غير معروف'))}
  }
  window.playGoldenSlots=async function(bet){
-  const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
-  const {data,error}=await client.rpc('play_virtual_slots',{p_bet:bet});if(error)throw new Error(error.message);
-  if(currentProfile)currentProfile={...currentProfile,points:data.balance};credits=Number(data.balance);render();$('serverBalance').textContent=credits.toLocaleString('en-US');return data;
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
+  const {data,error}=await client.rpc('play_casino_round',{p_game:'slots',p_bet:bet,p_choice:null});
+  if(error)throw new Error(error.message);
+  const grid=Array.isArray(data.grid)?data.grid:[];
+  const row=Array.isArray(grid[0])?grid[0]:[];
+  const symbols=row.slice(0,3);
+  const result={...data,symbols,outcome:Number(data.payout)>Number(data.bet)?'triple':Number(data.payout)===Number(data.bet)&&Number(data.payout)>0?'pair':'loss'};
+  if(currentProfile)currentProfile={...currentProfile,points:data.balance};
+  credits=Number(data.balance);render();$('serverBalance').textContent=credits.toLocaleString('en-US');
+  return result;
  };
  window.playGoldenArcade=async function(game,bet,pick){
-  const {data:{session}}=await client.auth.getSession();if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
-  const {data,error}=await client.rpc('play_virtual_arcade',{p_game:game,p_bet:bet,p_pick:pick});if(error)throw new Error(error.message);
-  if(currentProfile)currentProfile={...currentProfile,points:data.balance};credits=Number(data.balance);render();$('serverBalance').textContent=credits.toLocaleString('en-US');return data;
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
+  const map={
+   highcard:['poker','player'],luckypick:['keno',String(pick||1)],
+   gemmatch:['slots',null],dice:['dice','high'],plinko:['wheel',null],
+   crash:['wheel',null],mines:['keno',String(pick||1)]
+  };
+  const config=map[game];if(!config)throw new Error('هذه اللعبة غير مفعّلة في محرك الخادم.');
+  const {data,error}=await client.rpc('play_casino_round',{p_game:config[0],p_bet:bet,p_choice:config[1]});
+  if(error)throw new Error(error.message);
+  if(currentProfile)currentProfile={...currentProfile,points:data.balance};
+  credits=Number(data.balance);render();$('serverBalance').textContent=credits.toLocaleString('en-US');
+  return {...data,display:data.outcome,message:data.outcome};
  };
  window.playGoldenRoulette=async function(bet,choice){
   const {data:{session}}=await client.auth.getSession();
   if(!session)throw new Error('سجّل الدخول أولاً للعب برصيد حسابك.');
-  const {data,error}=await client.rpc('play_virtual_roulette',{p_bet:bet,p_choice:choice});
+  const {data,error}=await client.rpc('play_casino_round',{p_game:'roulette',p_bet:bet,p_choice:choice});
   if(error)throw new Error(error.message);
   if(currentProfile)currentProfile={...currentProfile,points:data.balance};
-  $('serverBalance').textContent=Number(data.balance).toLocaleString('en-US');
-  return data;
+  credits=Number(data.balance);render();$('serverBalance').textContent=credits.toLocaleString('en-US');
+  const match=String(data.outcome||'').match(/^(\\d+)/);
+  const number=match?Number(match[1]):0;
+  const color=number===0?'green':String(data.outcome).includes('أحمر')?'red':'black';
+  return {...data,number,color,choice};
  };
  function getCredentials(){
   const username=$('authUsername').value.trim().toLowerCase(),password=$('authPassword').value;
