@@ -5,7 +5,10 @@ on:
     branches:
       - new-virtual-casino
     paths:
-      - 'index.html'
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.css'
+      - '**/*.json'
       - 'README.md'
       - 'supabase/**'
       - '.github/workflows/deploy-virtual-casino.yml'
