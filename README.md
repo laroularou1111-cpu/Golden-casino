@@ -13,7 +13,7 @@
 
 ## الإعداد المطلوب مرة واحدة
 1. افتح مشروع Supabase المرتبط في `index.html`.
-2. لمشروع جديد: نفّذ كامل محتوى `supabase/setup.sql` في SQL Editor. لمشروع موجود سبق إعداد قاعدة بياناته: نفّذ ملف التحديث `supabase/migrations/20261205160000_slots_5x3_ten_paylines.sql` فقط لتحديث محرك السلوت دون إعادة إعداد بقية الجداول.
+2. لمشروع جديد: نفّذ كامل محتوى `supabase/setup.sql` في SQL Editor. لمشروع موجود: نفّذ ملفات التحديث `supabase/migrations/20261205160000_slots_5x3_ten_paylines.sql` و`supabase/migrations/20261206100000_admin_add_points.sql` في SQL Editor.
 3. من Authentication عطّل تأكيد البريد الإلكتروني، لأن التطبيق يستعمل أسماء مستخدمين داخلية بدل البريد.
 4. انشر وظيفة إنشاء اللاعبين:
    `supabase functions deploy admin-create-player`
