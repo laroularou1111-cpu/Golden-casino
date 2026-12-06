@@ -22,6 +22,7 @@ nav{display:flex;gap:8px;overflow:auto;padding:18px 0}button{font:inherit;cursor
 .slot{max-width:650px;margin:10px auto;text-align:center}.reels{display:flex;gap:10px;justify-content:center;margin:24px 0}.reel{width:clamp(75px,20vw,125px);height:105px;display:grid;place-items:center;border:2px solid #87672b;border-radius:14px;background:linear-gradient(#29231a,#111);font-size:48px;box-shadow:inset 0 0 22px #000}
 .controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}.controls input{width:110px;background:#0a0b0d;color:white;border:1px solid #705522;border-radius:8px;padding:11px}
 .status{min-height:28px;color:var(--gold2);font-weight:bold;margin:16px}
+.tableGame{max-width:700px;margin:10px auto;text-align:center}.tableGame .felt{background:radial-gradient(ellipse,#17613b,#07351f);border:5px solid #77551f;border-radius:48%/22%;padding:28px 14px;min-height:210px;box-shadow:inset 0 0 25px #001b10}.cards{font-size:34px;letter-spacing:5px;min-height:52px}.score{color:#ffe6a0;font-weight:bold;margin:8px}.choice{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px}
 .notice{margin-top:20px;border-right:3px solid var(--gold);background:#201a0d;padding:12px 14px;border-radius:8px;color:#cbbb96;font-size:12px;line-height:1.8}
 footer{text-align:center;padding:28px;color:#71684f;font-size:12px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:25px 18px}.heroMark{font-size:50px}}
@@ -31,13 +32,15 @@ footer{text-align:center;padding:28px;color:#71684f;font-size:12px}
 <header><div class="top"><div class="brand">✦ GOLDEN ROYALE<small>VIRTUAL PLAY CLUB</small></div><div class="pill">رصيد تجريبي: <span id="credits">1000</span> نقطة</div></div></header>
 <main>
 <section class="hero"><div><h1>عالم الترفيه يبدأ هنا</h1><p>ألعاب كازينو تفاعلية بنقاط افتراضية فقط.<br>تصميم أصلي مستوحى من أجواء الصالات الفاخرة.</p></div><div class="heroMark">♛</div></section>
-<nav><button class="active" data-view="home">الرئيسية</button><button data-view="slots">ألعاب Slots</button><button data-view="account">حساب اللاعب</button><button data-view="rules">القواعد</button></nav>
+<nav><button class="active" data-view="home">الرئيسية</button><button data-view="slots">Slots</button><button data-view="roulette">Roulette</button><button data-view="blackjack">Blackjack</button><button data-view="account">حساب اللاعب</button><button data-view="rules">القواعد</button></nav>
 <section id="home" class="view show"><h2 style="color:var(--gold2)">اختر لعبتك</h2><div class="grid">
 <article class="card game"><div><div class="gameIcon">🎰</div><h2>Golden Slots</h2><p>ثلاث بكرات وجولات سريعة بنقاط افتراضية.</p></div><button class="gold" data-open-slots>العب الآن</button></article>
-<article class="card game"><div><div class="gameIcon">🎡</div><h2>Roulette</h2><p>لعبة عجلة الحظ — قيد التطوير.</p></div><button disabled>قريباً</button></article>
-<article class="card game"><div><div class="gameIcon">🃏</div><h2>Blackjack</h2><p>تحدٍّ بالورق — قيد التطوير.</p></div><button disabled>قريباً</button></article>
+<article class="card game"><div><div class="gameIcon">🎡</div><h2>Roulette</h2><p>اختر الأحمر أو الأسود أو الأخضر وجرب حظك.</p></div><button class="gold" data-open-roulette>العب الآن</button></article>
+<article class="card game"><div><div class="gameIcon">🃏</div><h2>Blackjack</h2><p>اقترب من 21 دون تجاوزها.</p></div><button class="gold" data-open-blackjack>العب الآن</button></article>
 </div></section>
 <section id="slots" class="view"><div class="card slot"><h2>🎰 GOLDEN SLOTS</h2><p>ثلاثة رموز متطابقة تربح 5 أضعاف الرهان. زوج متطابق يرجّع الرهان.</p><div class="reels"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">🍋</div><div class="reel" id="r3">💎</div></div><div class="controls"><label>الرهان <input id="bet" type="number" min="5" max="100" step="5" value="10"></label><button id="spin" class="gold">لفّ البكرات</button></div><div id="result" class="status" aria-live="polite">حظاً سعيداً!</div></div></section>
+<section id="roulette" class="view"><div class="card tableGame"><h2>🎡 ROYAL ROULETTE</h2><p>اختَر لوناً. الأحمر أو الأسود يدفع ضعف الرهان، والأخضر يدفع 14 ضعفاً.</p><div class="felt"><div style="font-size:54px" id="wheel">🎡</div><div class="status" id="rouletteResult">العجلة بانتظارك</div></div><div class="controls"><label>الرهان <input id="rouletteBet" type="number" min="5" max="100" step="5" value="10"></label></div><div class="choice"><button data-color="red">🔴 أحمر</button><button data-color="black">⚫ أسود</button><button data-color="green">🟢 أخضر</button></div></div></section>
+<section id="blackjack" class="view"><div class="card tableGame"><h2>🃏 BLACKJACK 21</h2><p>اسحب ورقة أو قف. الفوز إذا اقترب مجموعك من 21 أكثر من الموزّع دون تجاوزها.</p><div class="felt"><div>أوراق الموزّع</div><div class="cards" id="dealerCards">—</div><div class="score" id="dealerScore">المجموع: ؟</div><hr style="border-color:#b7a36b"><div>أوراقك</div><div class="cards" id="playerCards">—</div><div class="score" id="playerScore">المجموع: 0</div></div><div class="controls" style="margin-top:16px"><label>الرهان <input id="blackjackBet" type="number" min="5" max="100" step="5" value="10"></label></div><div class="choice"><button class="gold" id="startBlackjack">ابدأ جولة</button><button id="hit" disabled>اسحب ورقة</button><button id="stand" disabled>قف</button></div><div id="blackjackResult" class="status">ابدأ جولة جديدة</div></div></section>
 <section id="account" class="view"><div class="card"><h2>حساب اللاعب التجريبي</h2><p>هذه نسخة عرض محلية. الرصيد محفوظ على هذا المتصفح فقط، ولا يوجد تسجيل دخول أو حسابات حقيقية في هذه المرحلة.</p><h2><span id="accountCredits">1000</span> نقطة افتراضية</h2><button id="reset" class="gold">إعادة الرصيد إلى 1000</button></div></section>
 <section id="rules" class="view"><div class="card"><h2>قواعد اللعب</h2><p>• الرصيد نقاط افتراضية بلا قيمة مالية.</p><p>• لا توجد إيداعات أو سحوبات أو جوائز مالية.</p><p>• النسخة الحالية نموذج أولي للواجهة وآلية لعبة Slots؛ الحسابات الآمنة ولوحة المدير وحفظ البيانات على الخادم لم تُربط بعد.</p></div></section>
 <div class="notice">تنبيه: هذا نموذج ترفيهي تجريبي بأرصدة افتراضية فقط. لا يمثل أموالاً حقيقية ولا يتيح الإيداع أو السحب.</div>
@@ -49,6 +52,29 @@ function render(){creditNodes.forEach(n=>n.textContent=credits.toLocaleString('e
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id))}
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
 document.querySelector('[data-open-slots]').addEventListener('click',()=>show('slots'));
+document.querySelector('[data-open-roulette]').addEventListener('click',()=>show('roulette'));
+document.querySelector('[data-open-blackjack]').addEventListener('click',()=>show('blackjack'));
 const spin=document.getElementById('spin');spin.addEventListener('click',()=>{const bet=Number(document.getElementById('bet').value);if(!Number.isInteger(bet)||bet<5||bet>100){document.getElementById('result').textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}if(bet>credits){document.getElementById('result').textContent='رصيدك لا يكفي لهذا الرهان.';return}spin.disabled=true;credits-=bet;const reels=[1,2,3].map((n,i)=>{const s=symbols[Math.floor(Math.random()*symbols.length)];document.getElementById('r'+n).textContent=s;return s});let payout=0;if(reels.every(s=>s===reels[0]))payout=bet*5;else if(new Set(reels).size===2)payout=bet;credits+=payout;render();document.getElementById('result').textContent=payout>bet?'مبروك! ربحت '+payout+' نقطة.':payout===bet?'استرجعت رهانك.':'حظ أوفر في الجولة القادمة.';spin.disabled=false});
+
+// Roulette: payout includes the returned stake.
+document.querySelectorAll('[data-color]').forEach(btn=>btn.addEventListener('click',()=>{
+ const bet=Number(document.getElementById('rouletteBet').value),out=document.getElementById('rouletteResult');
+ if(!Number.isInteger(bet)||bet<5||bet>100){out.textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}
+ if(bet>credits){out.textContent='رصيدك لا يكفي.';return}
+ const n=Math.floor(Math.random()*37),color=n===0?'green':(n%2?'red':'black');
+ credits-=bet;const win=btn.dataset.color===color;const payout=win?bet*(color==='green'?14:2):0;credits+=payout;render();
+ document.getElementById('wheel').textContent=n===0?'🟢 0':(color==='red'?'🔴 ':'⚫ ')+n;
+ out.textContent=win?'أحسنت! ربحت '+payout+' نقطة.':'النتيجة '+n+' — '+(color==='red'?'أحمر':color==='black'?'أسود':'أخضر')+'. حظاً أوفر!';
+}));
+// Blackjack: simple single-player round with dealer drawing to 17.
+const deckValues=[2,3,4,5,6,7,8,9,10,10,10,10,11],suits=['♠','♥','♦','♣'];
+let hand=[],dealer=[],bjActive=false,bjStake=0;
+function drawCard(){const v=deckValues[Math.floor(Math.random()*deckValues.length)];return {v,label:(v===11?'A':v===10?'10':String(v))+suits[Math.floor(Math.random()*suits.length)]}}
+function total(cards){let t=cards.reduce((s,c)=>s+c.v,0),aces=cards.filter(c=>c.v===11).length;while(t>21&&aces-- >0)t-=10;return t}
+function showBJ(reveal=false){document.getElementById('playerCards').textContent=hand.map(c=>c.label).join('  ')||'—';document.getElementById('playerScore').textContent='المجموع: '+total(hand);document.getElementById('dealerCards').textContent=reveal?dealer.map(c=>c.label).join('  '):dealer[0].label+'  🂠';document.getElementById('dealerScore').textContent='المجموع: '+(reveal?total(dealer):'?')}
+function endBJ(){while(total(dealer)<17)dealer.push(drawCard());const p=total(hand),d=total(dealer);let payout=0,msg;if(p>21)msg='تجاوزت 21. خسرت الرهان.';else if(d>21||p>d){payout=bjStake*2;msg='فزت! عائدك '+payout+' نقطة.'}else if(p===d){payout=bjStake;msg='تعادل. استرجعت رهانك.'}else msg='الموزّع فاز. حظاً أوفر.';credits+=payout;render();bjActive=false;showBJ(true);document.getElementById('blackjackResult').textContent=msg;document.getElementById('hit').disabled=true;document.getElementById('stand').disabled=true}
+document.getElementById('startBlackjack').addEventListener('click',()=>{const b=Number(document.getElementById('blackjackBet').value);if(bjActive)return;if(!Number.isInteger(b)||b<5||b>100){document.getElementById('blackjackResult').textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}if(b>credits){document.getElementById('blackjackResult').textContent='رصيدك لا يكفي.';return}bjStake=b;credits-=b;hand=[drawCard(),drawCard()];dealer=[drawCard(),drawCard()];bjActive=true;render();showBJ();document.getElementById('blackjackResult').textContent='اسحب ورقة أو قف.';document.getElementById('hit').disabled=false;document.getElementById('stand').disabled=false;if(total(hand)===21)endBJ()});
+document.getElementById('hit').addEventListener('click',()=>{if(!bjActive)return;hand.push(drawCard());showBJ();if(total(hand)>=21)endBJ()});
+document.getElementById('stand').addEventListener('click',()=>{if(bjActive)endBJ()});
 document.getElementById('reset').addEventListener('click',()=>{credits=1000;render();document.getElementById('result').textContent='تمت إعادة الرصيد التجريبي.'});render();
 </script></body></html>
