@@ -71,7 +71,21 @@ Deno.serve(async (request: Request) => {
     return reply({ error: "Password must be 8–72 characters." }, 400);
   }
 
-  const email = await usernameEmail(username);
+  const { data: existingProfile, error: existingError } = await adminClient
+    .from("profiles")
+    .select("id")
+    .ilike("username", username)
+    .maybeSingle();
+
+  if (existingError) {
+    console.error("Player duplicate check failed:", existingError.message);
+    return reply({ error: "Could not verify whether this username is available." }, 500);
+  }
+  if (existingProfile) {
+    return reply({ error: "This username is already in use. Choose another username." }, 409);
+  }
+
+  const email = usernameEmail(username);
   const { data: created, error: createError } = await adminClient.auth.admin.createUser({
     email,
     password,
@@ -80,7 +94,9 @@ Deno.serve(async (request: Request) => {
   });
 
   if (createError || !created.user) {
-    return reply({ error: "Could not create player account." }, 400);
+    console.error("Player account creation failed:", createError?.message || "No user returned");
+    const message = createError?.message || "The authentication service did not return a new user.";
+    return reply({ error: message }, 400);
   }
 
   return reply({ ok: true, username, user_id: created.user.id }, 201);
