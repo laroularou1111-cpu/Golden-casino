@@ -70,12 +70,12 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.profiles
     where id = (select auth.uid()) and role = 'admin'
   );
-$;
+$$;
 revoke all on function public.is_virtual_admin() from public, anon;
 grant execute on function public.is_virtual_admin() to authenticated;
 
@@ -139,7 +139,7 @@ returns bigint
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   actor uuid := auth.uid();
   old_balance bigint;
@@ -167,7 +167,7 @@ begin
   end if;
   return new_balance;
 end;
-$;
+$$;
 
 revoke all on function public.admin_set_virtual_balance(uuid,bigint,text) from public, anon;
 grant execute on function public.admin_set_virtual_balance(uuid,bigint,text) to authenticated;
