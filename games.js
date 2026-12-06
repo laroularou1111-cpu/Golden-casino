@@ -54,7 +54,7 @@ const slotThemes={
 const cats=[
 ['🎰 ألعاب السلوتس',['Golden Lion Reels|slot_lion|🦁','Sugar Rush Carnival|slot_candy|🍬','Thunder Gods Reels|slot_olympus|⚡','Ocean Treasure Hunt|slot_fishing|🐠','Starlight Empress|slot_star|🌟','Puppy Gold Parade|slot_dogs|🐶','Golden Scroll|slot_book|📜','Fruit Blaze 7|slot_fruits|🍒','Lady Fortune Deluxe|slot_lady|👑','Dragonfire Riches|slot_dragon|🐉','Emerald Jungle Quest|slot_jungle|🌴','Moonlit Mysteries|slot_moon|🌙','Vault of Fortune|slot_vault|💰','Golden Classic Reels|slots|🎰']],
 ['🎡 ألعاب الطاولة',['Golden Roulette|roulette|🎡','Royal Blackjack|blackjack|🃏','Royal Poker|poker|♠️','Golden Baccarat|baccarat|🎴']],
-['💎 ألعاب سريعة',['Lucky Dice|dice|🎲','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','Golden Keno|keno|🎯']]
+['💎 ألعاب سريعة',['Lucky Dice|dice|🎲','Wheel of Fortune|wheel|🎡','Coin Flip Duel|coinflip|🪙','Golden Keno|keno|🎯','Diamond Mines|mines|💣','Memory Match|memory|🧠','Gem Drop Plinko|plinko|💎','Rocket Rush|crash|🚀','Golden Scratch|scratch|✨']]
 ];
 // Roulette supports red/black/green and even/odd; all round settlement stays server-side.
 // Only expose games that have an implemented round handler. Table games use
@@ -93,7 +93,7 @@ function open(name,key){
  const betLabel=document.createElement('label');betLabel.textContent='الرهان بالنقاط الافتراضية';
  const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','عدد النقاط');
  const choice=document.createElement('select');choice.setAttribute('aria-label','اختيار الجولة');
- const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر'],['even','زوجي'],['odd','فردي']]:type==='baccarat'?[['player','اللاعب'],['banker','الموزّع'],['tie','تعادل']]:type==='poker'?[['player','يد اللاعب'],['dealer','يد الموزّع'],['tie','تعادل']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
+ const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر'],['even','زوجي'],['odd','فردي']]:type==='baccarat'?[['player','اللاعب'],['banker','الموزّع'],['tie','تعادل']]:type==='poker'?[['player','يد اللاعب'],['dealer','يد الموزّع'],['tie','تعادل']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):type==='mines'?Array.from({length:9},(_,i)=>[String(i+1),'الخانة '+(i+1)]):type==='crash'?[['1.2','1.2x'],['1.5','1.5x'],['2','2x'],['3','3x'],['5','5x'],['10','10x']]:[];
  choices.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;choice.append(option);});
  choice.hidden=!choices.length;
  const play=document.createElement('button');play.type='button';play.textContent='العب الجولة';
