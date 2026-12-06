@@ -336,7 +336,45 @@ async function loadPlayers() {
       amount.value = '1000000000';
       save.click();
     });
-    row.append(amount, save, billion);
+    const addAmount = document.createElement('input');
+    addAmount.type = 'number';
+    addAmount.min = '1';
+    addAmount.max = '1000000000';
+    addAmount.step = '1';
+    addAmount.placeholder = 'عدد النقاط للشحن';
+    addAmount.setAttribute('aria-label', 'عدد النقاط المراد إضافتها للاعب ' + (player.username || 'لاعب'));
+    const topUp = document.createElement('button');
+    topUp.className = 'primary';
+    topUp.type = 'button';
+    topUp.textContent = 'شحن النقاط';
+    topUp.addEventListener('click', async () => {
+      const pointsToAdd = Number(addAmount.value);
+      if (!Number.isSafeInteger(pointsToAdd) || pointsToAdd < 1 || pointsToAdd > 1000000000) {
+        showMessage('adminMessage', 'أدخل عدد نقاط صحيحاً بين 1 ومليار.');
+        return;
+      }
+      topUp.disabled = true;
+      let topUpError;
+      try {
+        ({ error: topUpError } = await client.rpc('admin_add_casino_points', {
+          p_user_id: player.id,
+          p_amount: pointsToAdd
+        }));
+      } catch (err) {
+        topUp.disabled = false;
+        showMessage('adminMessage', 'تعذّر الاتصال بالخادم. لم يتم تأكيد الشحن؛ حدّث قائمة اللاعبين قبل إعادة المحاولة.');
+        return;
+      }
+      topUp.disabled = false;
+      if (topUpError) {
+        showMessage('adminMessage', 'لم يتم شحن النقاط: ' + topUpError.message + ' تأكد من تطبيق تحديث قاعدة البيانات.');
+        return;
+      }
+      showMessage('adminMessage', 'تمت إضافة ' + pointsToAdd.toLocaleString('en-US') + ' نقطة إلى حساب ' + (player.username || 'اللاعب') + '.');
+      await loadPlayers();
+      await loadOwnBalance();
+    });
+    row.append(amount, save, billion, addAmount, topUp);
     card.append(title, current, row);
     el('playersList').append(card);
   });
