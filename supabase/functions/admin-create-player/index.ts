@@ -51,8 +51,17 @@ Deno.serve(async (request: Request) => {
     .eq("id", authData.user.id)
     .maybeSingle();
 
-  if (profileError || callerProfile?.role !== "admin") {
-    return reply({ error: "Administrator access required." }, 403);
+  if (profileError) {
+    console.error("Administrator profile lookup failed:", profileError.message);
+    return reply({ error: "Could not verify administrator profile: " + profileError.message }, 500);
+  }
+  if (!callerProfile) {
+    console.error("No profile row for authenticated user:", authData.user.id);
+    return reply({ error: "No profile exists for the signed-in administrator account. Verify the profile ID matches the authenticated account." }, 403);
+  }
+  if (callerProfile.role !== "admin") {
+    console.error("Authenticated account lacks admin role:", authData.user.id, callerProfile.role);
+    return reply({ error: "The signed-in account is not marked admin in this Supabase project. Current role: " + String(callerProfile.role) }, 403);
   }
 
   let body: { username?: unknown; password?: unknown };
