@@ -101,7 +101,7 @@ document.querySelectorAll('[data-color]').forEach(btn=>btn.addEventListener('cli
  const bet=Number(document.getElementById('rouletteBet').value),out=document.getElementById('rouletteResult');
  if(!Number.isInteger(bet)||bet<5||bet>100){out.textContent='الرهان يجب أن يكون بين 5 و100 نقطة.';return}
  if(bet>credits){out.textContent='رصيدك لا يكفي.';return}
- const n=Math.floor(Math.random()*37),color=n===0?'green':(n%2?'red':'black');
+ const redNumbers=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);const n=Math.floor(Math.random()*37),color=n===0?'green':(redNumbers.has(n)?'red':'black');
  credits-=bet;const win=btn.dataset.color===color;const payout=win?bet*(color==='green'?14:2):0;credits+=payout;render();
  document.getElementById('wheel').textContent=n===0?'🟢 0':(color==='red'?'🔴 ':'⚫ ')+n;
  out.textContent=win?'أحسنت! ربحت '+payout+' نقطة.':'النتيجة '+n+' — '+(color==='red'?'أحمر':color==='black'?'أسود':'أخضر')+'. حظاً أوفر!';
