@@ -2,7 +2,7 @@ name: Deploy Supabase Edge Functions
 
 on:
   push:
-    branches: [main]
+    branches: [new-virtual-casino]
     paths:
       - "supabase/functions/**"
       - ".github/workflows/deploy-edge-functions.yml"
