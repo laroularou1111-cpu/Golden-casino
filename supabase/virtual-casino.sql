@@ -26,6 +26,14 @@ create table if not exists public.virtual_point_ledger (
   created_at timestamptz not null default now()
 );
 
+-- Apply the manager-controlled balance policy to existing installations too.
+alter table public.profiles alter column points set default 0;
+alter table public.virtual_point_ledger
+  drop constraint if exists virtual_point_ledger_entry_type_check;
+alter table public.virtual_point_ledger
+  add constraint virtual_point_ledger_entry_type_check
+  check (entry_type in ('welcome_bonus','admin_grant','admin_adjust','slots_round'));
+
 create index if not exists virtual_point_ledger_user_created_idx
   on public.virtual_point_ledger(user_id, created_at desc);
 
