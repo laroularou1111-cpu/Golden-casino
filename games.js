@@ -252,6 +252,7 @@ row.replaceChildren();row.classList.add('casino-categories');
 cats.forEach(([title,items])=>{const sec=document.createElement('section');sec.className='game-category';const h=document.createElement('h3');h.textContent=title;const grid=document.createElement('div');grid.className='category-games';items.forEach(s=>{const [name,key,art]=s.split('|');const b=document.createElement('button');b.type='button';b.dataset.game=key;b.dataset.art=art;const img=document.createElement('img');img.className='gc-game-art';img.src='./assets/games/'+(key==='slot_lion'?'slot_lion.jpg':key+'.svg')+'?v=golden-art-v10-20261207';img.alt='';img.loading='lazy';img.decoding='async';img.fetchPriority='low';const play=document.createElement('span');play.className='gc-play';play.textContent='العب الآن';const title=document.createElement('span');title.className='gc-game-name';title.textContent=name;const meta=document.createElement('span');meta.className='gc-game-meta';meta.textContent='FREE PLAY · DT';b.append(img,play,title,meta);grid.append(b);});sec.append(h,grid);row.append(sec);});
 let stage=document.getElementById('gcGameStage');if(!stage){stage=document.createElement('section');stage.id='gcGameStage';stage.hidden=true;stage.innerHTML='<div id="gcGameTop"><strong>✦ GOLDEN CASINO</strong><button id="gcExit">✕ خروج إلى الألعاب</button></div><div id="gcGameBody"></div>';document.body.append(stage);}
 const body=stage.querySelector('#gcGameBody'),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const fmtDT=value=>{const n=Number(value);return (Number.isFinite(n)?n:0).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});};
 
 function slotSymbolMarkup(key,theme){
  const icons=slotThemes[theme]||slotThemes.slots;
@@ -267,7 +268,7 @@ function celebrateSlot(machine,payout){
  const banner=document.createElement('div');banner.className='gc-win-banner';
  const title=document.createElement('strong');const amount=document.createElement('span');
  const multiple=Number(payout);title.textContent=multiple>=200?'SENSATIONAL WIN!':multiple>=50?'BIG WIN!':'NICE WIN!';
- amount.textContent=multiple.toLocaleString('en-US')+' DT';banner.append(title,amount);layer.append(banner);
+ amount.textContent=fmtDT(multiple)+' DT';banner.append(title,amount);layer.append(banner);
  for(let n=0;n<24;n++){const coin=document.createElement('span');coin.className='gc-win-coin';coin.textContent='🪙';coin.style.setProperty('--x',(rnd(100))+'%');coin.style.setProperty('--drift',(rnd(150)-75)+'px');coin.style.setProperty('--duration',(2.2+Math.random()*1.6)+'s');coin.style.setProperty('--delay',(Math.random()*.65)+'s');layer.append(coin);}
  machine.append(layer);setTimeout(()=>layer.remove(),4100);return layer;
 }
@@ -387,8 +388,8 @@ function open(name,key){
      }
      const left=Number(data.free_spins)||0,total=Number(data.bonus_total)||0,payout=Number(data.payout)||0;
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
-     bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+payout.toLocaleString('en-US')+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+total.toLocaleString('en-US')+' DT · المتبقي: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات':'');
-     bonusWin.textContent='ربح هذه الجولة: +'+payout.toLocaleString('en-US')+' DT  |  إجمالي ربح البونيس: '+total.toLocaleString('en-US')+' DT';
+     bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات':'');
+     bonusWin.textContent='ربح هذه الجولة: +'+fmtDT(payout)+' DT  |  إجمالي ربح البونيس: '+fmtDT(total)+' DT';
      if(payout>0&&machine){machine.classList.add('gc-win');const winLayer=celebrateSlot(machine,payout);if(payout>=50){await wait(4150);if(winLayer.isConnected)winLayer.remove();}}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
      await wait(250);
