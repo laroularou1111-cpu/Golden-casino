@@ -1,6 +1,15 @@
 (() => {
 'use strict';
 const card=document.getElementById('gamesCard'),row=card&&card.querySelector('.row');if(!row)return;
+/* Build the actual lobby cards before attaching artwork and click handlers. */
+if(!row.querySelector('button[data-game]')){
+ const catalog=[
+  {title:'SLOTS',items:[['slot_lion','Golden Lion Reels'],['slot_candy','Sugar Rush Carnival'],['slot_olympus','Thunder Gods Reels'],['slot_fishing','Ocean Treasure Hunt'],['slot_star','Starlight Empress'],['slot_dogs','Puppy Gold Parade'],['slot_book','Ra’s Golden Scroll'],['slot_fruits','Fruit Blaze 7'],['slot_lady','Lady Fortune Deluxe'],['slot_dragon','Dragonfire Riches'],['slot_jungle','Emerald Jungle Quest'],['slot_moon','Moonlit Mysteries'],['slot_vault','Vault of Fortune'],['slots','Golden Classic Reels']]},
+  {title:'TABLE GAMES',items:[['roulette','Golden Roulette'],['blackjack','Royal Blackjack'],['poker','Royal Poker'],['baccarat','Golden Baccarat']]},
+  {title:'QUICK GAMES',items:[['dice','Lucky Dice'],['wheel','Wheel of Fortune'],['coinflip','Coin Flip Duel'],['keno','Golden Keno']]}
+ ];
+ row.innerHTML=catalog.map(group=>'<section class="game-category"><h3>'+group.title+'</h3><div class="category-games">'+group.items.map(([id,name])=>'<button type="button" data-game="'+id+'"><span class="gc-game-name">'+name+'</span><span class="gc-game-meta">FREE PLAY · POINTS</span></button>').join('')+'</div></section>').join('');
+}
 const css="#gcGameStage{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at top,#49320e,#090807 65%);color:#fff2ce;padding:12px;overflow:auto;display:flex;flex-direction:column}#gcGameStage[hidden]{display:none!important}#gcGameTop{display:flex;justify-content:space-between;align-items:center;max-width:900px;width:100%;margin:auto;border-bottom:1px solid #806323;padding:10px}#gcGameTop strong{color:#f4d477}#gcGameStage button{background:linear-gradient(#f5d477,#a76b16);color:#211506;border:1px solid #b58a38;border-radius:12px;padding:12px 17px;font-weight:900;cursor:pointer}#gcGameBody{width:100%;max-width:800px;margin:25px auto;text-align:center}#gcGameBody h2{color:#ffe39a;font-size:clamp(24px,5vw,38px)}#gcGameBody .panel{padding:22px 12px;border:1px solid #806323;border-radius:20px;background:#17130d;margin:20px auto;max-width:650px}#gcGameBody .big{font-size:clamp(38px,10vw,76px);padding:25px;min-height:110px}#gcGameBody .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}#gcGameBody .status{color:#ffe39a;min-height:30px;margin:15px}#gcGameBody .grid{display:grid;grid-template-columns:repeat(3,85px);justify-content:center;gap:8px;margin:18px auto}#gcGameBody .grid button{min-height:68px;font-size:25px}#gcGameBody .sub{color:#d5c49b;line-height:1.8}body.gc-playing{overflow:hidden}";
 const slotCss=`
 #gcGameBody .gc-slot-machine{max-width:590px;margin:8px auto 20px;padding:16px;border:2px solid #c49a43;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#614015,#21140c 58%,#100c09);box-shadow:inset 0 0 28px #000,0 14px 38px #0009;position:relative;overflow:hidden}
