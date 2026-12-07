@@ -181,6 +181,27 @@ st.textContent+=`
  #gcGameBody .gc-round-panel{margin:4px auto 0!important;padding:6px!important;gap:6px!important}
  #gcGameBody .gc-bonus-panel{padding:7px 5px!important}
 }
+/* Pragmatic-inspired compact bottom control console */
+#gcGameBody .gc-control-dock{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;max-width:650px!important;margin:7px auto 4px!important;padding:9px 7px 7px!important;border:1px solid #526070!important;border-radius:23px!important;background:linear-gradient(180deg,#20232a 0%,#080a0e 75%)!important;box-shadow:inset 0 2px 5px #fff2,0 9px 20px #000b!important}
+#gcGameBody .gc-dock-center{display:flex;align-items:center;justify-content:center;gap:10px;min-height:116px;position:relative}
+#gcGameBody .gc-dock-center:before{content:"";position:absolute;width:166px;height:106px;border-radius:50%;background:radial-gradient(ellipse,#1766ad88 0%,#102f59aa 54%,transparent 72%);filter:blur(5px)}
+#gcGameBody .gc-control-dock .gc-dock-spin{position:relative;z-index:1;display:flex;flex:0 0 112px;width:112px;height:112px;min-height:112px;grid-column:auto!important;align-items:center;justify-content:center;gap:0;border:3px solid #9bd8ff;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#b6f0ff 0%,#1688d8 23%,#07508e 60%,#031d42 100%)!important;color:#fff!important;font-size:48px!important;box-shadow:inset 0 0 0 5px #092c57,inset 0 0 18px #fff9,0 0 0 5px #172f4a,0 0 25px #28a9ff99!important}
+#gcGameBody .gc-control-dock .gc-dock-spin small{color:#fff!important;font-size:11px!important;letter-spacing:1.5px}
+#gcGameBody .gc-control-dock .gc-dock-spin #gcPlayRound{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;opacity:0!important;cursor:pointer!important}
+#gcGameBody .gc-dock-plus{position:relative;z-index:2;width:54px;height:54px;min-height:54px!important;border:2px solid #6d829b!important;border-radius:50%!important;background:linear-gradient(145deg,#182a43,#050b17)!important;color:white!important;font-size:35px!important;box-shadow:0 0 12px #39aaff66!important}
+#gcGameBody .gc-dock-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:stretch}
+#gcGameBody .gc-control-dock .gc-dock-row .gc-dock-btn{min-width:0;min-height:64px!important;border:1px solid #56677d!important;border-radius:25px!important;background:linear-gradient(145deg,#18212e,#05080d 75%)!important;color:#f7f0dc!important;font-size:24px!important;box-shadow:inset 0 1px #fff3,0 3px 8px #000b!important}
+#gcGameBody .gc-control-dock .gc-dock-row .gc-dock-btn small{font-size:9px!important;color:#e4d7b8!important}
+#gcGameBody .gc-control-dock .gc-dock-row .gc-dock-btn.active{border-color:#f8d56d!important;background:linear-gradient(#71501d,#21160b)!important;color:#ffe69a!important}
+@media(max-width:480px){
+ #gcGameBody .gc-control-dock{gap:6px!important;padding:7px 5px 6px!important;border-radius:20px!important}
+ #gcGameBody .gc-dock-center{min-height:105px!important}
+ #gcGameBody .gc-control-dock .gc-dock-spin{flex-basis:98px!important;width:98px!important;height:98px!important;min-height:98px!important;font-size:42px!important}
+ #gcGameBody .gc-dock-plus{width:48px!important;height:48px!important;min-height:48px!important;font-size:31px!important}
+ #gcGameBody .gc-control-dock .gc-dock-row{gap:4px!important}
+ #gcGameBody .gc-control-dock .gc-dock-row .gc-dock-btn{min-height:55px!important;border-radius:19px!important;font-size:21px!important}
+ #gcGameBody .gc-control-dock .gc-dock-row .gc-dock-btn small{font-size:8px!important}
+}
 #gcGameBody .gc-round-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;gap:9px!important;margin:8px auto 0!important;max-width:590px!important;padding:9px!important}
 #gcGameBody .gc-round-panel label,#gcGameBody .gc-round-panel .gc-bet-stepper,#gcGameBody .gc-round-panel select,#gcGameBody .gc-round-panel #gcPlayRound{grid-column:2}
 #gcGameBody .gc-round-panel .gc-bonus-panel{grid-column:1;grid-row:1/5;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 9px;border:2px solid #f5c75a;border-radius:13px;background:radial-gradient(ellipse at 50% 0%,#9b571d,#3a120d 58%,#100609);box-shadow:inset 0 0 18px #ffdb6c55,0 0 18px #d99b2a55;text-align:center;position:relative;overflow:hidden}
@@ -388,7 +409,7 @@ function open(name,key){
 
  if(isSlot){
   const dock=document.createElement('div');dock.className='gc-control-dock';
-  dock.innerHTML='<button type="button" class="gc-dock-btn gc-info" aria-label="معلومات">ⓘ<small>معلومات</small></button><button type="button" class="gc-dock-btn gc-auto" aria-label="لعب تلقائي">⟳<small>تلقائي</small></button><button type="button" class="gc-dock-spin" aria-label="دور">⟲<small>SPIN</small></button><button type="button" class="gc-dock-btn gc-turbo" aria-label="توربو">»»<small>توربو</small></button><button type="button" class="gc-dock-btn gc-coins" aria-label="قيمة الرهان">▤<small>الرهان</small></button><button type="button" class="gc-dock-btn gc-menu" aria-label="القائمة">☰<small>القائمة</small></button>';
+  dock.innerHTML='<div class="gc-dock-center"><button type="button" class="gc-dock-spin" aria-label="دور">⟳<small>SPIN</small></button><button type="button" class="gc-dock-plus" aria-label="زيادة الرهان">＋</button></div><div class="gc-dock-row"><button type="button" class="gc-dock-btn gc-info" aria-label="معلومات">ℹ<small>معلومات</small></button><button type="button" class="gc-dock-btn gc-auto" aria-label="لعب تلقائي">⟳<small>تلقائي</small></button><button type="button" class="gc-dock-btn gc-turbo" aria-label="توربو">»»<small>توربو</small></button><button type="button" class="gc-dock-btn gc-coins" aria-label="قيمة الرهان">▤<small>الرهان</small></button><button type="button" class="gc-dock-btn gc-menu" aria-label="القائمة">☰<small>القائمة</small></button></div>';
   const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.after(dock);else round.append(dock);dock.querySelector('.gc-dock-spin').addEventListener('click',()=>play.click());
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -410,6 +431,7 @@ function open(name,key){
   dock.querySelector('.gc-coins').addEventListener('click',()=>{bet.focus();bet.scrollIntoView({behavior:'smooth',block:'center'});});
   dock.querySelector('.gc-menu').addEventListener('click',()=>{const bonusPanel=round.querySelector('.gc-bonus-panel');if(!bonusPanel)return;const hidden=bonusPanel.hidden;bonusPanel.hidden=!hidden;result.textContent=hidden?'تم إظهار خيارات البونيس.':'تم إخفاء خيارات البونيس.';});
   dock.querySelector('.gc-dock-spin').append(play);
+  dock.querySelector('.gc-dock-plus').addEventListener('click',()=>{const step=Math.max(1,Number(bet.step)||1);bet.value=Math.min(1000000,(Number(bet.value)||1)+step);bet.dispatchEvent(new Event('change',{bubbles:true}));});
  }
 
  play.addEventListener('click',async()=>{
