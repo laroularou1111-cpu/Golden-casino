@@ -268,3 +268,45 @@ header .tag{font-size:13px;color:#d6c8a5}
   #authCard .row button{width:100%;min-height:49px}
   #authCard:before{left:-5%;top:0;font-size:145px}
 }
+
+
+/* 2026-12 lobby-first layout: keep the game catalogue as the landing page */
+@media (min-width:901px){
+  .wrap{
+    grid-template-columns:minmax(0,1fr) 250px!important;
+    grid-template-areas:"games side" "auth side" "account side" "admin side"!important;
+    align-items:start;
+  }
+  #gamesCard{grid-area:games!important}
+  #gcSide{grid-area:side!important}
+  #authCard{grid-area:auth!important;width:100%;max-width:none!important;justify-self:stretch!important;margin:0!important;padding:22px 26px!important}
+  #authCard:before,#authCard:after{display:none}
+}
+@media (max-width:900px){
+  .wrap{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"games" "side" "auth" "account" "admin"!important;
+  }
+  #gamesCard{grid-area:games!important}
+  #gcSide{grid-area:side!important;position:relative!important;top:auto!important}
+  #gcSide .gc-side-menu{
+    display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;
+  }
+  #gcSide .gc-side-link{flex:1 1 135px;justify-content:center;padding:10px 8px}
+  #authCard{grid-area:auth!important;width:100%!important;max-width:none!important;margin:0!important}
+  #authCard:before,#authCard:after{display:none}
+}
+@media (max-width:600px){
+  header{min-height:68px!important}
+  .wrap{padding:10px!important;gap:12px!important}
+  #gamesCard .gc-hero{min-height:178px!important;padding:18px 15px!important}
+  #gamesCard .gc-hero:before{font-size:104px!important;right:0!important;top:30px!important}
+  #gamesCard .gc-hero-copy{max-width:88%!important}
+  #gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #gamesCard button[data-game]{min-height:154px!important;aspect-ratio:.92/1!important}
+  #gcSide{padding:10px!important}
+  #gcSide .gc-side-menu{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #gcSide .gc-side-link{font-size:11px;min-width:0;padding:9px 5px!important;gap:5px}
+  #gcSide .gc-side-note{display:none}
+  #authCard{padding:18px 14px!important}
+}
