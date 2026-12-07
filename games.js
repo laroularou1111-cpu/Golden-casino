@@ -160,6 +160,11 @@ body.gc-turbo-on #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span,bod
 @keyframes gcScatterPulse{to{transform:scale(1.08);filter:brightness(1.35)}}
 #gcGameBody .gc-bonus-panel{border-width:2px!important;background:radial-gradient(ellipse at 50% 0%,#b77919,#551b0c 52%,#100609)!important}
 
+#gcGameBody .gc-themed-symbol[data-symbol="scatter"]{font-size:clamp(30px,6vw,54px)!important;border-radius:50%!important;background:radial-gradient(circle at 32% 25%,#fffbd0 0 7%,#fff078 13%,#ffc32c 32%,#d87508 66%,#612400 100%)!important;border:2px solid #fff0a1!important;box-shadow:inset 0 0 9px #fff9,0 0 18px #ffbd24!important;color:#fff8cb!important;text-shadow:0 2px 5px #8b3e00!important;animation:gcScatterPulse 1s ease-in-out infinite alternate}
+#gcGameBody .gc-themed-symbol[data-symbol="wild"]{font-size:clamp(25px,5vw,42px)!important;border-radius:14px!important;background:linear-gradient(145deg,#f2d5ff,#9a4fd1 48%,#300c5a)!important;border:2px solid #f2d1ff!important;box-shadow:inset 0 0 12px #fff7,0 0 14px #c36bff!important;color:#fff!important;text-shadow:0 2px 5px #31004c!important;font-weight:1000}
+#gcGameBody .gc-bonus-lines{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;overflow:visible}
+#gcGameBody .gc-bonus-start{width:100%;min-height:42px;border:1px solid #fff0a3!important;border-radius:8px!important;background:linear-gradient(#fff19a,#f2a51d 45%,#9b3708)!important;color:#351004!important;font-weight:1000!important;font-size:12px!important;box-shadow:0 3px 0 #642006,0 0 14px #ffbf37!important}
+
 `;
 
 st.textContent+=`
@@ -209,7 +214,7 @@ const body=stage.querySelector('#gcGameBody'),rnd=n=>Math.floor(Math.random()*n)
 
 function slotSymbolMarkup(key,theme){
  const icons=slotThemes[theme]||slotThemes.slots;
- const glyph=key==='scatter'?'🌟':key==='wild'?'🃏':(icons[key]||icons.diamond);
+ const glyph=key==='scatter'?'✦':key==='wild'?'W':(icons[key]||icons.diamond);
  const palettes={slot_lion:['#ffe6a0','#b66a16','#35150a'],slot_candy:['#ffd4f1','#e54b9d','#51143e'],slot_olympus:['#e4f5ff','#58a5ee','#152b5a'],slot_fishing:['#c9fbff','#27a9c4','#07364b'],slot_star:['#f6e6ff','#9875df','#25164f'],slot_dogs:['#fff0c9','#d69a45','#4a260e'],slot_book:['#fff0bd','#c69b42','#3d260e'],slot_fruits:['#fff0a1','#e94c3d','#4d1017'],slot_lady:['#ffe1f5','#ce78b6','#46143d'],slot_dragon:['#ffe4a1','#df4928','#4b0d12'],slot_jungle:['#e2ffc9','#62b76a','#103b26'],slot_moon:['#e1eaff','#718edb','#18234b'],slot_vault:['#fff2b5','#d4a52d','#4b310b'],slots:['#fff3b5','#d9a83c','#39240b']};
  const c=palettes[theme]||palettes.slots;
  return '<span class="gc-themed-symbol" data-symbol="'+key+'" style="--sym-hi:'+c[0]+';--sym-mid:'+c[1]+';--sym-low:'+c[2]+'" aria-label="'+key+'">'+glyph+'</span>';
@@ -282,6 +287,23 @@ function open(name,key){
   const buyBonus=bonus.querySelector('.gc-bonus-buy'),startBonus=bonus.querySelector('.gc-bonus-start'),bonusStatus=bonus.querySelector('.gc-bonus-status'),progress=bonus.querySelector('.gc-bonus-progress span');
   let bonusBusy=false;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const drawBonusLines=(machine,cells,winning,lineRows)=>{
+   machine.querySelectorAll('.gc-bonus-lines').forEach(node=>node.remove());
+   if(!winning.length)return;
+   const rect=machine.getBoundingClientRect(),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('class','gc-bonus-lines');svg.setAttribute('viewBox','0 0 '+machine.clientWidth+' '+machine.clientHeight);
+   svg.setAttribute('preserveAspectRatio','none');
+   winning.forEach(n=>{
+    const points=[];
+    for(let col=0;col<5;col++){
+     const row=lineRows[n-1]?.[col],cell=cells.find(x=>Number(x.dataset.col)===col&&Number(x.dataset.row)===row);
+     if(!cell)continue;
+     const r=cell.getBoundingClientRect();points.push((r.left-rect.left+r.width/2)+','+(r.top-rect.top+r.height/2));
+    }
+    if(points.length===5){const path=document.createElementNS('http://www.w3.org/2000/svg','polyline');path.setAttribute('points',points.join(' '));path.setAttribute('fill','none');path.setAttribute('stroke','#fff18b');path.setAttribute('stroke-width','4');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');path.setAttribute('filter','drop-shadow(0 0 5px #ffb300)');svg.append(path);}
+   });
+   machine.append(svg);setTimeout(()=>svg.remove(),1800);
+  };
   const playBonusSequence=async()=>{
    if(bonusBusy)return;
    bonusBusy=true;buyBonus.disabled=true;startBonus.disabled=true;progress.style.width='0%';
@@ -316,6 +338,7 @@ function open(name,key){
        await wait(document.body.classList.contains('gc-turbo-on')?35:95);
       }
       machine.classList.remove('gc-spinning');
+      drawBonusLines(machine,cells,winning,lineRows);
      }
      const left=Number(data.free_spins)||0,total=Number(data.bonus_total)||0,payout=Number(data.payout)||0;
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
