@@ -36,7 +36,7 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true
 const edgeBase=SUPABASE_URL+'/functions/v1/';
 let currentProfile=null,gameFilter='All';
 const $=id=>document.getElementById(id);
-const validUsername=value=>/^[\\p{L}\\p{N}_.-]+$/u.test(value.trim().normalize('NFKC'));
+const validUsername=value=>/^[\p{L}\p{N}_.-]+$/u.test(value.trim().normalize('NFKC'));
 function applyGameFilters(){
  const query=($('search').value||'').trim().toLowerCase();
  document.querySelectorAll('#gamesCard .game-category').forEach((section,index)=>{
