@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir public
           cp index.html games.js casino-lobby.js casino-theme.css public/
+          if [ -d assets ]; then cp -R assets public/assets; fi
           touch public/.nojekyll
 
       - name: Upload website artifact
