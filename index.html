@@ -99,6 +99,65 @@ body{background:radial-gradient(ellipse at 68% -15%,#6b421b 0,transparent 38%),r
 #gamesCard button[data-game]:hover .gc-game-art{transform:scale(1.055)!important;filter:saturate(1.13) brightness(1.08)!important}
 @media(max-width:700px){#gamesCard button[data-game]{min-height:184px!important;padding:9px!important}}
 
+
+/* Reference-led mobile casino lobby: emerald palette, dense 3-column game catalogue */
+:root{--gold:#f5c85b;--bg:#041b15;--panel:#073b2c;--line:#17634b;--muted:#b4d4c8}
+body{background:radial-gradient(ellipse at 50% -15%,#126044 0,#06271e 42%,#03150f 100%)!important;color:#f4fff9}
+.layout{background:transparent}
+.side{background:#03432f!important;border-right:1px solid #197653!important}
+.logo{color:#ffe28a!important}
+.nav button.active,.nav button:hover,.chip.active{background:#126849!important;color:#fff2bd!important}
+.main{background:transparent}
+.top{background:#06452f;border:1px solid #176e4d;border-radius:14px;padding:10px 12px}
+.search{background:#f8fff9!important;color:#17372c!important;border:1px solid #c4e0d1!important}
+.btn{background:#075239;color:#f6fffb;border-color:#24835d}
+.btn.gold,.gold{background:linear-gradient(120deg,#ffe27a,#e99d18)!important;color:#38220a!important;border:0!important}
+.hero{background:linear-gradient(115deg,#075438,#0a7650 58%,#073b2d)!important;border:1px solid #3caa78!important;box-shadow:0 12px 32px #00180f99}
+.hero h1{color:#fff5cf}
+.hero p{color:#d3f0e3}
+.chips{padding:5px 0 10px;border-bottom:2px solid #17744e}
+.chip{background:#075239!important;border:1px solid #237a57!important;color:#e5fff1!important}
+.chip.active{background:#f1b52c!important;color:#1e2c17!important;border-color:#ffe18a!important}
+.heading{color:#ffe28a!important}
+#gamesCard .game-category{background:linear-gradient(145deg,#07513a,#063323)!important;border-color:#1c7954!important;box-shadow:0 8px 22px #00160f99!important}
+#gamesCard .game-category h3{color:#ffe18a!important}
+#gamesCard .category-games{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+#gamesCard button[data-game]{background:#06422f!important;border:2px solid #197451!important;border-radius:12px!important;min-height:210px!important;aspect-ratio:.88!important;padding:8px!important;box-shadow:0 5px 13px #00150d99!important}
+#gamesCard button[data-game] .gc-game-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;z-index:0!important;opacity:1!important}
+#gamesCard button[data-game]:after{z-index:1!important;background:linear-gradient(180deg,#00170b00 35%,#00170bd9 100%)!important}
+#gamesCard button[data-game] .gc-game-name,#gamesCard button[data-game] .gc-game-meta{position:relative!important;z-index:2!important;text-align:left!important}
+#gamesCard button[data-game] .gc-game-name{font-size:13px!important;color:#fff!important;text-shadow:0 2px 5px #000!important}
+#gamesCard button[data-game] .gc-game-meta{font-size:9px!important;color:#d5f4df!important;letter-spacing:.3px!important}
+#gamesCard button[data-game] .gc-play{z-index:3!important}
+#gamesCard button[data-game] .gc-fav{z-index:3!important}
+.panel,#memberPanel,#adminPanel{background:#073b2c!important;border-color:#207451!important}
+#gcGameStage{background:#03160f!important}
+@media(max-width:700px){
+ .layout{display:block!important}
+ .side{display:none!important}
+ .main{padding:10px 10px 82px!important}
+ .top{padding:8px!important;gap:7px}
+ .hero{min-height:160px!important;padding:18px!important;margin:12px 0!important}
+ .hero h1{font-size:27px!important}
+ .hero p{font-size:12px!important;max-width:75%}
+ .chips{overflow-x:auto;flex-wrap:nowrap;margin:10px 0}
+ .chip{flex:0 0 auto;padding:9px 14px!important}
+ #gamesCard .game-category{padding:10px!important;margin-bottom:12px!important}
+ #gamesCard .category-games{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ #gamesCard button[data-game]{min-height:0!important;aspect-ratio:.82!important;border-radius:10px!important;padding:6px!important}
+ #gamesCard button[data-game] .gc-game-name{font-size:10px!important;line-height:1.2!important}
+ #gamesCard button[data-game] .gc-game-meta{font-size:7px!important;letter-spacing:0!important}
+ #gamesCard button[data-game] .gc-play{font-size:8px!important;top:5px!important;left:5px!important;padding:3px 5px!important}
+ #gamesCard button[data-game] .gc-fav{width:22px!important;height:22px!important;right:5px!important;top:5px!important;font-size:15px!important}
+ .heading{font-size:21px!important;margin:16px 0 10px!important}
+ #gcBottomNav{position:fixed;z-index:9999;left:0;right:0;bottom:0;display:grid!important;grid-template-columns:repeat(5,1fr);height:66px;padding:5px 3px calc(5px + env(safe-area-inset-bottom));background:#03432f;border-top:1px solid #26825b;box-shadow:0 -8px 22px #00180f99}
+ #gcBottomNav button{border:0;background:transparent;color:#d9f3e5;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ #gcBottomNav button.active{background:#f1b52c;color:#1d2b1d;border-radius:8px}
+ #gcBottomNav b{font-size:19px;line-height:1}
+}
+#gcBottomNav{display:none}
+@media(prefers-reduced-motion:reduce){#gamesCard button[data-game]{transition:none!important}}
+
 </style>
 <!-- frontend validator updated -->
 <meta name="golden-build" content="2026-12-07-deploy-refresh"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -118,9 +177,10 @@ body{background:radial-gradient(ellipse at 68% -15%,#6b421b 0,transparent 38%),r
 <h2 class="heading">Popular games</h2><section class="games" id="gamesCard"><div class="row"></div></section>
 <p class="note">Entertainment prototype · Virtual demo points only. No deposits, withdrawals, or real-money wagering. Licensed provider integrations require authorization.</p>
 </main></div>
+<nav id="gcBottomNav" aria-label="Main navigation"><button class="active" data-filter="All"><b>⌂</b>Accueil</button><button data-filter="Slots"><b>🎰</b>Slots</button><button data-filter="Quick"><b>✦</b>Quick</button><button data-filter="Table"><b>♠</b>Table</button><button id="gcMobileAccount"><b>♙</b>Compte</button></nav>
 <div id="loginModal" class="modal hidden" aria-modal="true" role="dialog" aria-labelledby="loginTitle"><div class="dialog"><div class="row" style="justify-content:space-between"><h2 id="loginTitle">Golden Casino login</h2><button class="btn" id="closeLogin">✕</button></div><form id="loginForm"><label class="field">Username<input id="loginUsername" autocomplete="username" required minlength="2" maxlength="32"></label><label class="field">Password<input id="loginPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72"></label><div class="status" id="loginStatus" role="status"></div><button class="btn gold" type="submit" id="submitLogin">Log in securely</button></form><p class="note">No email and no public registration. The administrator creates all player accounts.</p></div></div>
 <div id="balanceModal" class="modal hidden" aria-modal="true" role="dialog" aria-labelledby="balanceTitle"><div class="dialog"><div class="row" style="justify-content:space-between"><h2 id="balanceTitle">Adjust virtual points</h2><button class="btn" id="closeBalance">✕</button></div><form id="balanceForm"><input id="balanceUserId" type="hidden"><label class="field">New balance<input id="balanceValue" type="number" min="0" max="1000000000" step="1" required></label><label class="field">Reason (optional)<input id="balanceNote" maxlength="200"></label><div class="status" id="balanceStatus" role="status"></div><button class="btn gold" type="submit">Save balance</button></form></div></div>
-<script src="./games.js?v=golden-art-v6-20261207" defer></script>
+<script src="./games.js?v=golden-art-v8-20261207" defer></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://ezkojgzrrbqemyitbgwm.supabase.co';
@@ -165,4 +225,5 @@ $('balanceForm').addEventListener('submit',async e=>{e.preventDefault();if(!curr
 try{await refreshSession();}catch(error){console.error('Account service unavailable; games remain available.',error);setSignedOut();}
 supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)setSignedOut();});
 </script>
+<script>document.getElementById('gcBottomNav')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='gcMobileAccount'){document.getElementById('loginBtn')?.click();return;}document.querySelectorAll('#gcBottomNav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('.chips button[data-filter="'+b.dataset.filter+'"]')?.click();});</script>
 </body></html>
