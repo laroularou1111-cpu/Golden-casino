@@ -31,6 +31,29 @@
    fav.textContent=getFavorites().includes(key)?'★':'☆';
    btn.dataset.search=label.toLowerCase();
   });
+  const premiumStyle=document.createElement('style');
+  premiumStyle.id='gc-premium-card-skin';
+  premiumStyle.textContent=`
+   #gamesCard .category-games{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+   #gamesCard button[data-game]{min-height:232px;aspect-ratio:4/5;padding:13px;border:1px solid color-mix(in srgb,var(--art1,#b78b39) 72%,#fff);border-radius:17px;background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--art1,#7c5425) 80%,#fff 5%),transparent 38%),radial-gradient(ellipse at 50% 90%,var(--art2,#15111c),#07080d 76%)!important;box-shadow:inset 0 1px #fff6,inset 0 -24px 35px #0009,0 10px 22px #0009;transition:transform .24s,border-color .24s,box-shadow .24s;isolation:isolate}
+   #gamesCard button[data-game]:before{top:14px;height:145px;font-size:clamp(66px,7vw,94px);filter:drop-shadow(0 12px 10px #000b) drop-shadow(0 0 18px color-mix(in srgb,var(--art1,#b78b39) 55%,transparent));animation:gcArtFloat 4.2s ease-in-out infinite}
+   #gamesCard button[data-game]:after{inset:0;background:linear-gradient(115deg,#fff2 0%,transparent 23%,transparent 65%,#fff1 100%),linear-gradient(180deg,#0000 28%,#07080b55 54%,#050609 100%);border-radius:inherit}
+   #gamesCard button[data-game] .gc-game-name{position:relative;z-index:2;display:block;padding:9px 8px 7px;border:1px solid #f4d27a66;border-radius:9px;background:linear-gradient(100deg,#08090de8,#292014eF,#08090de8);box-shadow:0 4px 12px #0009;color:#fff0c4;text-align:center;font-size:14px;letter-spacing:.2px;text-shadow:0 2px 3px #000}
+   #gamesCard button[data-game] .gc-game-meta{position:relative;z-index:2;display:block;text-align:center;padding-top:7px;color:#e7c778;font-size:9px;letter-spacing:1.5px}
+   #gamesCard button[data-game] .gc-play{z-index:3;left:11px;top:11px;padding:5px 9px;border:1px solid #fff0a6;border-radius:20px;background:linear-gradient(120deg,#fff0a8,#c68a27);box-shadow:0 3px 12px #0009;color:#201304;font-size:9px;letter-spacing:1px}
+   #gamesCard button[data-game] .gc-fav{z-index:4;right:11px;top:11px;background:#080910c9;box-shadow:0 3px 12px #0009}
+   #gamesCard button[data-game]:hover{transform:translateY(-7px) scale(1.018);border-color:#ffe59a;box-shadow:inset 0 1px #fff8,0 18px 35px #000c,0 0 24px color-mix(in srgb,var(--art1,#b78b39) 45%,transparent);filter:brightness(1.12)}
+   #gamesCard .game-category{border-color:#5d4929;background:linear-gradient(145deg,#1b1920f2,#0a0c12f5);box-shadow:0 15px 32px #0008,inset 0 1px #ffffff0c}
+   #gamesCard .category-heading h3{font-size:20px;text-shadow:0 0 14px #e9bb4b44}
+   #gcHero{min-height:260px;border-radius:22px;background:radial-gradient(ellipse at 82% 48%,#a76c29 0,transparent 25%),radial-gradient(ellipse at 68% 0,#5b3470 0,transparent 38%),linear-gradient(115deg,#0c101b,#251b28 52%,#100d0a);box-shadow:inset 0 1px #fff3,0 20px 45px #000b}
+   #gcHero:before{content:"♛";font-size:clamp(140px,19vw,240px);right:8%;top:-15px;color:#ffe09a30;text-shadow:0 0 38px #e9ad3b77}
+   #gcHero h1{font-size:clamp(32px,5vw,54px);text-shadow:0 4px 24px #e7a62b77}
+   #gcFeatured{border:1px solid #ffe6a0!important;border-radius:30px!important;background:linear-gradient(120deg,#fff0a5,#d69a34 58%,#875018)!important;box-shadow:0 8px 24px #0009,0 0 20px #d89c3944!important}
+   @keyframes gcArtFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+   @media(max-width:560px){#gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#gamesCard button[data-game]{min-height:174px;padding:8px}#gamesCard button[data-game]:before{height:105px;font-size:58px}#gamesCard button[data-game] .gc-game-name{font-size:12px;padding:7px 4px}#gamesCard button[data-game] .gc-game-meta{font-size:8px}}
+   @media(prefers-reduced-motion:reduce){#gamesCard button[data-game]:before{animation:none}}
+  `;
+  document.head.append(premiumStyle);
   sections.forEach((s,i)=>{s.dataset.category=['slots','table','instant'][i]||'all';});
   const empty=document.createElement('div');empty.className='gc-empty';empty.textContent='ما لقيناش ألعاب مطابقة للبحث.';toolbar.after(empty);
   let active='all',favorites=false;
