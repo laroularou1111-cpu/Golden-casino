@@ -168,6 +168,19 @@ body.gc-turbo-on #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span,bod
 `;
 
 st.textContent+=`
+/* Bring slot action buttons directly under the reels and tighten mobile spacing. */
+#gcGameBody .gc-control-dock{width:min(100%,650px);margin:5px auto 8px!important;grid-column:auto!important;gap:6px!important;padding:7px 5px!important}
+#gcGameBody .gc-slot-machine{margin:6px auto 3px!important}
+#gcGameBody .gc-slot-outcome{padding:4px 6px!important;min-height:34px!important}
+#gcGameBody .gc-slot-paytable{margin:5px auto!important}
+#gcGameBody .gc-round-panel{margin:5px auto 0!important;padding:8px!important;gap:7px!important}
+@media(max-width:480px){
+ #gcGameBody .gc-control-dock{margin:4px auto 6px!important;padding:5px 4px!important;gap:4px!important;border-radius:13px!important}
+ #gcGameBody .gc-control-dock button{min-height:43px!important}
+ #gcGameBody .gc-control-dock .gc-dock-spin{min-height:51px!important}
+ #gcGameBody .gc-round-panel{margin:4px auto 0!important;padding:6px!important;gap:6px!important}
+ #gcGameBody .gc-bonus-panel{padding:7px 5px!important}
+}
 #gcGameBody .gc-round-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;gap:9px!important;margin:8px auto 0!important;max-width:590px!important;padding:9px!important}
 #gcGameBody .gc-round-panel label,#gcGameBody .gc-round-panel .gc-bet-stepper,#gcGameBody .gc-round-panel select,#gcGameBody .gc-round-panel #gcPlayRound{grid-column:2}
 #gcGameBody .gc-round-panel .gc-bonus-panel{grid-column:1;grid-row:1/5;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 9px;border:2px solid #f5c75a;border-radius:13px;background:radial-gradient(ellipse at 50% 0%,#9b571d,#3a120d 58%,#100609);box-shadow:inset 0 0 18px #ffdb6c55,0 0 18px #d99b2a55;text-align:center;position:relative;overflow:hidden}
@@ -376,7 +389,7 @@ function open(name,key){
  if(isSlot){
   const dock=document.createElement('div');dock.className='gc-control-dock';
   dock.innerHTML='<button type="button" class="gc-dock-btn gc-info" aria-label="معلومات">ⓘ<small>معلومات</small></button><button type="button" class="gc-dock-btn gc-auto" aria-label="لعب تلقائي">⟳<small>تلقائي</small></button><button type="button" class="gc-dock-spin" aria-label="دور">⟲<small>SPIN</small></button><button type="button" class="gc-dock-btn gc-turbo" aria-label="توربو">»»<small>توربو</small></button><button type="button" class="gc-dock-btn gc-coins" aria-label="قيمة الرهان">▤<small>الرهان</small></button><button type="button" class="gc-dock-btn gc-menu" aria-label="القائمة">☰<small>القائمة</small></button>';
-  round.append(dock);dock.querySelector('.gc-dock-spin').addEventListener('click',()=>play.click());
+  const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.after(dock);else round.append(dock);dock.querySelector('.gc-dock-spin').addEventListener('click',()=>play.click());
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
