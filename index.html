@@ -65,6 +65,28 @@ body{background:radial-gradient(ellipse at 68% -15%,#6b421b 0,transparent 38%),r
 @media(max-width:760px){.layout{display:block}.side{position:relative;height:auto;padding:12px;border-right:0;border-bottom:1px solid #76501e}.logo{font-size:21px;margin:0 0 12px}.logo:before{display:none}.logo small{display:inline;margin-left:8px}.nav{display:flex;overflow-x:auto;gap:6px}.nav button{flex:0 0 auto;width:auto;white-space:nowrap;padding:9px 12px}.main{padding:12px}.hero{min-height:190px;padding:22px}.hero:before{right:0;font-size:88px}.hero p{max-width:78%}#gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#gamesCard button[data-game]{min-height:164px;padding:10px}.top{flex-wrap:wrap}.search{flex:1 1 100%;max-width:none;order:3}.heading{font-size:20px}}
 @media(max-width:380px){#gamesCard button[data-game]{min-height:145px}#gamesCard button[data-game]:before{font-size:48px}}
 
+
+/* 2026-12-07: actual landing-page game cover image fix */
+#gamesCard button[data-game]{isolation:isolate;position:relative;overflow:hidden}
+#gamesCard button[data-game] .gc-game-art{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;object-position:center 28%!important;
+ opacity:1!important;z-index:0!important;pointer-events:none!important;
+ transition:transform .35s ease,filter .35s ease!important
+}
+#gamesCard button[data-game]:before{content:none!important;display:none!important}
+#gamesCard button[data-game]:after{
+ z-index:1!important;
+ background:linear-gradient(180deg,#07070708 0%,#07070720 34%,#08090de8 100%)!important
+}
+#gamesCard button[data-game]>.gc-play,
+#gamesCard button[data-game]>.gc-game-name,
+#gamesCard button[data-game]>.gc-game-meta{position:relative;z-index:2}
+#gamesCard button[data-game]>.gc-play{position:absolute;z-index:3}
+#gamesCard button[data-game]>.gc-fav{z-index:4}
+#gamesCard button[data-game]:hover .gc-game-art{transform:scale(1.07);filter:saturate(1.12) brightness(1.08)}
+
 </style>
 <!-- frontend validator updated -->
 </head>
