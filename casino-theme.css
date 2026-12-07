@@ -310,3 +310,57 @@ header .tag{font-size:13px;color:#d6c8a5}
   #gcSide .gc-side-note{display:none}
   #authCard{padding:18px 14px!important}
 }
+
+
+/* Golden Casino game-stage art direction: layered 3D table scenes */
+#gcGameStage,#gameArea{isolation:isolate}
+#gcGameStage .gc-scene,#gameArea .gc-scene{
+ position:relative;min-height:310px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+ overflow:hidden;border:1px solid #b88d45;border-radius:22px;padding:28px 18px;
+ background:radial-gradient(ellipse at 50% 42%,#31513e 0,#14291f 48%,#080e12 100%);
+ box-shadow:inset 0 1px #fff3,inset 0 -35px 65px #0008,0 20px 45px #0009;
+}
+.gc-scene:before{content:"";position:absolute;inset:10px;border:1px solid #e6c47744;border-radius:16px;pointer-events:none}
+.gc-scene:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,#fff2,transparent 44%);pointer-events:none}
+.gc-scene-caption{position:relative;z-index:2;color:#ffe4a0;font-weight:950;letter-spacing:2px;text-align:center;text-shadow:0 3px 12px #000;font-size:clamp(14px,2.2vw,20px)}
+.gc-scene-caption small{display:block;margin-top:7px;color:#c7b995;font-size:9px;letter-spacing:2.2px}
+.gc-scene-felt{background:radial-gradient(ellipse at 50% 42%,#28734e,#0b2b20 65%,#080d12)!important}
+.gc-card-row{position:relative;z-index:2;display:flex;justify-content:center;gap:clamp(8px,2vw,18px);perspective:900px}
+.gc-playing-card{width:clamp(66px,12vw,94px);height:clamp(96px,17vw,136px);display:flex;flex-direction:column;justify-content:space-between;padding:10px;border:2px solid #f3e9d3;border-radius:10px;background:linear-gradient(145deg,#fff,#e7dfce);color:#172032;font:900 clamp(23px,4vw,34px) Georgia,serif;font-style:normal;box-shadow:0 13px 24px #0009;transform:rotateY(-7deg) rotateX(3deg);animation:gc-card-arrive .65s cubic-bezier(.2,.8,.2,1) both}
+.gc-playing-card span{font-size:25px}
+.gc-playing-card.red{color:#b72d36}
+.gc-playing-card.gc-card-back{display:grid;place-items:center;color:#f5d27a;border:3px solid #f3e4bd;background:repeating-linear-gradient(45deg,#7d1728 0 5px,#a52b39 5px 10px);box-shadow:inset 0 0 0 5px #f2d58c,0 13px 24px #0009}
+.gc-wheel-rim{position:relative;width:clamp(220px,48vw,310px);aspect-ratio:1;border-radius:50%;padding:12px;background:conic-gradient(#ffe7a0,#79501d,#f8d779,#4c2d10,#e7bd5d,#ffe7a0);box-shadow:0 20px 38px #000b,inset 0 0 0 3px #fff7;animation:gc-wheel-idle 18s linear infinite}
+.gc-wheel-disc{height:100%;border-radius:50%;border:7px solid #27170d;background:repeating-conic-gradient(#a92b32 0deg 9.73deg,#f1e6c9 9.73deg 19.46deg,#171b24 19.46deg 29.19deg);box-shadow:inset 0 0 0 5px #d6ae58;display:flex;align-items:flex-start;justify-content:center;position:relative}
+.gc-wheel-disc span{position:absolute;top:8%;left:calc(50% - 10px);height:42%;transform-origin:50% 100%;color:#fff;font-weight:950;text-shadow:0 2px 4px #000;font-size:12px}
+.gc-wheel-disc span:nth-child(2){transform:rotate(38deg)}.gc-wheel-disc span:nth-child(3){transform:rotate(76deg)}.gc-wheel-disc span:nth-child(4){transform:rotate(114deg)}.gc-wheel-disc span:nth-child(5){transform:rotate(152deg)}.gc-wheel-disc span:nth-child(6){transform:rotate(190deg)}.gc-wheel-disc span:nth-child(7){transform:rotate(228deg)}.gc-wheel-disc span:nth-child(8){transform:rotate(266deg)}.gc-wheel-disc span:nth-child(9){transform:rotate(304deg)}.gc-wheel-disc span:nth-child(10){transform:rotate(342deg)}
+.gc-wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#ffe9a7;font-weight:1000;background:radial-gradient(circle at 35% 25%,#fff2,#7b4d18 38%,#1b120d 75%);border:5px solid #f3d37d;box-shadow:0 5px 16px #000b}
+.gc-scene-dice{background:radial-gradient(ellipse at 50% 45%,#28515a,#10232c 60%,#080d13)!important}
+.gc-dice-cube{width:112px;height:112px;display:grid;place-items:center;border-radius:23px;border:3px solid #f4dfae;background:linear-gradient(145deg,#fff,#d6cbb4);color:#9d2430;font-size:76px;text-shadow:0 2px #fff;box-shadow:inset -12px -13px 20px #6f604744,0 25px 35px #000b;transform:rotateX(18deg) rotateY(-24deg);animation:gc-dice-float 3s ease-in-out infinite}
+.gc-scene-coin{background:radial-gradient(ellipse at 50% 48%,#63441d,#20180e 66%,#080b10)!important}
+.gc-gold-coin{width:130px;height:130px;display:grid;place-items:center;border-radius:50%;border:9px double #fff0a1;color:#6c4212;font-size:40px;font-weight:1000;background:radial-gradient(circle at 32% 25%,#fff3b5,#e9b844 42%,#875116 78%,#f7d875);box-shadow:0 22px 35px #000b,inset 0 0 0 5px #b57b27;animation:gc-coin-turn 5s ease-in-out infinite}
+.gc-scene-wheel{background:radial-gradient(ellipse at 50% 45%,#533c20,#17131a 68%,#080b11)!important}
+.gc-prize-wheel{width:clamp(190px,42vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:12px solid #e9c46b;color:#fff0b1;font-weight:1000;background:repeating-conic-gradient(#8f202e 0 30deg,#d3a342 30deg 60deg,#194b3b 60deg 90deg,#252d51 90deg 120deg);box-shadow:0 20px 38px #000b,inset 0 0 0 7px #4b2d12;animation:gc-wheel-idle 24s linear infinite}
+.gc-prize-wheel span{padding:12px 20px;border:2px solid #f8dc8d;border-radius:30px;background:#120f13eF;text-shadow:0 2px 7px #000}
+.gc-scene-keno{background:radial-gradient(ellipse at 50% 45%,#183b50,#0a1725 70%,#080b12)!important}
+.gc-keno-balls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;position:relative;z-index:2}
+.gc-keno-balls i{width:clamp(48px,9vw,68px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:1000;color:#273043;background:radial-gradient(circle at 32% 25%,#fff,#d8dbe3 55%,#788093);border:3px solid #f5d782;box-shadow:0 13px 20px #000a;animation:gc-ball-bounce 2s ease-in-out infinite}
+.gc-keno-balls i:nth-child(even){animation-delay:-.7s}
+.gc-slot-machine{position:relative;border:2px solid #d7aa51;border-radius:22px;padding:18px;background:linear-gradient(145deg,#6b3c1c,#21101a 34%,#090b12 75%);box-shadow:inset 0 2px #fff6,0 24px 42px #000b}
+.gc-slot-topline{color:#ffe6a0;letter-spacing:2px;font-weight:1000;text-shadow:0 0 14px #ffc64c88}
+.gc-slot-reels{background:linear-gradient(180deg,#10121a,#29212b,#10121a);border:5px solid #e3bc68;border-radius:14px;padding:8px;box-shadow:inset 0 0 20px #000c,0 8px 18px #0009}
+.gc-slot-reel{min-height:68px;border:1px solid #d6b66b55;border-radius:8px;background:linear-gradient(145deg,#fff8e8,#c9b68d 55%,#f7e9c9);box-shadow:inset 0 2px 9px #fff,0 3px 7px #0008}
+.gc-slot-symbol{filter:drop-shadow(0 4px 3px #0005)}
+.gc-slot-payline{color:#f9df96;font-size:12px;letter-spacing:1px}
+.gc-slot-outcome{color:#fff1bd;font-weight:900;text-shadow:0 0 12px #f2bb4b77}
+.gc-round-panel{margin-top:18px;padding:18px;border:1px solid #8f713d;border-radius:16px;background:linear-gradient(145deg,#171a25,#0b0f18);box-shadow:inset 0 1px #fff2,0 12px 25px #0007}
+.gc-round-panel input,.gc-round-panel select{min-height:48px;border:1px solid #79623a!important;border-radius:10px!important;color:#fff1c6!important;background:#0b101a!important;padding:10px 13px!important}
+.gc-round-panel button{min-height:48px;border:1px solid #ffe6a0!important;border-radius:10px!important;background:linear-gradient(120deg,#ffeaa5,#d59a35 60%,#8c551b)!important;color:#201405!important;font-weight:1000!important;box-shadow:0 8px 22px #0009!important}
+.gc-round-result{margin-top:12px;padding:12px;border-radius:10px;background:#0a1512;color:#f4df9c;border:1px solid #59734d;font-weight:800}
+@keyframes gc-card-arrive{from{opacity:0;transform:translateY(28px) rotateY(-35deg) rotateX(12deg)}to{opacity:1;transform:rotateY(-7deg) rotateX(3deg)}}
+@keyframes gc-wheel-idle{to{transform:rotate(360deg)}}
+@keyframes gc-dice-float{0%,100%{transform:translateY(0) rotateX(18deg) rotateY(-24deg)}50%{transform:translateY(-9px) rotateX(25deg) rotateY(-14deg)}}
+@keyframes gc-coin-turn{0%,100%{transform:rotateY(0) rotateX(8deg)}50%{transform:rotateY(180deg) rotateX(8deg)}}
+@keyframes gc-ball-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media(max-width:600px){#gcGameStage .gc-scene,#gameArea .gc-scene{min-height:255px;padding:18px 12px}.gc-slot-machine{padding:10px}.gc-slot-reel{min-height:51px}}
+@media(prefers-reduced-motion:reduce){.gc-playing-card,.gc-wheel-rim,.gc-dice-cube,.gc-gold-coin,.gc-prize-wheel,.gc-keno-balls i{animation:none!important}}
