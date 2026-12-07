@@ -87,6 +87,18 @@ body{background:radial-gradient(ellipse at 68% -15%,#6b421b 0,transparent 38%),r
 #gamesCard button[data-game]>.gc-fav{z-index:4}
 #gamesCard button[data-game]:hover .gc-game-art{transform:scale(1.07);filter:saturate(1.12) brightness(1.08)}
 
+
+/* Premium original game-cover artwork: final stacking and responsive card treatment */
+#gamesCard button[data-game]{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#090c16!important;padding:12px!important;min-height:225px!important;border:1px solid #8a6a35!important;box-shadow:0 12px 28px #000a,inset 0 1px #fff2!important}
+#gamesCard button[data-game]::before{display:none!important;content:none!important}
+#gamesCard button[data-game] .gc-game-art{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 34%!important;opacity:1!important;z-index:0!important;border-radius:inherit!important;pointer-events:none!important;transition:transform .35s ease,filter .35s ease!important}
+#gamesCard button[data-game]::after{content:""!important;position:absolute!important;inset:0!important;z-index:1!important;background:linear-gradient(180deg,#05071100 30%,#05071135 53%,#050711f2 100%)!important;pointer-events:none!important}
+#gamesCard button[data-game]>.gc-game-name,#gamesCard button[data-game]>.gc-game-meta{position:relative!important;z-index:2!important;text-shadow:0 2px 8px #000!important}
+#gamesCard button[data-game]>.gc-play{position:absolute!important;z-index:3!important;top:10px!important;left:10px!important}
+#gamesCard button[data-game]>.gc-fav{z-index:4!important}
+#gamesCard button[data-game]:hover .gc-game-art{transform:scale(1.055)!important;filter:saturate(1.13) brightness(1.08)!important}
+@media(max-width:700px){#gamesCard button[data-game]{min-height:184px!important;padding:9px!important}}
+
 </style>
 <!-- frontend validator updated -->
 </head>
