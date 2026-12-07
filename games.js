@@ -151,7 +151,7 @@ st.textContent+=`
 #gcGameBody .gc-control-dock .gc-dock-spin small{color:#4b2607}
 #gcGameBody .gc-control-dock .gc-dock-spin #gcPlayRound{position:absolute;width:1px;height:1px;min-height:1px;opacity:0;pointer-events:none;padding:0;margin:0}
 #gcGameBody .gc-round-panel .gc-round-result{grid-column:1/-1}
-#gcGameBody.gc-turbo-on .gc-slot-machine.gc-spinning .gc-slot-reel span,#gcGameBody.gc-turbo-on .gc-slot-machine.gc-spinning .gc-slot-symbol{animation-duration:.035s!important}
+body.gc-turbo-on #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span,body.gc-turbo-on #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-symbol{animation-duration:.035s!important}
 @media(max-width:480px){#gcGameBody .gc-control-dock{gap:5px;padding:6px 4px}#gcGameBody .gc-control-dock button{min-height:47px;border-radius:10px;font-size:20px}#gcGameBody .gc-control-dock .gc-dock-spin{min-height:56px}}
 `;
 
@@ -331,7 +331,7 @@ function open(name,key){
   dock.querySelector('.gc-turbo').addEventListener('click',e=>{document.body.classList.toggle('gc-turbo-on');e.currentTarget.classList.toggle('active');});
   dock.querySelector('.gc-info').addEventListener('click',()=>{result.textContent='Golden Casino · اللعب بعملة DT الافتراضية. اختر قيمة الرهان ثم اضغط SPIN. زر تلقائي ينفذ حتى 10 جولات ويمكن إيقافه.';result.classList.remove('gc-error');});
   dock.querySelector('.gc-coins').addEventListener('click',()=>{bet.focus();bet.scrollIntoView({behavior:'smooth',block:'center'});});
-  dock.querySelector('.gc-menu').addEventListener('click',()=>{const hidden=bonus.hidden;bonus.hidden=!hidden;result.textContent=hidden?'تم إظهار خيارات البونيس.':'تم إخفاء خيارات البونيس.';});
+  dock.querySelector('.gc-menu').addEventListener('click',()=>{const bonusPanel=round.querySelector('.gc-bonus-panel');if(!bonusPanel)return;const hidden=bonusPanel.hidden;bonusPanel.hidden=!hidden;result.textContent=hidden?'تم إظهار خيارات البونيس.':'تم إخفاء خيارات البونيس.';});
   dock.querySelector('.gc-dock-spin').append(play);
  }
 
