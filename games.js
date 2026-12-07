@@ -414,7 +414,7 @@ function open(name,key){
     if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
     bonusStatus.textContent='تم الشراء · يبدأ اللعب التلقائي الآن';
     await playBonusSequence();
-   }catch(err){bonusStatus.textContent=String(err.message||'تعذّر شراء البونيس');}
+   }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg.includes('Use your current bonus spins first')?'عندك جولات بونيس متبقية؛ استعملها قبل شراء باقة جديدة.':msg;}
    finally{buyBonus.disabled=false;}
   });
   startBonus.addEventListener('click',playBonusSequence);
@@ -480,7 +480,7 @@ function open(name,key){
  if(Number(data.payout)>0){outcome.textContent+=' · ربحت '+Number(data.payout).toLocaleString('en-US')+' DT';}
 }}else{const outcome=data.outcome||'انتهت الجولة';result.dataset.roundOutcome=outcome;}
    result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+(!isSlot?(result.dataset.roundOutcome||'')+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' DT · الرصيد '+Number(data.balance).toLocaleString('en-US')+' 🪙 DT'+(slotNeedsUpgrade?' · فعّل تحديث محرك السلوت في Supabase.':'');
-   if(isSlot&&Number(data.free_spins_awarded)>0){const bonusStart=round.querySelector('.gc-bonus-start');if(bonusStart){bonusStart.hidden=false;bonusStart.textContent='🌟 ابدأ '+data.free_spins_awarded+' جولات بونيس مجانية';}result.textContent+=' · 🌟 ظهرت '+data.scatter_count+' كرات بونيس!';}
+   if(isSlot&&Number(data.scatter_count)>=3&&Number(data.free_spins_awarded)>0){const bonusStart=round.querySelector('.gc-bonus-start');if(bonusStart){bonusStart.hidden=false;bonusStart.textContent='🌟 '+data.free_spins_awarded+' جولات بونيس مجانية';}result.textContent+=' · 🌟 ظهرت '+data.scatter_count+' رموز SCATTER في أي خانات! تمت إضافة '+data.free_spins_awarded+' جولات وتبدأ الآن تلقائياً.';if(bonusStart)bonusStart.click();}else if(isSlot&&Number(data.scatter_count)>=3){result.textContent+=' · ⚠️ ظهرت 3 رموز SCATTER لكن الخادم لم يؤكد إضافة الجولات.';}
    if(isSlot&&Number(data.payout)>amount){const winningMachine=box.querySelector('.gc-slot-machine');if(winningMachine)celebrateSlot(winningMachine,data.payout);}
    const balance=document.getElementById('balance')||document.getElementById('myPoints');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
    document.dispatchEvent(new CustomEvent('gc:round-complete'));
