@@ -182,6 +182,12 @@ st.textContent+=`
  #gcGameBody .gc-round-panel{margin:4px auto 0!important;padding:6px!important;gap:6px!important}
  #gcGameBody .gc-bonus-panel{padding:7px 5px!important}
 }
+/* Keep the bonus purchase panel beside the game controls, not far below. */
+#gcGameBody .gc-control-dock+.gc-bonus-panel{display:flex!important;width:min(100%,650px)!important;margin:7px auto 5px!important;grid-column:auto!important;grid-row:auto!important;min-height:0!important;padding:9px 10px!important;gap:7px!important}
+#gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-actions{width:100%}
+#gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-buy{max-width:360px;margin:auto;min-height:48px!important;font-size:13px!important}
+#gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-start{max-width:360px;margin:auto}
+@media(max-width:480px){#gcGameBody .gc-control-dock+.gc-bonus-panel{margin:5px auto 4px!important;padding:8px 7px!important}#gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-buy{min-height:45px!important}}
 /* Pragmatic-inspired compact bottom control console */
 #gcGameBody .gc-control-dock{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;max-width:650px!important;margin:7px auto 4px!important;padding:9px 7px 7px!important;border:1px solid #526070!important;border-radius:23px!important;background:linear-gradient(180deg,#20232a 0%,#080a0e 75%)!important;box-shadow:inset 0 2px 5px #fff2,0 9px 20px #000b!important}
 #gcGameBody .gc-dock-center{display:flex;align-items:center;justify-content:center;gap:10px;min-height:116px;position:relative}
@@ -363,14 +369,17 @@ function open(name,key){
       for(let col=0;col<5;col++){
        const column=cells.filter(cell=>Number(cell.dataset.col)===col);
        column.forEach(cell=>{
-        const row=Number(cell.dataset.row),symbol=grid[row][col];
-        cell.querySelector('span').innerHTML=slotSymbolMarkup(symbol,key);
+        const row=Number(cell.dataset.row),symbol=grid[row][col],face=cell.querySelector('span');
+        face.innerHTML=slotSymbolMarkup(symbol,key);
         cell.classList.toggle('gc-cell-win',winning.some(n=>lineRows[n-1]?.[col]===row));
         cell.classList.toggle('gc-bonus-scatter-cell',symbol==='scatter');
         cell.classList.toggle('gc-bonus-wild-cell',symbol==='wild');
         cell.classList.remove('gc-reel-stopped');
+        if(typeof cell.animate==='function'){
+         cell.animate([{transform:'translateY(-150%) scaleY(.85)',filter:'blur(5px)',opacity:.35},{transform:'translateY(7%) scaleY(1.04)',filter:'blur(1px)',opacity:1,offset:.78},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:720+col*115,delay:col*105,easing:'cubic-bezier(.12,.72,.18,1)'});
+        }
        });
-       await wait(document.body.classList.contains('gc-turbo-on')?35:95);
+       await wait(180+col*100);
       }
       machine.classList.remove('gc-spinning');
       drawBonusLines(machine,cells,winning,lineRows);
@@ -380,7 +389,7 @@ function open(name,key){
      bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+payout.toLocaleString('en-US')+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+total.toLocaleString('en-US')+' DT · المتبقي: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات':'');
      if(payout>0&&machine){machine.classList.add('gc-win');celebrateSlot(machine,payout);}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
-     await wait(document.body.classList.contains('gc-turbo-on')?250:850);
+     await wait(1450);
      if(machine)machine.classList.remove('gc-win');
      if(left<=0)break;
     }
@@ -393,6 +402,7 @@ function open(name,key){
    const amount=Number(bet.value);
    if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة.';return;}
    if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
+   if(!window.confirm('تأكيد شراء 10 جولات بونيس مقابل '+(amount*10).toLocaleString('en-US')+' DT؟ بعد الموافقة ستبدأ الجولات تلقائياً.'))return;
    buyBonus.disabled=true;bonusStatus.textContent='جارٍ شراء البونيس...';
    try{
     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
@@ -411,7 +421,7 @@ function open(name,key){
  if(isSlot){
   const dock=document.createElement('div');dock.className='gc-control-dock';
   dock.innerHTML='<div class="gc-dock-center"><button type="button" class="gc-dock-spin" aria-label="دور">⟳<small>SPIN</small></button><button type="button" class="gc-dock-plus" aria-label="زيادة الرهان">＋</button></div><div class="gc-dock-row"><button type="button" class="gc-dock-btn gc-info" aria-label="معلومات">ℹ<small>معلومات</small></button><button type="button" class="gc-dock-btn gc-auto" aria-label="لعب تلقائي">⟳<small>تلقائي</small></button><button type="button" class="gc-dock-btn gc-turbo" aria-label="توربو">»»<small>توربو</small></button><button type="button" class="gc-dock-btn gc-coins" aria-label="قيمة الرهان">▤<small>الرهان</small></button><button type="button" class="gc-dock-btn gc-menu" aria-label="القائمة">☰<small>القائمة</small></button></div>';
-  const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.after(dock);else round.append(dock);dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{if(e.target!==play)play.click();});
+  const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.after(dock);else round.append(dock);const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel)dock.after(bonusPanel);dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{if(e.target!==play)play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
