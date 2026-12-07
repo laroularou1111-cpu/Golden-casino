@@ -395,7 +395,7 @@ function open(name,key){
      if(machine)machine.classList.remove('gc-win');
      if(left<=0)break;
     }
-    bonusStatus.textContent='🏆 انتهى البونيس · مجموع الأرباح: '+Number(lastData?.bonus_total||0).toLocaleString('en-US')+' DT · الرصيد: '+(balance?balance.textContent:'')+' DT';
+    bonusStatus.textContent=(Number(lastData?.free_spins||0)>0?'⏸️ توقّف التشغيل التلقائي عند حد الأمان · متبقّي ':'🏆 انتهى البونيس · مجموع الأرباح: ')+(Number(lastData?.free_spins||0)>0?Number(lastData.free_spins)+' جولات · مجموع الأرباح: ':'')+Number(lastData?.bonus_total||0).toLocaleString('en-US')+' DT · الرصيد: '+(balance?balance.textContent:'')+' DT';
     if(Number(lastData?.free_spins||0)>0){startBonus.hidden=false;startBonus.textContent='🌟 مواصلة '+Number(lastData.free_spins)+' جولات بونيس متبقية';}else{startBonus.hidden=true;}
    }catch(err){bonusStatus.textContent='توقفت جولات البونيس: '+String(err.message||'خطأ غير معروف');}
    finally{bonusBusy=false;buyBonus.disabled=false;startBonus.disabled=false;machine?.classList.remove('gc-spinning','gc-bonus-active');}
