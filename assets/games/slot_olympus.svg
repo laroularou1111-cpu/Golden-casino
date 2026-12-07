@@ -1,1 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-label="THUNDER GODS REELS"><title>THUNDER GODS REELS</title><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#20265d"/><stop offset=".55" stop-color="#171629"/><stop offset="1" stop-color="#070911"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff4bf"/><stop offset=".45" stop-color="#6ad8ff"/><stop offset="1" stop-color="#875016"/></linearGradient><linearGradient id="accent" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#6ad8ff"/><stop offset="1" stop-color="#20265d"/></linearGradient><linearGradient id="fire" x2="1" y2="1"><stop stop-color="#fff2a3"/><stop offset=".5" stop-color="#6ad8ff"/><stop offset="1" stop-color="#20265d"/></linearGradient><radialGradient id="glow"><stop stop-color="#6ad8ff" stop-opacity=".7"/><stop offset="1" stop-color="#6ad8ff" stop-opacity="0"/></radialGradient><pattern id="lines" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40L40 0" stroke="#fff" stroke-opacity=".045" stroke-width="2"/></pattern></defs><rect width="640" height="800" fill="url(#bg)"/><circle cx="320" cy="340" r="260" fill="url(#glow)"/><circle cx="320" cy="340" r="195" fill="none" stroke="#6ad8ff" stroke-opacity=".28" stroke-width="3"/><circle cx="320" cy="340" r="165" fill="none" stroke="#fff" stroke-opacity=".18" stroke-dasharray="4 14" stroke-width="2"/><rect width="640" height="800" fill="url(#lines)"/><rect x="30" y="30" width="580" height="740" fill="none" stroke="#f4d58b" stroke-width="3"/><rect x="45" y="45" width="550" height="710" fill="none" stroke="#6ad8ff" stroke-opacity=".5"/><text x="320" y="95" text-anchor="middle" fill="#ffe9a8" font-family="Georgia" font-size="22" letter-spacing="7">GOLDEN ORIGINALS</text><text x="320" y="132" text-anchor="middle" fill="#fff" opacity=".65" font-family="Arial" font-size="12" letter-spacing="5">EXCLUSIVE GAME COLLECTION</text><g filter="drop-shadow(0 20px 18px #000b)"><path d="M345 165L210 365h95l-15 150 145-220h-98z" fill="url(#gold)" stroke="#fff3b4" stroke-width="9"/></g><path d="M90 585h460" stroke="#6ad8ff" stroke-width="2" opacity=".7"/><text x="320" y="655" text-anchor="middle" fill="#fff0c4" font-family="Georgia" font-size="42" font-weight="bold">THUNDER GODS</text><text x="320" y="705" text-anchor="middle" fill="#6ad8ff" font-family="Arial" font-size="27" font-weight="bold" letter-spacing="6">REELS</text><text x="320" y="745" text-anchor="middle" fill="#fff" opacity=".5" font-family="Arial" font-size="12" letter-spacing="4">PLAY FOR VIRTUAL POINTS</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-label="Thunder Titans Skyfire original slot artwork"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071d51"/><stop offset=".48" stop-color="#1c2461"/><stop offset="1" stop-color="#160b1d"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6bd"/><stop offset=".25" stop-color="#f8cf55"/><stop offset=".62" stop-color="#b66a16"/><stop offset="1" stop-color="#5b2609"/></linearGradient>
+<linearGradient id="ice" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#68dfff"/><stop offset="1" stop-color="#2355bd"/></linearGradient>
+<linearGradient id="lava" x2="1" y2="1"><stop stop-color="#fff4a4"/><stop offset=".35" stop-color="#ff8b26"/><stop offset="1" stop-color="#8e171d"/></linearGradient>
+<radialGradient id="aura"><stop stop-color="#4c9dff" stop-opacity=".7"/><stop offset="1" stop-color="#10205b" stop-opacity="0"/></radialGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="640" height="800" fill="url(#sky)"/><circle cx="320" cy="290" r="290" fill="url(#aura)"/>
+<path d="M0 150L95 60L130 190L195 80L220 210L310 75L365 220L470 65L505 195L590 75L640 155V0H0Z" fill="#07102b" opacity=".8"/>
+<g fill="none" stroke="#72dcff" stroke-width="8" filter="url(#glow)"><path d="M40 35L90 105L60 142L125 190L96 244"/><path d="M585 30L540 95L578 133L515 190L548 250"/></g>
+<g opacity=".95">
+<path d="M30 440L70 280L140 205L220 235L247 365L220 520L150 555L60 520Z" fill="#d5eaff" stroke="#8acfff" stroke-width="5"/>
+<path d="M68 300Q90 210 170 210Q225 215 230 295L198 340L180 405L105 395L76 360Z" fill="#f0e7d4"/>
+<path d="M84 294Q120 242 196 270L216 315L178 330L148 315L118 337L83 326Z" fill="#fff" stroke="#b5dfff" stroke-width="5"/>
+<path d="M105 365L155 380L200 365M124 405L185 405" stroke="#7bb9e7" stroke-width="7" fill="none"/>
+<path d="M85 245L125 170L154 232L192 166L217 255" fill="none" stroke="url(#gold)" stroke-width="13"/>
+<path d="M65 470L30 590L160 558L230 600L206 490" fill="#d9eaff" stroke="#6ab5f0" stroke-width="5"/>
+<path d="M400 430L420 275L500 190L580 220L620 380L600 520L510 560L430 525Z" fill="#72231f" stroke="#ff8a3c" stroke-width="5"/>
+<path d="M420 295Q455 205 530 215Q600 220 604 305L575 355L550 415L475 400L435 355Z" fill="#321421"/>
+<path d="M430 300L470 270L510 292L550 262L595 300L560 335L515 320L478 345L440 335Z" fill="url(#lava)"/>
+<path d="M465 380L495 390L520 380" stroke="#ffca6c" stroke-width="9" fill="none"/>
+<path d="M450 240L410 155L490 205L530 125L552 235" fill="none" stroke="url(#lava)" stroke-width="17"/>
+<path d="M430 470L390 595L520 565L610 600L585 480" fill="#4a1c25" stroke="#e76c2b" stroke-width="6"/>
+</g>
+<g transform="translate(0 5)">
+<path d="M190 470L230 365H410L450 470L420 600H220Z" fill="#101c49" stroke="url(#gold)" stroke-width="12"/>
+<path d="M220 465L260 385H380L420 465V570H220Z" fill="#07112e" stroke="#ffe18a" stroke-width="4"/>
+<path d="M250 470L320 390L390 470L320 550Z" fill="#163c83" stroke="url(#ice)" stroke-width="8"/>
+<path d="M320 410L338 458L385 470L338 485L320 535L302 485L255 470L302 458Z" fill="#fff2ad" filter="url(#glow)"/>
+</g>
+<path d="M28 620H612" stroke="url(#gold)" stroke-width="8"/><path d="M42 633H598" stroke="#fff0a7" stroke-opacity=".6" stroke-width="2"/>
+<text x="320" y="682" text-anchor="middle" fill="#fff0b0" font-family="Georgia,serif" font-size="47" font-weight="bold" stroke="#71360a" stroke-width="2" paint-order="stroke">THUNDER TITANS</text>
+<text x="320" y="733" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="52" font-weight="bold" letter-spacing="5">SKYFIRE</text>
+<text x="320" y="770" text-anchor="middle" fill="#b9dcff" font-family="Arial,sans-serif" font-size="13" letter-spacing="5">GOLDEN ORIGINALS · FREE PLAY</text>
+<rect x="10" y="10" width="620" height="780" rx="18" fill="none" stroke="url(#gold)" stroke-width="8"/>
+</svg>
