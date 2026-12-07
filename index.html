@@ -48,14 +48,13 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
 <main class="wrap">
   <section id="authCard" class="card">
     <h2>الدخول إلى حسابك</h2>
-    <p class="muted">الدخول باسم المستخدم وكلمة السر فقط. إذا ما عندكش حساب، تنجم تنشئ حساب جديد. كل حساب يبدأ بصفر نقطة.</p>
+    <p class="muted">الدخول باسم المستخدم وكلمة السر فقط. الحسابات ينشئها المدير، وكل حساب لاعب جديد يبدأ بصفر نقطة.</p>
     <label for="username">اسم المستخدم</label>
     <input id="username" autocomplete="username" placeholder="اكتب اسم المستخدم">
     <label for="password">كلمة السر</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="8 أحرف على الأقل">
     <div class="row" style="margin-top:15px">
       <button class="primary" id="loginBtn">دخول</button>
-      <button id="firstAdminBtn" class="hidden" type="button" disabled>إنشاء حساب جديد</button>
     </div>
     <div id="authMessage" class="message hidden" role="status"></div>
   </section>
@@ -123,7 +122,6 @@ function showMessage(id, text) {
 function hideMessage(id) { el(id).classList.add('hidden'); }
 function setBusy(busy) {
   el('loginBtn').disabled = busy;
-  el('firstAdminBtn').disabled = busy;
   const create = el('createPlayerBtn');
   if (create) create.disabled = busy;
 }
