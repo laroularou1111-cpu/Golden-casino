@@ -2,7 +2,7 @@ name: Deploy Golden Casino website
 
 on:
   push:
-    branches: [main]
+    branches: [main, fresh-start]
   workflow_dispatch:
 
 permissions:
