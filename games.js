@@ -379,7 +379,7 @@ function open(name,key){
          cell.animate([{transform:'translateY(-150%) scaleY(.85)',filter:'blur(5px)',opacity:.35},{transform:'translateY(7%) scaleY(1.04)',filter:'blur(1px)',opacity:1,offset:.78},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:720+col*115,delay:col*105,easing:'cubic-bezier(.12,.72,.18,1)'});
         }
        });
-       await wait(180+col*100);
+       await wait(100+col*45);
       }
       machine.classList.remove('gc-spinning');
       drawBonusLines(machine,cells,winning,lineRows);
@@ -389,7 +389,7 @@ function open(name,key){
      bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+payout.toLocaleString('en-US')+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+total.toLocaleString('en-US')+' DT · المتبقي: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات':'');
      if(payout>0&&machine){machine.classList.add('gc-win');celebrateSlot(machine,payout);}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
-     await wait(1450);
+     await wait(1050);
      if(machine)machine.classList.remove('gc-win');
      if(left<=0)break;
     }
