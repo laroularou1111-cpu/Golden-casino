@@ -74,7 +74,7 @@ Deno.serve(async (request: Request) => {
 
     const username = cleanUsername(body.username);
     const password = typeof body.password === "string" ? body.password : "";
-    if (username.length < 2 || username.length > 32 || !/^[\\p{L}\\p{N}_.-]+$/u.test(username)) {
+    if (username.length < 2 || username.length > 32 || !/^[\p{L}\p{N}_.-]+$/u.test(username)) {
       return reply({ error: "Username must be 2–32 characters and use only letters, numbers, dots, underscores, or hyphens." }, 400);
     }
     if (password.length < 8 || password.length > 72) {
