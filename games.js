@@ -188,6 +188,21 @@ st.textContent+=`
 #gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-buy{max-width:360px;margin:auto;min-height:48px!important;font-size:13px!important}
 #gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-start{max-width:360px;margin:auto}
 @media(max-width:480px){#gcGameBody .gc-control-dock+.gc-bonus-panel{margin:5px auto 4px!important;padding:8px 7px!important}#gcGameBody .gc-control-dock+.gc-bonus-panel .gc-bonus-buy{min-height:45px!important}}
+/* Bonus panel spans the full game width; keep its spin counter integrated, never in a narrow side column. */
+#gcGameBody .gc-round-panel>.gc-bonus-panel{grid-column:1/-1!important;grid-row:auto!important;align-self:stretch!important;width:100%!important;max-width:none!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:9px!important;box-sizing:border-box!important;overflow:visible!important}
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-heading,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-copy,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-spin-counter,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-win,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-actions,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-status,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-progress{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-spin-counter{margin:4px 0!important;padding:10px 12px!important;font-size:clamp(14px,3.8vw,18px)!important;line-height:1.5!important;white-space:normal!important}
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-win{margin:4px 0!important}
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-actions{display:flex!important;justify-content:center!important}
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-buy,
+#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-start{width:min(100%,340px)!important;max-width:340px!important;margin:0 auto!important}
+@media(max-width:480px){#gcGameBody .gc-round-panel>.gc-bonus-panel{grid-column:1/-1!important;padding:10px!important}#gcGameBody .gc-round-panel>.gc-bonus-panel .gc-bonus-spin-counter{font-size:14px!important}}
 /* Pragmatic-inspired compact bottom control console */
 #gcGameBody .gc-control-dock{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;max-width:650px!important;margin:7px auto 4px!important;padding:9px 7px 7px!important;border:1px solid #526070!important;border-radius:23px!important;background:linear-gradient(180deg,#20232a 0%,#080a0e 75%)!important;box-shadow:inset 0 2px 5px #fff2,0 9px 20px #000b!important}
 #gcGameBody .gc-dock-center{display:flex;align-items:center;justify-content:center;gap:10px;min-height:116px;position:relative}
