@@ -68,6 +68,17 @@
    @media(max-width:560px){#gamesCard button[data-game] .gc-game-art{height:72%}}
    @media(prefers-reduced-motion:reduce){#gamesCard button[data-game],#gamesCard button[data-game] .gc-game-art{transition:none!important;transform:none!important}}
   `;
+  /* Full-bleed square artwork: fill each game tile with its image. */
+  premiumStyle.textContent += `
+   #gamesCard .category-games{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+   #gamesCard button[data-game]{aspect-ratio:1/1;min-height:0;padding:12px}
+   #gamesCard button[data-game] .gc-game-art{inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;opacity:1!important;transform:translateZ(12px) scale(1.025)!important;-webkit-mask-image:none!important;mask-image:none!important;filter:saturate(1.22) contrast(1.08)!important}
+   #gamesCard button[data-game]:after{inset:0;z-index:1;background:linear-gradient(180deg,#05060918 0%,#05060900 35%,#05060955 62%,#050609ed 100%),linear-gradient(115deg,#fff2 0%,transparent 22%,transparent 72%,#fff1 100%)}
+   #gamesCard button[data-game] .gc-game-name{position:relative;z-index:3;margin-top:auto;background:linear-gradient(100deg,#08090df0,#292014ed,#08090df0)}
+   #gamesCard button[data-game] .gc-game-meta{position:relative;z-index:3}
+   #gamesCard button[data-game]:hover .gc-game-art{transform:translateZ(24px) scale(1.09)!important}
+   @media(max-width:560px){#gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr))}#gamesCard button[data-game]{aspect-ratio:1/1;min-height:0;padding:9px}#gamesCard button[data-game] .gc-game-art{height:100%!important}}
+  `;
   document.head.append(premiumStyle);
   sections.forEach((s,i)=>{s.dataset.category=['slots','table','instant'][i]||'all';});
   const empty=document.createElement('div');empty.className='gc-empty';empty.textContent='ما لقيناش ألعاب مطابقة للبحث.';toolbar.after(empty);
