@@ -55,7 +55,7 @@ footer{text-align:center;color:#887d62;font-size:12px;padding:25px 10px}
     <input id="password" type="password" autocomplete="current-password" placeholder="8 أحرف على الأقل">
     <div class="row" style="margin-top:15px">
       <button class="primary" id="loginBtn">دخول</button>
-      <button id="firstAdminBtn">إنشاء حساب جديد</button>
+      <button id="firstAdminBtn" class="hidden" type="button" disabled>إنشاء حساب جديد</button>
     </div>
     <div id="authMessage" class="message hidden" role="status"></div>
   </section>
@@ -438,7 +438,6 @@ client.auth.onAuthStateChange((_event, session) => {
 (async () => {
   const { data } = await client.auth.getSession();
   if (data.session) await loadAccount();
-  el('firstAdminBtn').classList.remove('hidden');
 })();
 </script>
 <script src="games.js?v=fixcache-2"></script>
