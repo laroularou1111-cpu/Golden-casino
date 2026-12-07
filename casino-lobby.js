@@ -53,6 +53,21 @@
    @media(max-width:560px){#gamesCard .category-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#gamesCard button[data-game]{min-height:174px;padding:8px}#gamesCard button[data-game]:before{height:105px;font-size:58px}#gamesCard button[data-game] .gc-game-name{font-size:12px;padding:7px 4px}#gamesCard button[data-game] .gc-game-meta{font-size:8px}}
    @media(prefers-reduced-motion:reduce){#gamesCard button[data-game]:before{animation:none}}
   `;
+
+  /* PREMIUM ART LAYER: use the individual game artwork as the card hero, not emoji placeholders. */
+  premiumStyle.textContent += `
+   #gamesCard button[data-game]{position:relative;transform-style:preserve-3d;perspective:1100px;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--art1,#9c7028) 58%,#fff 4%),transparent 54%),linear-gradient(155deg,#171922,#08090e 76%)!important}
+   #gamesCard button[data-game]:before{content:none!important;display:none!important}
+   #gamesCard button[data-game] .gc-game-art{display:block!important;position:absolute;z-index:0;inset:0 0 auto;width:100%;height:76%;object-fit:cover;object-position:center 38%;opacity:.98;transform:translateZ(22px) scale(1.015);filter:saturate(1.2) contrast(1.08) drop-shadow(0 14px 13px #000b);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 65%,#000b 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 65%,#000b 82%,transparent 100%);transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .35s}
+   #gamesCard button[data-game]:after{z-index:1;pointer-events:none;background:linear-gradient(115deg,#fff3 0%,transparent 19%,transparent 62%,#fff2 100%),linear-gradient(180deg,#05060900 24%,#05060938 55%,#050609 100%)}
+   #gamesCard button[data-game] .gc-play,#gamesCard button[data-game] .gc-game-name,#gamesCard button[data-game] .gc-game-meta,#gamesCard button[data-game] .gc-fav{z-index:3}
+   #gamesCard button[data-game] .gc-game-name{margin-top:auto;box-shadow:0 8px 20px #000b,inset 0 1px #fff3;transform:translateZ(30px)}
+   #gamesCard button[data-game]:hover{transform:translateY(-8px) rotateX(2deg) rotateY(-1.5deg) scale(1.015)}
+   #gamesCard button[data-game]:hover .gc-game-art{transform:translateZ(36px) scale(1.075);filter:saturate(1.32) contrast(1.1) drop-shadow(0 20px 18px #000c)}
+   #gamesCard button[data-game] .gc-fav{transform:translateZ(34px)}
+   @media(max-width:560px){#gamesCard button[data-game] .gc-game-art{height:72%}}
+   @media(prefers-reduced-motion:reduce){#gamesCard button[data-game],#gamesCard button[data-game] .gc-game-art{transition:none!important;transform:none!important}}
+  `;
   document.head.append(premiumStyle);
   sections.forEach((s,i)=>{s.dataset.category=['slots','table','instant'][i]||'all';});
   const empty=document.createElement('div');empty.className='gc-empty';empty.textContent='ما لقيناش ألعاب مطابقة للبحث.';toolbar.after(empty);
