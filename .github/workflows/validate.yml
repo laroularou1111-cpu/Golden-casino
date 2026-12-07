@@ -27,8 +27,12 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
           if (!scripts.length) throw new Error('No inline scripts found');
+          const { spawnSync } = require('node:child_process');
           scripts.forEach((match, index) => {
-            new Function(match[1]);
+            const isModule = /<script[^>]*\\btype=["']module["']/i.test(match[0]);
+            const args = isModule ? ['--check', '--input-type=module'] : ['--check'];
+            const check = spawnSync(process.execPath, args, { input: match[1], encoding: 'utf8' });
+            if (check.status !== 0) throw new Error(check.stderr || check.stdout || 'JavaScript syntax check failed');
             console.log(`Inline script ${index + 1}: syntax OK`);
           });
           NODE
