@@ -212,7 +212,7 @@ function slotSymbolMarkup(key,theme){
  const glyph=key==='scatter'?'🌟':key==='wild'?'🃏':(icons[key]||icons.diamond);
  const palettes={slot_lion:['#ffe6a0','#b66a16','#35150a'],slot_candy:['#ffd4f1','#e54b9d','#51143e'],slot_olympus:['#e4f5ff','#58a5ee','#152b5a'],slot_fishing:['#c9fbff','#27a9c4','#07364b'],slot_star:['#f6e6ff','#9875df','#25164f'],slot_dogs:['#fff0c9','#d69a45','#4a260e'],slot_book:['#fff0bd','#c69b42','#3d260e'],slot_fruits:['#fff0a1','#e94c3d','#4d1017'],slot_lady:['#ffe1f5','#ce78b6','#46143d'],slot_dragon:['#ffe4a1','#df4928','#4b0d12'],slot_jungle:['#e2ffc9','#62b76a','#103b26'],slot_moon:['#e1eaff','#718edb','#18234b'],slot_vault:['#fff2b5','#d4a52d','#4b310b'],slots:['#fff3b5','#d9a83c','#39240b']};
  const c=palettes[theme]||palettes.slots;
- return '<span class="gc-themed-symbol" style="--sym-hi:'+c[0]+';--sym-mid:'+c[1]+';--sym-low:'+c[2]+'" aria-label="'+key+'">'+glyph+'</span>';
+ return '<span class="gc-themed-symbol" data-symbol="'+key+'" style="--sym-hi:'+c[0]+';--sym-mid:'+c[1]+';--sym-low:'+c[2]+'" aria-label="'+key+'">'+glyph+'</span>';
 }
 
 function celebrateSlot(machine,payout){
