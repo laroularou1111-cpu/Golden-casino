@@ -142,6 +142,22 @@ const premiumGameCss=`
 @media(prefers-reduced-motion:reduce){#gcGameStage *,#gcGameStage *:before,#gcGameStage *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
 `;const st=document.createElement('style');st.textContent=css+slotCss+controlsCss+premiumGameCss+artworkCss+"#gcGameBody .gc-slot-reels{gap:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}#gcGameBody .gc-slot-grid{gap:0!important;grid-template-rows:repeat(3,clamp(66px,15vw,112px))!important}#gcGameBody .gc-slot-reel{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}#gcGameBody .gc-slot-reel:after{display:none!important}#gcGameBody .gc-slot-reel span{width:100%!important;height:100%!important;filter:none!important}#gcGameBody .gc-themed-symbol{width:100%!important;height:100%!important;border:0!important;border-radius:0!important;clip-path:none!important;background:transparent!important;box-shadow:none!important;font-size:clamp(36px,8vw,72px)!important;text-shadow:0 3px 5px #000b!important;filter:drop-shadow(0 3px 4px #000b)!important}#gcGameBody .gc-slot-grid .gc-cell-win{outline:2px solid #ffe27a!important;outline-offset:-2px!important;border-radius:0!important}#gcGameBody .gc-slot-machine{padding:8px!important}#gcGameBody .gc-slot-machine:before{display:none!important}#gcGameBody .gc-slot-machine[data-skin=slot_lion] .gc-themed-symbol,#gcGameBody .gc-slot-machine[data-skin=slot_candy] .gc-themed-symbol,#gcGameBody .gc-slot-machine[data-skin=slot_olympus] .gc-themed-symbol{border-radius:0!important;clip-path:none!important}"+"#gcGameBody .gc-themed-symbol{width:84%;height:84%;display:grid;place-items:center;border-radius:22%;font-family:system-ui,sans-serif;font-size:clamp(30px,6.8vw,62px);line-height:1;background:radial-gradient(circle at 32% 22%,var(--sym-hi),var(--sym-mid) 48%,var(--sym-low) 100%);border:2px solid color-mix(in srgb,var(--sym-hi) 75%,white);box-shadow:inset 0 3px 8px #fff9,inset 0 -9px 14px #0008,0 5px 10px #0009;filter:drop-shadow(0 3px 4px #39220b);text-shadow:0 2px 3px #0008;transform:translateZ(0)}#gcGameBody .gc-slot-machine[data-skin=slot_lion] .gc-themed-symbol{border-radius:50% 50% 42% 42%}#gcGameBody .gc-slot-machine[data-skin=slot_candy] .gc-themed-symbol{border-radius:38%}#gcGameBody .gc-slot-machine[data-skin=slot_olympus] .gc-themed-symbol{clip-path:polygon(50% 0,92% 25%,82% 82%,50% 100%,18% 82%,8% 25%)}#gcGameBody .gc-slot-machine[data-skin=slot_dragon] .gc-themed-symbol{border-radius:50% 50% 35% 35%}"+"#gamesCard button[data-game]{position:relative;isolation:isolate;overflow:hidden}#gamesCard button[data-game] .gc-game-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:block;pointer-events:none}#gamesCard button[data-game]:after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#0000 20%,#050608 88%);pointer-events:none}#gamesCard button[data-game] .gc-game-name,#gamesCard button[data-game] .gc-game-meta{position:relative;z-index:2}#gamesCard button[data-game]:before{content:none!important}"+"\n#gcGameBody .gc-game-roulette{border:1px solid #8d7139;border-radius:50%;width:min(65vw,260px);height:min(65vw,260px);margin:18px auto;display:grid;place-items:center;background:repeating-conic-gradient(#8d2020 0 9.73deg,#171717 9.73deg 19.46deg,#176b45 19.46deg 19.8deg);box-shadow:inset 0 0 0 12px #b68b3c,0 0 30px #000;font-size:28px;white-space:pre-line;text-shadow:0 2px 5px #000}\n#gcGameBody .gc-game-dice,#gcGameBody .gc-game-coinflip,#gcGameBody .gc-game-wheel,#gcGameBody .gc-game-keno{white-space:pre-line;min-height:170px;display:grid;place-content:center;gap:8px;border-radius:18px;background:radial-gradient(circle,#493516,#17120d 72%);border:1px solid #88672d;text-shadow:0 4px 18px #000}\n#gcGameBody .gc-game-dice{font-size:54px}\n#gcGameBody .gc-game-coinflip{font-size:52px}\n#gcGameBody .gc-game-wheel{font-size:48px;background:conic-gradient(from 0deg,#7d2222,#d2a73e,#174b38,#283f79,#7d2222)}\n#gcGameBody .gc-game-keno{font-size:42px}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_candy\"]{background:radial-gradient(ellipse at top,#7d285c,#21101e 68%)}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_olympus\"]{background:radial-gradient(ellipse at top,#385b9b,#10182d 68%)}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_dragon\"]{background:radial-gradient(ellipse at top,#852d24,#24100e 68%)}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_fishing\"]{background:radial-gradient(ellipse at top,#176b7b,#0c1d27 68%)}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_jungle\"]{background:radial-gradient(ellipse at top,#26704d,#10251b 68%)}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_moon\"]{background:radial-gradient(ellipse at top,#465c9b,#12182d 68%)}\n#gcGameBody .gc-slot-machine[data-skin=\"slot_vault\"]{background:radial-gradient(ellipse at top,#987126,#281c0b 68%)}\n"+"@keyframes gcRouletteSpin{0%{transform:rotate(0deg)}85%{transform:rotate(1260deg)}100%{transform:rotate(1440deg)}}#gcGameBody .gc-game-roulette.gc-spinning{animation:gcRouletteSpin 1.35s cubic-bezier(.12,.65,.18,1) forwards}@keyframes gcWheelSpin{to{transform:rotate(1080deg)}}#gcGameBody .gc-game-wheel.gc-spinning{animation:gcWheelSpin 1.35s cubic-bezier(.12,.65,.18,1) forwards}@keyframes gcCoinSpin{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(900deg) scale(1.12)}100%{transform:rotateY(1800deg) scale(1)}}#gcGameBody .gc-game-coinflip.gc-spinning{animation:gcCoinSpin 1.1s ease-out forwards;transform-style:preserve-3d}@keyframes gcDiceRoll{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-24px) rotate(100deg)}50%{transform:translateY(0) rotate(210deg)}75%{transform:translateY(-12px) rotate(300deg)}}#gcGameBody .gc-game-dice.gc-spinning{animation:gcDiceRoll .65s ease-in-out infinite}#gcGameBody .gc-round-panel{display:grid;grid-template-columns:1fr;gap:9px;max-width:390px;margin:18px auto 4px;padding:15px;border:1px solid #655027;border-radius:14px;background:#211a10;text-align:right}#gcGameBody .gc-round-panel label{color:#f2d78d;font-weight:700}#gcGameBody .gc-round-panel input,#gcGameBody .gc-round-panel select{width:100%;padding:11px;border-radius:9px;border:1px solid #806323;background:#100e0a;color:#fff;font-size:16px}#gcGameBody .gc-round-panel button{width:100%}#gcGameBody .gc-round-result{min-height:26px;color:#ffe39a;line-height:1.7;font-size:14px}@keyframes gcReelSpin{0%{transform:translateY(-10px) scale(.96);filter:blur(2px)}50%{transform:translateY(8px) scale(1.04);filter:blur(1px)}100%{transform:translateY(0) scale(1);filter:none}}#gcGameBody .big.gc-spinning{animation:gcReelSpin .22s linear infinite;color:#ffe39a;text-shadow:0 0 20px #d9a72c}#gcGameBody .gc-round-result.gc-error{color:#ffb2a8}@media(max-width:480px){#gcGameBody .grid{grid-template-columns:repeat(3,minmax(65px,85px))}#gcGameTop{gap:8px;flex-wrap:wrap}}";document.head.append(st);
+st.textContent+=`
+#gcGameBody .gc-round-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;gap:9px!important;margin:8px auto 0!important;max-width:590px!important;padding:9px!important}
+#gcGameBody .gc-round-panel label,#gcGameBody .gc-round-panel .gc-bet-stepper,#gcGameBody .gc-round-panel select,#gcGameBody .gc-round-panel #gcPlayRound{grid-column:2}
+#gcGameBody .gc-round-panel .gc-bonus-panel{grid-column:1;grid-row:1/5;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 9px;border:2px solid #f5c75a;border-radius:13px;background:radial-gradient(ellipse at 50% 0%,#9b571d,#3a120d 58%,#100609);box-shadow:inset 0 0 18px #ffdb6c55,0 0 18px #d99b2a55;text-align:center;position:relative;overflow:hidden}
+#gcGameBody .gc-bonus-panel:before{content:"";position:absolute;inset:4px;border:1px solid #f9df8a88;border-radius:9px;pointer-events:none}
+#gcGameBody .gc-bonus-heading{font-size:clamp(15px,3.8vw,22px);font-weight:1000;color:#ffe58b;text-shadow:0 2px 5px #f70,0 0 12px #ffc400;letter-spacing:1px}
+#gcGameBody .gc-bonus-copy{font-size:11px;line-height:1.5;color:#fff0c0}
+#gcGameBody .gc-bonus-actions{display:flex;justify-content:center}
+#gcGameBody .gc-bonus-buy{width:100%;min-height:44px;border:1px solid #fff0a3!important;border-radius:8px!important;background:linear-gradient(#fff19a,#f2a51d 45%,#9b3708)!important;color:#351004!important;font-weight:1000!important;font-size:12px!important;box-shadow:0 3px 0 #642006,0 0 14px #ffbf37!important}
+#gcGameBody .gc-bonus-status{font-size:10px;line-height:1.45;color:#fff4d4;min-height:28px;position:relative;z-index:1}
+#gcGameBody .gc-bonus-progress{height:5px;background:#170907;border-radius:9px;overflow:hidden}
+#gcGameBody .gc-bonus-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ffe99a,#ff9d18);transition:width .3s}
+#gcGameBody .gc-slot-machine.gc-bonus-active{box-shadow:inset 0 0 28px #000,0 0 30px #ffcf42aa;border-color:#ffe27c}
+@media(max-width:480px){#gcGameBody .gc-round-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important;padding:7px!important}#gcGameBody .gc-bonus-panel{padding:9px 6px}#gcGameBody .gc-bonus-buy{font-size:10px!important;min-height:40px}}
+`;
+
 const slotThemes={
  slots:{cherry:'🍒',lemon:'🍋',bell:'🔔',grape:'🍇',seven:'7️⃣',diamond:'💎',crown:'👑',dragon:'🐉'},
  slot_lion:{cherry:'🦁',lemon:'🌅',bell:'🏜️',grape:'🛡️',seven:'🐾',diamond:'🏆',crown:'👑',dragon:'🔥'},
@@ -241,30 +257,43 @@ function open(name,key){
 
  if(isSlot){
   const bonus=document.createElement('div');bonus.className='gc-bonus-panel';
-  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">اشترِ 10 جولات بونيس مجانية بسعر 100× قيمة الرهان، ثم العبها دون خصم رهان إضافي.</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">شراء البونيس · 10 جولات</button><button type="button" class="gc-bonus-spin" disabled>العب جولة بونيس</button></div><div class="gc-bonus-status" aria-live="polite">لا توجد جولات بونيس حالياً</div>';
+  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">10 جولات مجانية متتالية · مضاعفات وجوائز خاصة</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">🎁 شراء البونيس · 10 جولات</button></div><div class="gc-bonus-status" aria-live="polite">اشترِ البونيس لتبدأ الجولات التلقائية</div><div class="gc-bonus-progress"><span></span></div>';
   round.append(bonus);
-  const buyBonus=bonus.querySelector('.gc-bonus-buy'),spinBonus=bonus.querySelector('.gc-bonus-spin'),bonusStatus=bonus.querySelector('.gc-bonus-status');
-  const runBonus=async(action)=>{
+  const buyBonus=bonus.querySelector('.gc-bonus-buy'),bonusStatus=bonus.querySelector('.gc-bonus-status'),progress=bonus.querySelector('.gc-bonus-progress span');
+  let bonusBusy=false;
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  buyBonus.addEventListener('click',async()=>{
    const amount=Number(bet.value);
+   if(bonusBusy)return;
    if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة أولاً.';return;}
    if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
-   buyBonus.disabled=true;spinBonus.disabled=true;bonusStatus.textContent=action==='purchase'?'جارٍ شراء 10 جولات بونيس...':'جولة البونيس تدور...';
+   bonusBusy=true;buyBonus.disabled=true;progress.style.width='0%';bonusStatus.textContent='جارٍ شراء البونيس...';
    try{
-    const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:action,p_bet:amount});
-    if(error)throw error;
-    if(!data||typeof data.balance!=='number')throw new Error('Invalid bonus response');
-    const balance=document.getElementById('balance')||document.getElementById('myPoints');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
-    spinBonus.disabled=Number(data.free_spins)<1;
-    spinBonus.textContent='العب جولة بونيس ('+Number(data.free_spins)+')';
-    bonusStatus.textContent=action==='purchase'?'🎁 تم تفعيل 10 جولات بونيس · التكلفة '+Number(data.cost).toLocaleString('en-US')+' DT · الرصيد '+Number(data.balance).toLocaleString('en-US')+' DT':'✨ '+data.outcome+' · العائد '+Number(data.payout).toLocaleString('en-US')+' DT · المتبقي '+Number(data.free_spins)+' · الرصيد '+Number(data.balance).toLocaleString('en-US')+' DT';
-    if(action==='spin'&&Number(data.payout)>0){machineBonusWin();} 
-    document.dispatchEvent(new CustomEvent('gc:round-complete'));
-   }catch(err){bonusStatus.textContent=String(err.message||'تعذّر تنفيذ البونيس');}
-   finally{buyBonus.disabled=false;spinBonus.disabled=spinBonus.disabled&&bonusStatus.textContent.includes('لا توجد');}
-  };
-  const machineBonusWin=()=>{const m=box.querySelector('.gc-slot-machine');if(m)celebrateSlot(m,Number(1));};
-  buyBonus.addEventListener('click',()=>runBonus('purchase'));
-  spinBonus.addEventListener('click',()=>runBonus('spin'));
+    const {data:purchase,error:purchaseError}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
+    if(purchaseError)throw purchaseError;
+    if(!purchase||typeof purchase.balance!=='number')throw new Error('لم تصل نتيجة شراء صحيحة');
+    const balance=document.getElementById('balance')||document.getElementById('myPoints');
+    if(balance)balance.textContent=Number(purchase.balance).toLocaleString('en-US');
+    bonusStatus.textContent='👑 تم تفعيل البونيس! تبدأ الجولات العشر تلقائياً';
+    const machine=box.querySelector('.gc-slot-machine');
+    for(let spin=1;spin<=10;spin++){
+     bonusStatus.textContent='✨ BONUS · الجولة '+spin+' من 10';
+     if(machine){machine.classList.add('gc-bonus-active','gc-spinning');}
+     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'spin',p_bet:amount});
+     if(error)throw error;
+     if(!data||typeof data.balance!=='number')throw new Error('تعذّر استلام نتيجة جولة البونيس');
+     if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
+     progress.style.width=(spin*10)+'%';
+     bonusStatus.textContent=(Number(data.payout)>0?'💥 BONUS WIN ×'+data.multiplier+' · +':'جولة بونيس · ')+Number(data.payout).toLocaleString('en-US')+' DT  |  '+spin+'/10  |  الرصيد '+Number(data.balance).toLocaleString('en-US')+' DT';
+     if(Number(data.payout)>0&&machine){machine.classList.add('gc-win');machine.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:650});}
+     document.dispatchEvent(new CustomEvent('gc:round-complete'));
+     await wait(850);
+     if(machine)machine.classList.remove('gc-win');
+    }
+    bonusStatus.textContent='🏆 انتهت جولات البونيس العشر · الرصيد النهائي '+(balance?balance.textContent:'')+' DT';
+   }catch(err){bonusStatus.textContent='توقفت جولات البونيس: '+String(err.message||'خطأ غير معروف');}
+   finally{bonusBusy=false;buyBonus.disabled=false;const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-spinning','gc-bonus-active');}
+  });
  }
  play.addEventListener('click',async()=>{
   const amount=Number(bet.value);
