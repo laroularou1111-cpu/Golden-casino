@@ -430,6 +430,15 @@ function open(name,key){
   const dock=document.createElement('div');dock.className='gc-control-dock';
   dock.innerHTML='<div class="gc-dock-wallet"><span id="gcDockWalletLabel">رصيدك</span><strong id="gcDockBalanceValue">— DT</strong></div><div class="gc-dock-center"><button type="button" class="gc-dock-spin" aria-label="دور">⟳<small>SPIN</small></button></div><div class="gc-dock-row"><button type="button" class="gc-dock-btn gc-info" aria-label="معلومات">ℹ<small>معلومات</small></button><button type="button" class="gc-dock-btn gc-auto" aria-label="لعب تلقائي">⟳<small>تلقائي</small></button><button type="button" class="gc-dock-btn gc-turbo" aria-label="توربو">»»<small>توربو</small></button><button type="button" class="gc-dock-btn gc-coins" aria-label="قيمة الرهان">▤<small>الرهان</small></button><button type="button" class="gc-dock-btn gc-menu" aria-label="القائمة">☰<small>القائمة</small></button></div>';
   st.textContent+=`
+#gcGameBody .gc-control-dock{position:relative!important;z-index:30!important;isolation:isolate!important;overflow:visible!important}
+#gcGameBody .gc-dock-center{position:relative!important;z-index:2!important;isolation:isolate!important}
+#gcGameBody .gc-dock-center:before{z-index:0!important;pointer-events:none!important}
+#gcGameBody .gc-dock-bet{position:relative!important;z-index:10!important;isolation:isolate!important;pointer-events:auto!important}
+#gcGameBody .gc-dock-bet .gc-bet-stepper{position:relative!important;z-index:11!important;pointer-events:auto!important}
+#gcGameBody .gc-dock-bet .gc-bet-stepper button{position:relative!important;z-index:12!important;pointer-events:auto!important;touch-action:manipulation!important}
+#gcGameBody .gc-dock-bet .gc-bet-stepper input{position:relative!important;z-index:12!important;pointer-events:auto!important}
+`;
+st.textContent+=`
 #gcGameBody .gc-dock-center:before{pointer-events:none!important}
 #gcGameBody .gc-dock-bet{position:relative!important;z-index:4!important;pointer-events:auto!important}
 #gcGameBody .gc-dock-bet button,#gcGameBody .gc-dock-bet input{position:relative!important;z-index:5!important;pointer-events:auto!important;touch-action:manipulation}
@@ -447,7 +456,20 @@ st.textContent+=`
 #gcGameBody .gc-dock-bet .gc-bet-stepper input{width:100%;min-width:0;min-height:43px;padding:4px;border:2px solid #b98935;border-radius:9px;background:linear-gradient(#2a1a0c,#100b08);color:#fff0bf;text-align:center;font-size:18px;font-weight:1000}
 @media(max-width:480px){#gcGameBody .gc-dock-center{gap:8px!important;min-height:105px!important}#gcGameBody .gc-dock-bet{width:min(50%,190px)}#gcGameBody .gc-dock-bet .gc-bet-stepper button{flex-basis:31px;width:31px;min-width:31px;min-height:39px}#gcGameBody .gc-dock-bet .gc-bet-stepper input{min-height:39px;font-size:16px}}
 `;
-const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.after(dock);else round.append(dock);const dockCenter=dock.querySelector('.gc-dock-center');const walletSource=document.getElementById('myPoints');const walletLabel=document.getElementById('walletLabel');dock.querySelector('#gcDockWalletLabel').textContent=walletLabel?.textContent||'رصيدك';if(walletSource)dock.querySelector('#gcDockBalanceValue').textContent=walletSource.textContent;const dockBet=document.createElement('div');dockBet.className='gc-dock-bet';dockBet.append(betLabel,stepper);dockCenter.append(dockBet);const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel)dock.after(bonusPanel);dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{if(e.target!==play)play.click();});
+const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.after(dock);else round.append(dock);const dockCenter=dock.querySelector('.gc-dock-center');const walletSource=document.getElementById('myPoints');const walletLabel=document.getElementById('walletLabel');dock.querySelector('#gcDockWalletLabel').textContent=walletLabel?.textContent||'رصيدك';if(walletSource)dock.querySelector('#gcDockBalanceValue').textContent=walletSource.textContent;const dockBet=document.createElement('div');dockBet.className='gc-dock-bet';dockBet.append(betLabel,stepper);dockCenter.append(dockBet);
+  const liveStepper=dockBet.querySelector('.gc-bet-stepper');
+  if(liveStepper){
+   const oldButtons=[...liveStepper.querySelectorAll('button')];
+   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','تقليل الرهان');
+   const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','زيادة الرهان');
+   if(oldButtons[0])oldButtons[0].replaceWith(minus);
+   if(oldButtons[1])oldButtons[1].replaceWith(plus);
+   const adjustBet=delta=>{const current=Number(bet.value)||1;bet.value=String(Math.max(1,Math.min(1000000,current+delta)));bet.dispatchEvent(new Event('input',{bubbles:true}));bet.dispatchEvent(new Event('change',{bubbles:true}));};
+   minus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(-1);});
+   plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(1);});
+   for(const b of [minus,plus]){b.style.position='relative';b.style.zIndex='20';b.style.pointerEvents='auto';b.style.touchAction='manipulation';}
+  }
+  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel)dock.after(bonusPanel);dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{if(e.target!==play)play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
