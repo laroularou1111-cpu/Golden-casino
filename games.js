@@ -523,8 +523,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
   dock.querySelector('.gc-info').addEventListener('click',()=>{result.textContent='Golden Casino · اللعب بعملة DT الافتراضية. اختر قيمة الرهان ثم اضغط SPIN. زر تلقائي ينفذ حتى 10 جولات ويمكن إيقافه.';result.classList.remove('gc-error');});
   dock.querySelector('.gc-coins').addEventListener('click',()=>{bet.focus();bet.scrollIntoView({behavior:'smooth',block:'center'});});
   dock.querySelector('.gc-menu').addEventListener('click',()=>{const bonusPanel=round.querySelector('.gc-bonus-panel');if(!bonusPanel)return;const hidden=bonusPanel.hidden;bonusPanel.hidden=!hidden;result.textContent=hidden?'تم إظهار خيارات البونيس.':'تم إخفاء خيارات البونيس.';});
-  /* Keep the real round button outside the visible SPIN button; nested buttons break mobile taps. */
-  dock.querySelector('.gc-dock-plus').addEventListener('click',()=>{const step=Math.max(1,Number(bet.step)||1);bet.value=Math.min(1000000,(Number(bet.value)||1)+step);bet.dispatchEvent(new Event('change',{bubbles:true}));});
+  /* SPIN is handled by the visible dock button above. */
  }
 
  play.addEventListener('click',async()=>{
