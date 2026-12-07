@@ -31,10 +31,11 @@ const slotCss=`
 #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-symbol{animation:gcSymbolRoll .11s linear infinite}
 #gcGameBody .gc-slot-machine.gc-win .gc-slot-symbol{filter:drop-shadow(0 0 12px #ffe58a) drop-shadow(0 5px 5px #51300c)}
 #gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span{animation:gcSymbolRoll .11s linear infinite}
-#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(2) span{animation-delay:.04s}
-#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(3) span{animation-delay:.08s}
-#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(4) span{animation-delay:.12s}
-#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5) span{animation-delay:.16s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+2) span{animation-delay:.07s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+3) span{animation-delay:.14s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+4) span{animation-delay:.21s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n) span{animation-delay:.28s}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+1) span{animation-delay:0s}
 @keyframes gcSymbolRoll{0%{transform:translateY(-45px);filter:blur(3px)}100%{transform:translateY(45px);filter:blur(3px)}}
 #gcGameBody .gc-slot-payline{color:#f8d875;font-size:10px;font-weight:900;letter-spacing:3px;padding:8px}
 #gcGameBody .gc-slot-outcome{min-height:44px;display:grid;place-items:center;color:#ffe69b;font-weight:1000;font-size:clamp(17px,4vw,25px);text-shadow:0 0 16px #f2b93f;padding:8px}
@@ -196,8 +197,11 @@ function open(name,key){
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){result.textContent='أدخل رهانا صحيحا بين 1 ومليون نقطة.';return;}
   if(!window.client){result.textContent='خدمة الحساب غير متاحة حاليا.';return;}
   play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-win');machine?.querySelectorAll('.gc-reel-stopped,.gc-cell-win').forEach(cell=>cell.classList.remove('gc-reel-stopped','gc-cell-win'));machine?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
+  let reelTicker=null;
   try{
+   if(isSlot){const machine=box.querySelector('.gc-slot-machine');const visualSymbols=['cherry','lemon','bell','grape','seven','diamond','crown','dragon'];reelTicker=setInterval(()=>{machine?.querySelectorAll('.gc-slot-reel span').forEach(cell=>{const symbol=visualSymbols[Math.floor(Math.random()*visualSymbols.length)];cell.innerHTML='<svg class="gc-slot-symbol" viewBox="0 0 100 100" aria-hidden="true"><use href="./assets/games/slot-symbols.svg#'+symbol+'"></use></svg>';});},85);}
    const {data,error}=await window.client.rpc('play_casino_round',{p_game:type,p_bet:amount,p_choice:choices.length?choice.value:null});
+   if(reelTicker){clearInterval(reelTicker);reelTicker=null;}
    if(error){result.classList.add('gc-error');result.textContent=error.message.includes('Insufficient points')?'رصيدك لا يكفي لهذا الرهان.':error.message;return;}
    if(!data||typeof data.balance!=='number'){result.classList.add('gc-error');result.textContent='لم تصل نتيجة صحيحة من الخادم. حدّث الصفحة وحاول مجدداً.';return;}
    let slotNeedsUpgrade=false;if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols=slotIcons;const validSymbols=new Set(['cherry','lemon','bell','grape','seven','diamond','crown','dragon']);const grid=Array.isArray(data.grid)&&data.grid.length===3&&data.grid.every(line=>Array.isArray(line)&&line.length===5&&line.every(symbol=>validSymbols.has(symbol)))?data.grid:null;const wins=Array.isArray(data.winning_lines)?data.winning_lines.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=10):[];const cells=[...machine.querySelectorAll('.gc-slot-reel')];if(!grid){slotNeedsUpgrade=true;machine.classList.remove('gc-spinning');cells.forEach(cell=>{cell.querySelector('span').textContent='⚠️';cell.classList.remove('gc-cell-win');cell.classList.add('gc-reel-stopped');});const payline=box.querySelector('.gc-slot-payline');payline.classList.remove('gc-payline-hit');payline.textContent='تحديث قاعدة البيانات مطلوب';box.querySelector('.gc-slot-outcome').textContent=(data.outcome||'انتهت الجولة')+' · يلزم تفعيل محرك 5×3';}else{for(let col=0;col<5;col++){cells.filter(cell=>Number(cell.dataset.col)===col).forEach(cell=>{const r=Number(cell.dataset.row),symbolKey=grid[r][col];cell.classList.toggle('gc-cell-win',wins.some(n=>{const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]][n-1];return lineRows&&lineRows[col]===r;}));cell.querySelector('span').innerHTML='<svg class="gc-slot-symbol" viewBox="0 0 100 100" aria-hidden="true"><use href="./assets/games/slot-symbols.svg#'+symbolKey+'"></use></svg>';cell.classList.add('gc-reel-stopped');});await new Promise(resolve=>setTimeout(resolve,115));}machine.classList.remove('gc-spinning');const payline=box.querySelector('.gc-slot-payline');payline.classList.toggle('gc-payline-hit',wins.length>0);payline.textContent=wins.length?'★ خطوط رابحة: '+wins.join(' · ')+' ★':'10 خطوط ربح · لا يوجد تطابق';box.querySelector('.gc-slot-outcome').textContent=data.outcome||'انتهت الجولة';}}else{const outcome=data.outcome||'انتهت الجولة';result.dataset.roundOutcome=outcome;}
@@ -205,7 +209,7 @@ function open(name,key){
    const balance=document.getElementById('balance')||document.getElementById('myPoints');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
    document.dispatchEvent(new CustomEvent('gc:round-complete'));
   }catch(err){result.classList.add('gc-error');result.textContent='تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مجدداً.';}
-  finally{if(isSlot)box.querySelector('.gc-slot-machine')?.classList.remove('gc-spinning');else big.classList.remove('gc-spinning');play.disabled=false;}
+  finally{if(reelTicker)clearInterval(reelTicker);if(isSlot)box.querySelector('.gc-slot-machine')?.classList.remove('gc-spinning');else big.classList.remove('gc-spinning');play.disabled=false;}
  });
 }
 function close(){stage.hidden=true;document.body.classList.remove('gc-playing');card.scrollIntoView({behavior:'smooth',block:'start'});}
