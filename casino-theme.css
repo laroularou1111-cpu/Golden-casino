@@ -310,31 +310,3 @@ header .tag{font-size:13px;color:#d6c8a5}
   #gcSide .gc-side-note{display:none}
   #authCard{padding:18px 14px!important}
 }
-
-
-/* FIX 2026-12-07: make the real game cover images visible above card backgrounds */
-#gamesCard button[data-game] .gc-game-art{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  max-width:none!important;
-  object-fit:cover!important;
-  object-position:center 28%!important;
-  opacity:1!important;
-  z-index:0!important;
-  pointer-events:none!important;
-  transition:transform .35s ease,filter .35s ease!important;
-}
-#gamesCard button[data-game]:before{content:none!important;display:none!important}
-#gamesCard button[data-game]:after{
-  z-index:1!important;
-  background:linear-gradient(180deg,#07070708 0%,#07070720 34%,#08090de8 100%)!important;
-}
-#gamesCard button[data-game]>.gc-play,
-#gamesCard button[data-game]>.gc-game-name,
-#gamesCard button[data-game]>.gc-game-meta{position:relative;z-index:2}
-#gamesCard button[data-game]>.gc-play{position:absolute;z-index:3}
-#gamesCard button[data-game]>.gc-fav{z-index:4}
-#gamesCard button[data-game]:hover .gc-game-art{transform:scale(1.07);filter:saturate(1.12) brightness(1.08)}
