@@ -135,39 +135,6 @@ async function usernameEmail(username) {
   return 'u-' + hex.slice(0, 40) + '@login.goldencasino.invalid';
 }
 
-el('firstAdminBtn').addEventListener('click', async () => {
-  hideMessage('authMessage');
-  const username = cleanUsername(el('username').value);
-  const password = el('password').value;
-  if (!validUsername(username) || password.length < 8) {
-    showMessage('authMessage', 'اكتب اسم مستخدم من حرفين على الأقل وكلمة سر من 8 أحرف على الأقل.');
-    return;
-  }
-  setBusy(true);
-  let data, error;
-  try {
-    const email = await usernameEmail(username);
-    ({ data, error } = await client.auth.signUp({
-      email, password, options: { data: { username } }
-    }));
-  } catch (err) {
-    setBusy(false);
-    showMessage('authMessage', 'تعذّر الاتصال بخدمة الحسابات. تحقق من الإنترنت وحاول مجدداً.');
-    return;
-  }
-  setBusy(false);
-  if (error) {
-    showMessage('authMessage', 'تعذّر إنشاء الحساب: ' + error.message);
-    return;
-  }
-  if (data.session) {
-    showMessage('authMessage', 'تم إنشاء الحساب بنجاح. الحساب يبدأ كلاعب عادي بصفر نقطة.');
-    await loadAccount();
-  } else {
-    showMessage('authMessage', 'الحساب تسجّل، لكن Supabase ما زال يطلب تأكيد البريد. يلزم تعطيل Confirm email من إعدادات Authentication.');
-  }
-});
-
 el('loginBtn').addEventListener('click', async () => {
   hideMessage('authMessage');
   const username = cleanUsername(el('username').value);
