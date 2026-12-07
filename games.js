@@ -238,6 +238,34 @@ function open(name,key){
  const stepper=document.createElement('div');stepper.className='gc-bet-stepper';const down=document.createElement('button');down.type='button';down.textContent='−';down.setAttribute('aria-label','تقليل الرهان');const up=document.createElement('button');up.type='button';up.textContent='+';up.setAttribute('aria-label','زيادة الرهان');down.addEventListener('click',()=>{bet.value=String(Math.max(1,Number(bet.value||1)-1));});up.addEventListener('click',()=>{bet.value=String(Math.min(1000000,Number(bet.value||1)+1));});stepper.append(down,bet,up);const play=document.createElement('button');play.id='gcPlayRound';play.type='button';play.textContent='✦  SPIN  ✦';
  const result=document.createElement('div');result.className='gc-round-result';result.setAttribute('aria-live','polite');
  round.append(betLabel,stepper,choice,play,result);box.append(round);
+
+ if(isSlot){
+  const bonus=document.createElement('div');bonus.className='gc-bonus-panel';
+  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">اشترِ 10 جولات بونيس مجانية بسعر 100× قيمة الرهان، ثم العبها دون خصم رهان إضافي.</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">شراء البونيس · 10 جولات</button><button type="button" class="gc-bonus-spin" disabled>العب جولة بونيس</button></div><div class="gc-bonus-status" aria-live="polite">لا توجد جولات بونيس حالياً</div>';
+  round.append(bonus);
+  const buyBonus=bonus.querySelector('.gc-bonus-buy'),spinBonus=bonus.querySelector('.gc-bonus-spin'),bonusStatus=bonus.querySelector('.gc-bonus-status');
+  const runBonus=async(action)=>{
+   const amount=Number(bet.value);
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة أولاً.';return;}
+   if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
+   buyBonus.disabled=true;spinBonus.disabled=true;bonusStatus.textContent=action==='purchase'?'جارٍ شراء 10 جولات بونيس...':'جولة البونيس تدور...';
+   try{
+    const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:action,p_bet:amount});
+    if(error)throw error;
+    if(!data||typeof data.balance!=='number')throw new Error('Invalid bonus response');
+    const balance=document.getElementById('balance')||document.getElementById('myPoints');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
+    spinBonus.disabled=Number(data.free_spins)<1;
+    spinBonus.textContent='العب جولة بونيس ('+Number(data.free_spins)+')';
+    bonusStatus.textContent=action==='purchase'?'🎁 تم تفعيل 10 جولات بونيس · التكلفة '+Number(data.cost).toLocaleString('en-US')+' DT · الرصيد '+Number(data.balance).toLocaleString('en-US')+' DT':'✨ '+data.outcome+' · العائد '+Number(data.payout).toLocaleString('en-US')+' DT · المتبقي '+Number(data.free_spins)+' · الرصيد '+Number(data.balance).toLocaleString('en-US')+' DT';
+    if(action==='spin'&&Number(data.payout)>0){machineBonusWin();} 
+    document.dispatchEvent(new CustomEvent('gc:round-complete'));
+   }catch(err){bonusStatus.textContent=String(err.message||'تعذّر تنفيذ البونيس');}
+   finally{buyBonus.disabled=false;spinBonus.disabled=spinBonus.disabled&&bonusStatus.textContent.includes('لا توجد');}
+  };
+  const machineBonusWin=()=>{const m=box.querySelector('.gc-slot-machine');if(m)celebrateSlot(m,Number(1));};
+  buyBonus.addEventListener('click',()=>runBonus('purchase'));
+  spinBonus.addEventListener('click',()=>runBonus('spin'));
+ }
  play.addEventListener('click',async()=>{
   const amount=Number(bet.value);
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){result.textContent='أدخل رهانا صحيحا بين 1 ومليون DT.';return;}
