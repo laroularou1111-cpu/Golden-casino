@@ -29,7 +29,7 @@ jobs:
           if (!scripts.length) throw new Error('No inline scripts found');
           const { spawnSync } = require('node:child_process');
           scripts.forEach((match, index) => {
-            const isModule = /<script[^>]*\\btype=["']module["']/i.test(match[0]);
+            const isModule = /<script[^>]*\btype=["']module["']/i.test(match[0]);
             const args = isModule ? ['--check', '--input-type=module'] : ['--check'];
             const check = spawnSync(process.execPath, args, { input: match[1], encoding: 'utf8' });
             if (check.status !== 0) throw new Error(check.stderr || check.stdout || 'JavaScript syntax check failed');
