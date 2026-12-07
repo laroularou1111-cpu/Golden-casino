@@ -277,34 +277,26 @@ function open(name,key){
 
  if(isSlot){
   const bonus=document.createElement('div');bonus.className='gc-bonus-panel';
-  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">10 جولات مجانية متتالية · مضاعفات وجوائز خاصة</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">🎁 شراء البونيس · 10 جولات</button></div><div class="gc-bonus-status" aria-live="polite">اشترِ البونيس لتبدأ الجولات التلقائية</div><div class="gc-bonus-progress"><span></span></div>';
+  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">رموز SCATTER و WILD · 10 جولات مجانية · أرباح متراكمة</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">🎁 شراء 10 جولات بونيس</button><button type="button" class="gc-bonus-start" hidden>🌟 ابدأ الجولات المجانية</button></div><div class="gc-bonus-status" aria-live="polite">اجمع 3 كرات SCATTER أو اشترِ البونيس</div><div class="gc-bonus-progress"><span></span></div>';
   round.append(bonus);
-  const buyBonus=bonus.querySelector('.gc-bonus-buy'),bonusStatus=bonus.querySelector('.gc-bonus-status'),progress=bonus.querySelector('.gc-bonus-progress span');
+  const buyBonus=bonus.querySelector('.gc-bonus-buy'),startBonus=bonus.querySelector('.gc-bonus-start'),bonusStatus=bonus.querySelector('.gc-bonus-status'),progress=bonus.querySelector('.gc-bonus-progress span');
   let bonusBusy=false;
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  buyBonus.addEventListener('click',async()=>{
-   const amount=Number(bet.value);
+  const playBonusSequence=async()=>{
    if(bonusBusy)return;
-   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة أولاً.';return;}
-   if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
-   bonusBusy=true;buyBonus.disabled=true;progress.style.width='0%';bonusStatus.textContent='جارٍ شراء البونيس...';
+   bonusBusy=true;buyBonus.disabled=true;startBonus.disabled=true;progress.style.width='0%';
+   const balance=document.getElementById('balance')||document.getElementById('myPoints');
+   const machine=box.querySelector('.gc-slot-machine');
+   let spinNumber=0,lastData=null;
    try{
-    const {data:purchase,error:purchaseError}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
-    if(purchaseError)throw purchaseError;
-    if(!purchase||typeof purchase.balance!=='number')throw new Error('لم تصل نتيجة شراء صحيحة');
-    const balance=document.getElementById('balance')||document.getElementById('myPoints');
-    if(balance)balance.textContent=Number(purchase.balance).toLocaleString('en-US');
-    bonusStatus.textContent='👑 تم تفعيل البونيس! تبدأ الجولات العشر تلقائياً';
-    const machine=box.querySelector('.gc-slot-machine');
-    let spinNumber=0,lastData=null;
     while(spinNumber<30){
-     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'spin',p_bet:amount});
+     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'spin',p_bet:Number(bet.value)||10});
      if(error)throw error;
      if(!data||typeof data.balance!=='number'||!Array.isArray(data.grid))throw new Error('نتيجة البونيس غير مكتملة');
      lastData=data;spinNumber++;
      if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
      const valid=new Set(['cherry','lemon','bell','grape','seven','diamond','crown','dragon','scatter','wild']);
-     const grid=data.grid.length===3&&data.grid.every(row=>Array.isArray(row)&&row.length===5&&row.every(s=>valid.has(s)))?data.grid:null;
+     const grid=data.grid.length===3&&data.grid.every(row=>Array.isArray(row)&&row.length===5&&row.every(x=>valid.has(x)))?data.grid:null;
      if(!grid)throw new Error('شبكة البونيس غير صالحة');
      if(machine){
       machine.classList.add('gc-bonus-active','gc-spinning');
@@ -321,23 +313,41 @@ function open(name,key){
         cell.classList.toggle('gc-bonus-wild-cell',symbol==='wild');
         cell.classList.remove('gc-reel-stopped');
        });
-       await wait(95);
+       await wait(document.body.classList.contains('gc-turbo-on')?35:95);
       }
       machine.classList.remove('gc-spinning');
      }
      const left=Number(data.free_spins)||0,total=Number(data.bonus_total)||0,payout=Number(data.payout)||0;
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
-     bonusStatus.textContent=(payout>0?'💰 ربح هذه الجولة: +'+payout.toLocaleString('en-US')+' DT':'هذه الجولة: 0 DT')+' · إجمالي البونيس: '+total.toLocaleString('en-US')+' DT · الجولات المتبقية: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات إضافية':'');
+     bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+payout.toLocaleString('en-US')+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+total.toLocaleString('en-US')+' DT · المتبقي: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات':'');
      if(payout>0&&machine){machine.classList.add('gc-win');celebrateSlot(machine,payout);}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
-     await wait(document.body.classList.contains('gc-turbo-on')?300:900);
+     await wait(document.body.classList.contains('gc-turbo-on')?250:850);
      if(machine)machine.classList.remove('gc-win');
      if(left<=0)break;
     }
-        bonusStatus.textContent='🏆 انتهى البونيس · إجمالي الأرباح: '+Number(lastData?.bonus_total||0).toLocaleString('en-US')+' DT · الرصيد النهائي '+(balance?balance.textContent:'')+' DT';
+    bonusStatus.textContent='🏆 انتهى البونيس · مجموع الأرباح: '+Number(lastData?.bonus_total||0).toLocaleString('en-US')+' DT · الرصيد: '+(balance?balance.textContent:'')+' DT';
+    startBonus.hidden=true;
    }catch(err){bonusStatus.textContent='توقفت جولات البونيس: '+String(err.message||'خطأ غير معروف');}
-   finally{bonusBusy=false;buyBonus.disabled=false;const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-spinning','gc-bonus-active');}
+   finally{bonusBusy=false;buyBonus.disabled=false;startBonus.disabled=false;machine?.classList.remove('gc-spinning','gc-bonus-active');}
+  };
+  buyBonus.addEventListener('click',async()=>{
+   const amount=Number(bet.value);
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة.';return;}
+   if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
+   buyBonus.disabled=true;bonusStatus.textContent='جارٍ شراء البونيس...';
+   try{
+    const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
+    if(error)throw error;
+    if(!data||typeof data.balance!=='number')throw new Error('تعذّر تأكيد الشراء');
+    const balance=document.getElementById('balance')||document.getElementById('myPoints');
+    if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
+    bonusStatus.textContent='تم الشراء · يبدأ اللعب التلقائي الآن';
+    await playBonusSequence();
+   }catch(err){bonusStatus.textContent=String(err.message||'تعذّر شراء البونيس');}
+   finally{buyBonus.disabled=false;}
   });
+  startBonus.addEventListener('click',playBonusSequence);
  }
 
  if(isSlot){
@@ -378,8 +388,9 @@ function open(name,key){
    if(reelTicker){clearInterval(reelTicker);reelTicker=null;}
    if(error){result.classList.add('gc-error');result.textContent=error.message.includes('Insufficient points')?'رصيد DT لا يكفي لهذا الرهان.':error.message;return;}
    if(!data||typeof data.balance!=='number'){result.classList.add('gc-error');result.textContent='لم تصل نتيجة صحيحة من الخادم. حدّث الصفحة وحاول مجدداً.';return;}
-   let slotNeedsUpgrade=false;if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols=slotIcons;const validSymbols=new Set(['cherry','lemon','bell','grape','seven','diamond','crown','dragon']);const grid=Array.isArray(data.grid)&&data.grid.length===3&&data.grid.every(line=>Array.isArray(line)&&line.length===5&&line.every(symbol=>validSymbols.has(symbol)))?data.grid:null;const wins=Array.isArray(data.winning_lines)?data.winning_lines.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=10):[];const cells=[...machine.querySelectorAll('.gc-slot-reel')];if(!grid){slotNeedsUpgrade=true;machine.classList.remove('gc-spinning');cells.forEach(cell=>{cell.querySelector('span').textContent='⚠️';cell.classList.remove('gc-cell-win');cell.classList.add('gc-reel-stopped');});const payline=box.querySelector('.gc-slot-payline');payline.classList.remove('gc-payline-hit');payline.textContent='تحديث قاعدة البيانات مطلوب';box.querySelector('.gc-slot-outcome').textContent=(data.outcome||'انتهت الجولة')+' · يلزم تفعيل محرك 5×3';}else{machine.classList.remove('gc-spinning');for(let col=0;col<5;col++){const columnCells=cells.filter(cell=>Number(cell.dataset.col)===col);columnCells.forEach(cell=>{const r=Number(cell.dataset.row),symbolKey=grid[r][col];cell.classList.toggle('gc-cell-win',wins.some(n=>{const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]][n-1];return lineRows&&lineRows[col]===r;}));cell.querySelector('span').innerHTML=slotSymbolMarkup(symbolKey,key);cell.classList.remove('gc-reel-stopped');cell.classList.add('gc-reel-stopping');});await Promise.all(columnCells.map(cell=>new Promise(resolve=>{if(typeof cell.animate!=='function'){setTimeout(resolve,405+col*45);return;}const motion=cell.animate([{transform:'translateY(-165%) scaleY(.92)',filter:'blur(7px)',opacity:.35},{transform:'translateY(9%) scaleY(1.035)',filter:'blur(1px)',opacity:1,offset:.72},{transform:'translateY(-4%) scaleY(.99)',filter:'blur(0)',opacity:1,offset:.88},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:360+col*45,delay:col*55,easing:'cubic-bezier(.12,.72,.18,1)',fill:'both'});motion.onfinish=()=>resolve();motion.oncancel=()=>resolve();})));columnCells.forEach(cell=>{cell.classList.remove('gc-reel-stopping');cell.classList.add('gc-reel-stopped');});} const payline=box.querySelector('.gc-slot-payline');payline.classList.toggle('gc-payline-hit',wins.length>0);payline.textContent=wins.length?'★ خطوط رابحة: '+wins.join(' · ')+' ★':'10 خطوط ربح · لا يوجد تطابق';box.querySelector('.gc-slot-outcome').textContent=data.outcome||'انتهت الجولة';}}else{const outcome=data.outcome||'انتهت الجولة';result.dataset.roundOutcome=outcome;}
+   let slotNeedsUpgrade=false;if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols=slotIcons;const validSymbols=new Set(['cherry','lemon','bell','grape','seven','diamond','crown','dragon','scatter']);const grid=Array.isArray(data.grid)&&data.grid.length===3&&data.grid.every(line=>Array.isArray(line)&&line.length===5&&line.every(symbol=>validSymbols.has(symbol)))?data.grid:null;const wins=Array.isArray(data.winning_lines)?data.winning_lines.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=10):[];const cells=[...machine.querySelectorAll('.gc-slot-reel')];if(!grid){slotNeedsUpgrade=true;machine.classList.remove('gc-spinning');cells.forEach(cell=>{cell.querySelector('span').textContent='⚠️';cell.classList.remove('gc-cell-win');cell.classList.add('gc-reel-stopped');});const payline=box.querySelector('.gc-slot-payline');payline.classList.remove('gc-payline-hit');payline.textContent='تحديث قاعدة البيانات مطلوب';box.querySelector('.gc-slot-outcome').textContent=(data.outcome||'انتهت الجولة')+' · يلزم تفعيل محرك 5×3';}else{machine.classList.remove('gc-spinning');for(let col=0;col<5;col++){const columnCells=cells.filter(cell=>Number(cell.dataset.col)===col);columnCells.forEach(cell=>{const r=Number(cell.dataset.row),symbolKey=grid[r][col];cell.classList.toggle('gc-cell-win',wins.some(n=>{const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]][n-1];return lineRows&&lineRows[col]===r;}));cell.querySelector('span').innerHTML=slotSymbolMarkup(symbolKey,key);cell.classList.remove('gc-reel-stopped');cell.classList.add('gc-reel-stopping');});await Promise.all(columnCells.map(cell=>new Promise(resolve=>{if(typeof cell.animate!=='function'){setTimeout(resolve,405+col*45);return;}const motion=cell.animate([{transform:'translateY(-165%) scaleY(.92)',filter:'blur(7px)',opacity:.35},{transform:'translateY(9%) scaleY(1.035)',filter:'blur(1px)',opacity:1,offset:.72},{transform:'translateY(-4%) scaleY(.99)',filter:'blur(0)',opacity:1,offset:.88},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:360+col*45,delay:col*55,easing:'cubic-bezier(.12,.72,.18,1)',fill:'both'});motion.onfinish=()=>resolve();motion.oncancel=()=>resolve();})));columnCells.forEach(cell=>{cell.classList.remove('gc-reel-stopping');cell.classList.add('gc-reel-stopped');});} const payline=box.querySelector('.gc-slot-payline');payline.classList.toggle('gc-payline-hit',wins.length>0);payline.textContent=wins.length?'★ خطوط رابحة: '+wins.join(' · ')+' ★':'10 خطوط ربح · لا يوجد تطابق';box.querySelector('.gc-slot-outcome').textContent=data.outcome||'انتهت الجولة';}}else{const outcome=data.outcome||'انتهت الجولة';result.dataset.roundOutcome=outcome;}
    result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+(!isSlot?(result.dataset.roundOutcome||'')+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' DT · الرصيد '+Number(data.balance).toLocaleString('en-US')+' 🪙 DT'+(slotNeedsUpgrade?' · فعّل تحديث محرك السلوت في Supabase.':'');
+   if(isSlot&&Number(data.free_spins_awarded)>0){const bonusStart=round.querySelector('.gc-bonus-start');if(bonusStart){bonusStart.hidden=false;bonusStart.textContent='🌟 ابدأ '+data.free_spins_awarded+' جولات بونيس مجانية';}result.textContent+=' · 🌟 ظهرت '+data.scatter_count+' كرات بونيس!';}
    if(isSlot&&Number(data.payout)>amount){const winningMachine=box.querySelector('.gc-slot-machine');if(winningMachine)celebrateSlot(winningMachine,data.payout);}
    const balance=document.getElementById('balance')||document.getElementById('myPoints');if(balance)balance.textContent=Number(data.balance).toLocaleString('en-US');
    document.dispatchEvent(new CustomEvent('gc:round-complete'));
