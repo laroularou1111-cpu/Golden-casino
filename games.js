@@ -308,7 +308,8 @@ async function gcScatterSuspense(machine,grid,revealedCol,state,waitFn){
   tease.remove();machine.classList.remove('gc-scatter-tension');
  }
 }
-\nfunction celebrateSlot(machine,payout){
+
+function celebrateSlot(machine,payout){
  const old=machine.querySelector('.gc-win-celebration');if(old)old.remove();
  const layer=document.createElement('div');layer.className='gc-win-celebration';layer.setAttribute('aria-label','ربح مؤكد: '+Number(payout).toLocaleString('en-US')+' 🪙 DT');
  const banner=document.createElement('div');banner.className='gc-win-banner';
@@ -417,6 +418,7 @@ function open(name,key){
       const cells=[...machine.querySelectorAll('.gc-slot-reel')];
       const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]];
       const winning=Array.isArray(data.winning_lines)?data.winning_lines.map(Number):[];
+      const suspenseState={shown:false};
       for(let col=0;col<5;col++){
        const column=cells.filter(cell=>Number(cell.dataset.col)===col);
        column.forEach(cell=>{
@@ -431,6 +433,7 @@ function open(name,key){
         }
        });
        await wait(100+col*45);
+       await gcScatterSuspense(machine,grid,col,suspenseState,wait);
       }
       machine.classList.remove('gc-spinning');
       drawBonusLines(machine,cells,winning,lineRows);
