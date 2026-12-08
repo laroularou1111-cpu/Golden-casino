@@ -360,12 +360,12 @@ function open(name,key){
  const syncGameBalance=value=>{const n=Number(value);if(!Number.isFinite(n))return;const shown=n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' DT';const source=document.getElementById('myPoints');if(source)source.textContent=shown;const dockValue=document.getElementById('gcDockBalanceValue');if(dockValue)dockValue.textContent=shown;};
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='قيمة الرهان';
- const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','قيمة الرهان بـ DT');
+ const minBet=isSlot?0.2:1,betStep=isSlot?0.1:1;const bet=document.createElement('input');bet.type='number';bet.min=String(minBet);bet.max='1000000';bet.step=String(betStep);bet.value='10';bet.setAttribute('aria-label','قيمة الرهان بـ DT');
  const choice=document.createElement('select');choice.setAttribute('aria-label','اختيار الجولة');
  const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر'],['even','زوجي'],['odd','فردي']]:type==='baccarat'?[['player','اللاعب'],['banker','الموزّع'],['tie','تعادل']]:type==='poker'?[['player','يد اللاعب'],['dealer','يد الموزّع'],['tie','تعادل']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
  choices.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;choice.append(option);});
  choice.hidden=!choices.length;
- const stepper=document.createElement('div');stepper.className='gc-bet-stepper';const down=document.createElement('button');down.type='button';down.textContent='−';down.setAttribute('aria-label','تقليل الرهان');const up=document.createElement('button');up.type='button';up.textContent='+';up.setAttribute('aria-label','زيادة الرهان');down.addEventListener('click',()=>{bet.value=String(Math.max(1,Number(bet.value||1)-1));});up.addEventListener('click',()=>{bet.value=String(Math.min(1000000,Number(bet.value||1)+1));});stepper.append(down,bet,up);const play=document.createElement('button');play.id='gcPlayRound';play.type='button';play.textContent='✦  SPIN  ✦';
+ const stepper=document.createElement('div');stepper.className='gc-bet-stepper';const down=document.createElement('button');down.type='button';down.textContent='−';down.setAttribute('aria-label','تقليل الرهان');const up=document.createElement('button');up.type='button';up.textContent='+';up.setAttribute('aria-label','زيادة الرهان');down.addEventListener('click',()=>{bet.value=(Math.max(minBet,Math.round((Number(bet.value||minBet)-betStep)*1000)/1000)).toFixed(3);});up.addEventListener('click',()=>{bet.value=(Math.min(1000000,Math.round((Number(bet.value||minBet)+betStep)*1000)/1000)).toFixed(3);});stepper.append(down,bet,up);const play=document.createElement('button');play.id='gcPlayRound';play.type='button';play.textContent='✦  SPIN  ✦';
  const result=document.createElement('div');result.className='gc-round-result';result.setAttribute('aria-live','polite');
  round.append(betLabel,stepper,choice,play,result);box.append(round);
 
@@ -464,7 +464,7 @@ function open(name,key){
   };
   buyBonus.addEventListener('click',async()=>{
    const amount=Number(bet.value);
-   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة.';return;}
+   if(!Number.isFinite(amount)||amount<0.2||amount>1000000||Math.round(amount*1000)!==amount*1000){bonusStatus.textContent='أقل رهان للبونيس 0.200 DT.';return;}
    if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
    if(!window.confirm('تأكيد شراء 10 جولات بونيس مقابل '+(amount*10).toLocaleString('en-US')+' DT؟ بعد الموافقة ستبدأ الجولات تلقائياً.'))return;
    buyBonus.disabled=true;bonusStatus.textContent='جارٍ شراء البونيس...';
@@ -550,7 +550,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
 
  play.addEventListener('click',async()=>{
   const amount=Number(bet.value);
-  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){result.textContent='أدخل رهانا صحيحا بين 1 ومليون DT.';return;}
+  if(!Number.isFinite(amount)||amount<(isSlot?0.2:1)||amount>1000000||Math.round(amount*1000)!==amount*1000){result.textContent=isSlot?'أقل رهان للسلوت 0.200 DT.':'أدخل رهانا صحيحا بين 1 ومليون DT.';return;}
   if(!window.client){result.textContent='خدمة الحساب غير متاحة حاليا.';return;}
   play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-win');machine?.querySelectorAll('.gc-reel-stopped,.gc-cell-win').forEach(cell=>cell.classList.remove('gc-reel-stopped','gc-cell-win'));machine?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
   let reelTicker=null;
