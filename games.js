@@ -360,7 +360,7 @@ function open(name,key){
  const syncGameBalance=value=>{const n=Number(value);if(!Number.isFinite(n))return;const shown=n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' DT';const source=document.getElementById('myPoints');if(source)source.textContent=shown;const dockValue=document.getElementById('gcDockBalanceValue');if(dockValue)dockValue.textContent=shown;};
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='قيمة الرهان';
- const bet=document.createElement('input');bet.type='number';bet.min=isSlot?'0.100':'1';bet.max='1000000';bet.step=isSlot?'0.001':'1';bet.value=isSlot?'1.000':'10';bet.setAttribute('aria-label','قيمة الرهان بـ DT');
+ const bet=document.createElement('input');bet.type='number';bet.min='1';bet.max='1000000';bet.step='1';bet.value='10';bet.setAttribute('aria-label','قيمة الرهان بـ DT');
  const choice=document.createElement('select');choice.setAttribute('aria-label','اختيار الجولة');
  const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر'],['even','زوجي'],['odd','فردي']]:type==='baccarat'?[['player','اللاعب'],['banker','الموزّع'],['tie','تعادل']]:type==='poker'?[['player','يد اللاعب'],['dealer','يد الموزّع'],['tie','تعادل']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
  choices.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;choice.append(option);});
@@ -444,7 +444,7 @@ function open(name,key){
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
      bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(added>0?' · 🌟 +'+added+' جولات إضافية':'');
      bonusWin.textContent='ربح هذه الجولة: +'+fmtDT(payout)+' DT  |  إجمالي ربح البونيس: '+fmtDT(total)+' DT';
-     if(payout>0&&machine){machine.classList.add('gc-win');const winLayer=celebrateSlot(machine,payout);if(payout>=50){await wait(4150);if(winLayer.isConnected)winLayer.remove();}}
+     if(payout>0&&machine){machine.classList.add('gc-win');}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
      await wait(250);
      if(machine)machine.classList.remove('gc-win');
@@ -466,7 +466,7 @@ function open(name,key){
   };
   buyBonus.addEventListener('click',async()=>{
    const amount=Number(bet.value);
-   if(!Number.isFinite(amount)||amount<0.1||amount>1000000||Math.abs(amount*1000-Math.round(amount*1000))>1e-7){bonusStatus.textContent='أقل رهان هو 0.100 DT.';return;}
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){bonusStatus.textContent='أدخل قيمة رهان صحيحة.';return;}
    if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
    if(!window.confirm('تأكيد شراء 10 جولات بونيس مقابل '+(amount*10).toLocaleString('en-US')+' DT؟ بعد الموافقة ستبدأ الجولات تلقائياً.'))return;
    buyBonus.disabled=true;bonusStatus.textContent='جارٍ شراء البونيس...';
@@ -552,7 +552,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
 
  play.addEventListener('click',async()=>{
   const amount=Number(bet.value);
-  if(!Number.isFinite(amount)||amount<(isSlot?0.1:1)||amount>1000000||(isSlot&&Math.abs(amount*1000-Math.round(amount*1000))>1e-7)){result.textContent=isSlot?'أقل رهان هو 0.100 DT.':'أدخل رهانا صحيحا بين 1 ومليون DT.';return;}
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){result.textContent='أدخل رهانا صحيحا بين 1 ومليون DT.';return;}
   if(!window.client){result.textContent='خدمة الحساب غير متاحة حاليا.';return;}
   play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-win');machine?.querySelectorAll('.gc-reel-stopped,.gc-cell-win').forEach(cell=>cell.classList.remove('gc-reel-stopped','gc-cell-win'));machine?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
   let reelTicker=null;
