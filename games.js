@@ -371,7 +371,7 @@ function open(name,key){
 
  if(isSlot){
   const bonus=document.createElement('div');bonus.className='gc-bonus-panel';
-  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">رموز SCATTER و WILD · 10 جولات مجانية · أرباح متراكمة</div><div class="gc-bonus-spin-counter" aria-live="polite" style="display:none;margin:9px auto;padding:7px 12px;max-width:290px;border:1px solid #e8bd55;border-radius:9px;background:#171006;color:#ffe9a6;font-size:14px;font-weight:900;text-align:center">＋0 جولات مضافة · المتبقي 0</div><div class="gc-bonus-win" aria-live="polite">ربح البونيس: 0 DT</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">🎁 شراء 10 جولات بونيس</button><button type="button" class="gc-bonus-start" hidden>🌟 ابدأ الجولات المجانية</button></div><div class="gc-bonus-status" aria-live="polite">اجمع 3 كرات SCATTER أو اشترِ البونيس</div><div class="gc-bonus-progress"><span></span></div>';
+  bonus.innerHTML='<div class="gc-bonus-heading">✦ GOLDEN BONUS ✦</div><div class="gc-bonus-copy">رموز SCATTER و WILD · 10 جولات مجانية · الحد الأدنى لرصيد الشراء 20 DT</div><div class="gc-bonus-spin-counter" aria-live="polite" style="display:none;margin:9px auto;padding:7px 12px;max-width:290px;border:1px solid #e8bd55;border-radius:9px;background:#171006;color:#ffe9a6;font-size:14px;font-weight:900;text-align:center">＋0 جولات مضافة · المتبقي 0</div><div class="gc-bonus-win" aria-live="polite" style="display:none">ربح البونيس: 0 DT</div><div class="gc-bonus-actions"><button type="button" class="gc-bonus-buy">🎁 شراء 10 جولات بونيس</button><button type="button" class="gc-bonus-start" hidden>🌟 ابدأ الجولات المجانية</button></div><div class="gc-bonus-status" aria-live="polite">اجمع 3 كرات SCATTER أو اشترِ البونيس</div><div class="gc-bonus-progress"><span></span></div>';
   round.append(bonus);
   const buyBonus=bonus.querySelector('.gc-bonus-buy'),startBonus=bonus.querySelector('.gc-bonus-start'),bonusStatus=bonus.querySelector('.gc-bonus-status'),bonusWin=bonus.querySelector('.gc-bonus-win'),bonusCounter=bonus.querySelector('.gc-bonus-spin-counter'),progress=bonus.querySelector('.gc-bonus-progress span');
   let remainingSpins=0;
@@ -454,9 +454,7 @@ function open(name,key){
     if(Number(lastData?.free_spins||0)>0){startBonus.hidden=false;startBonus.textContent='🌟 مواصلة '+Number(lastData.free_spins)+' جولات بونيس متبقية';}else{startBonus.hidden=true;}
     if(Number(lastData?.free_spins||0)<=0){
      const finalTotal=Number(lastData?.bonus_total||0);
-     bonusStatus.textContent='🏆 اكتمل البونيس · الربح الجملي '+fmtDT(finalTotal)+' DT';
-     bonusWin.innerHTML='الربح الجملي للبونيس<br><strong>'+fmtDT(finalTotal)+' DT</strong>';
-     bonusWin.classList.add('gc-bonus-final-win');
+     bonusStatus.textContent='🏆 اكتملت جولات البونيس';
      const finalPanel=document.createElement('div');finalPanel.className='gc-bonus-final';finalPanel.innerHTML='<div class="gc-bonus-final-kicker">GOLDEN BONUS COMPLETE</div><div class="gc-bonus-final-title">مبروك! انتهت جولات البونيس</div><strong>'+fmtDT(finalTotal)+' DT</strong><small>إجمالي الأرباح المحققة في هذه الجولة</small>';
      bonus.append(finalPanel);
      finalPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
