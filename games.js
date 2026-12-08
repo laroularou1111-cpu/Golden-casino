@@ -520,7 +520,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
    const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','زيادة الرهان');
    if(oldButtons[0])oldButtons[0].replaceWith(minus);
    if(oldButtons[1])oldButtons[1].replaceWith(plus);
-   const adjustBet=delta=>{const current=Number(bet.value)||1;bet.value=String(Math.max(1,Math.min(1000000,current+delta)));bet.dispatchEvent(new Event('input',{bubbles:true}));bet.dispatchEvent(new Event('change',{bubbles:true}));};
+   const adjustBet=delta=>{const current=Number(bet.value)||minBet;const next=Math.max(minBet,Math.min(1000000,Math.round((current*1000+delta*betStep*1000))/1000));bet.value=next.toFixed(3);bet.dispatchEvent(new Event('input',{bubbles:true}));bet.dispatchEvent(new Event('change',{bubbles:true}));};
    minus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(-1);});
    plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(1);});
    for(const b of [minus,plus]){b.style.position='relative';b.style.zIndex='20';b.style.pointerEvents='auto';b.style.touchAction='manipulation';}
