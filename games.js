@@ -441,8 +441,9 @@ function open(name,key){
      const left=Number(data.free_spins)||0,total=Number(data.bonus_total)||0,payout=Number(data.payout)||0;
      const added=Math.max(0,left-Math.max(0,previousRemaining-1));
      remainingSpins=left;previousRemaining=left;showBonusCounter(added,left);
+     if(added>0&&machine){const extra=document.createElement('div');extra.className='gc-scatter-award';extra.textContent='🌟 مبروك! ربحت '+added+' ضربات إضافية 🌟';machine.append(extra);setTimeout(()=>extra.remove(),3600);}
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
-     bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(Number(data.scatter_count)>=3?' · 🌟 +5 جولات':'');
+     bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(added>0?' · 🌟 +'+added+' جولات إضافية':'');
      bonusWin.textContent='ربح هذه الجولة: +'+fmtDT(payout)+' DT  |  إجمالي ربح البونيس: '+fmtDT(total)+' DT';
      if(payout>0&&machine){machine.classList.add('gc-win');const winLayer=celebrateSlot(machine,payout);if(payout>=50){await wait(4150);if(winLayer.isConnected)winLayer.remove();}}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
