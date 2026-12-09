@@ -559,7 +559,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
    plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(1);});
    for(const b of [minus,plus]){b.style.position='relative';b.style.zIndex='20';b.style.pointerEvents='auto';b.style.touchAction='manipulation';}
   }
-  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel){dock.after(bonusPanel);const buyBonusButton=bonusPanel.querySelector('.gc-bonus-buy');if(buyBonusButton){const updateBonusPrice=()=>{buyBonusButton.innerHTML='<span>شراء البونيس</span><strong>'+fmtDT((Number(bet.value)||0.2)*100)+' DT</strong>';};updateBonusPrice();bet.addEventListener('input',updateBonusPrice);bet.addEventListener('change',updateBonusPrice);dockCenter.append(buyBonusButton);}}dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
+  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel){dock.after(bonusPanel);const buyBonusButton=bonusPanel.querySelector('.gc-bonus-buy');if(buyBonusButton){const updateBonusPrice=()=>{if(remainingSpins>0){buyBonusButton.innerHTML='<span>مواصلة البونيس</span><strong>'+fmtDT(Number(bonusBet)||0)+' DT</strong>';}else{buyBonusButton.innerHTML='<span>شراء البونيس</span><strong>'+fmtDT((Number(bet.value)||0.2)*100)+' DT</strong>';}};updateBonusPrice();bet.addEventListener('input',updateBonusPrice);bet.addEventListener('change',updateBonusPrice);dockCenter.append(buyBonusButton);}}dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
