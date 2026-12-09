@@ -574,7 +574,7 @@ function open(name,key){
    }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');if(msg.includes('Use your current bonus spins first')){bonusStateLoaded=false;await loadBonusStatus();bonusStatus.textContent='وجدنا جولات بونيس متبقية؛ جارٍ استكمالها دون خصم رصيد جديد...';await playBonusSequence();return;}bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg;}
    finally{if(!bonusAwaitingStart)buyBonus.disabled=false;}
   });
-  startBonus.addEventListener('click',()=>{if(remainingSpins>0){bonusAwaitingStart=false;playBonusSequence();}});
+  startBonus.addEventListener('click',()=>{if(remainingSpins>0){bonusAwaitingStart=false;box.querySelector('.gc-purchase-scatter-reveal')?.remove();playBonusSequence();}});
  }
 
  if(isSlot){
