@@ -506,11 +506,14 @@ function open(name,key){
     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
     if(error)throw error;
     if(!data||typeof data.balance!=='number')throw new Error('تعذّر تأكيد الشراء');
+    remainingSpins=Math.max(0,Number(data.free_spins)||10);
+    bonusBet=Number(data.spin_bet)||amount;
+    bonusStateLoaded=true;
     const balance=document.getElementById('balance')||document.getElementById('myPoints');
     if(balance)syncGameBalance(data.balance);
     bonusStatus.textContent='تم الشراء · يبدأ اللعب التلقائي الآن';
     await playBonusSequence();
-   }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');if(msg.includes('Use your current bonus spins first')){bonusStatus.textContent='وجدنا جولات بونيس متبقية؛ جارٍ استكمالها دون خصم رصيد جديد...';await playBonusSequence();return;}bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg;}
+   }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');if(msg.includes('Use your current bonus spins first')){bonusStateLoaded=false;await loadBonusStatus();bonusStatus.textContent='وجدنا جولات بونيس متبقية؛ جارٍ استكمالها دون خصم رصيد جديد...';await playBonusSequence();return;}bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg;}
    finally{buyBonus.disabled=false;}
   });
   startBonus.addEventListener('click',playBonusSequence);
