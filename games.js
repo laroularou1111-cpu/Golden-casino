@@ -482,7 +482,7 @@ function open(name,key){
     if(balance)syncGameBalance(data.balance);
     bonusStatus.textContent='تم الشراء · يبدأ اللعب التلقائي الآن';
     await playBonusSequence();
-   }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg.includes('Use your current bonus spins first')?'عندك جولات بونيس متبقية؛ استعملها قبل شراء باقة جديدة.':msg;}
+   }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');if(msg.includes('Use your current bonus spins first')){bonusStatus.textContent='وجدنا جولات بونيس متبقية؛ جارٍ استكمالها دون خصم رصيد جديد...';await playBonusSequence();return;}bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg;}
    finally{buyBonus.disabled=false;}
   });
   startBonus.addEventListener('click',playBonusSequence);
