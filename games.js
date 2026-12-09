@@ -330,7 +330,8 @@ function showPurchaseScatterReveal(machine,scatterCount,spinCount){
  }
  const award=document.createElement('strong');
  award.textContent=scatterCount+' SCATTER  →  '+spinCount+' جولات مجانية';
- award.style.cssText='color:#fff2b2;font-size:clamp(15px,4vw,22px);font-weight:1000;text-align:center;text-shadow:0 0 12px #ffbd38';
+ award.style.cssText='color:#fff2b2;font-size:clamp(15px,4vw,22px);font-weight:1000;text-align:center;text-shadow:0 0 12px #ffbd38;opacity:0;transition:opacity .5s ease';
+ setTimeout(()=>{award.style.opacity='1';},1800);
  layer.append(title,balls,award);
  machine.append(layer);
  setTimeout(()=>layer.remove(),5500);
@@ -557,15 +558,19 @@ function open(name,key){
     const balance=document.getElementById('balance')||document.getElementById('myPoints');
     if(balance)syncGameBalance(data.balance);
     bonusAwaitingStart=true;
+    bonusWin.style.display='none';
+    startBonus.hidden=true;
+    buyBonus.disabled=true;
+    bonusStatus.textContent='تم الشراء. شاهد كرات SCATTER؛ سيظهر عدد الجولات بعد اكتمال الكشف.';
+    showPurchaseScatterReveal(box.querySelector('.gc-slot-machine'),purchasedScatters,remainingSpins);
+    await wait(2050);
     showBonusCounter(0,remainingSpins);
     bonusWin.style.display='block';
     bonusWin.textContent='🎁 '+purchasedScatters+' SCATTER · '+remainingSpins+' جولات مجانية';
-    showPurchaseScatterReveal(box.querySelector('.gc-slot-machine'),purchasedScatters,remainingSpins);
     startBonus.hidden=false;
     startBonus.disabled=false;
     startBonus.textContent='تأكيد وابدأ '+remainingSpins+' جولات';
-    buyBonus.disabled=true;
-    bonusStatus.textContent='تم الشراء. ظهرت '+purchasedScatters+' كرات SCATTER وربحت '+remainingSpins+' جولات. اضغط «تأكيد» لبدء البونيس.';
+    bonusStatus.textContent='ربحت '+remainingSpins+' جولات مجانية. اضغط «تأكيد» لبدء البونيس.';
    }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');if(msg.includes('Use your current bonus spins first')){bonusStateLoaded=false;await loadBonusStatus();bonusStatus.textContent='وجدنا جولات بونيس متبقية؛ جارٍ استكمالها دون خصم رصيد جديد...';await playBonusSequence();return;}bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg;}
    finally{if(!bonusAwaitingStart)buyBonus.disabled=false;}
   });
