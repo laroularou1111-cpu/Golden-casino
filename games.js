@@ -311,13 +311,17 @@ async function gcScatterSuspense(machine,grid,revealedCol,state,waitFn){
  }
 }
 
-function celebrateSlot(machine,payout){
+function celebrateSlot(machine,payout,betAmount){
  const old=machine.querySelector('.gc-win-celebration');if(old)old.remove();
- const layer=document.createElement('div');layer.className='gc-win-celebration';layer.setAttribute('aria-label','ربح مؤكد: '+Number(payout).toLocaleString('en-US')+' 🪙 DT');
+ const layer=document.createElement('div');layer.className='gc-win-celebration';layer.setAttribute('aria-label','ربح مؤكد: '+Number(payout).toLocaleString('en-US')+' DT');
  const banner=document.createElement('div');banner.className='gc-win-banner';
  const title=document.createElement('strong');const amount=document.createElement('span');
- const multiple=Number(payout);title.textContent='الربح الجملي لهذه الجولة';
- amount.textContent=fmtDT(multiple)+' DT';banner.append(title,amount);layer.append(banner);
+ const ratio=Number(betAmount)>0?Number(payout)/Number(betAmount):0;
+ title.textContent=ratio>=50?'SENSATIONAL':ratio>=20?'BIG WIN':'WIN';
+ amount.textContent=fmtDT(Number(payout))+' DT';
+ const caption=document.createElement('small');caption.textContent=ratio>=50?'ربح استثنائي!':ratio>=20?'فوز كبير!':'الربح الجملي لهذه الجولة';
+ caption.style.cssText='display:block;margin-top:8px;color:#ffe8a7;font-size:12px;font-weight:800';
+ banner.append(title,amount,caption);layer.append(banner);
  machine.append(layer);setTimeout(()=>layer.remove(),4100);return layer;
 }
 function open(name,key){
@@ -467,7 +471,7 @@ function open(name,key){
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
      bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(added>0?' · 🌟 +'+added+' جولات إضافية':'');
      bonusWin.textContent='ربح هذه الجولة: +'+fmtDT(payout)+' DT  |  إجمالي ربح البونيس: '+fmtDT(total)+' DT';
-     if(payout>0&&machine){machine.classList.add('gc-win');}
+     if(payout>0&&machine){machine.classList.add('gc-win');celebrateSlot(machine,payout,bonusBet||bet.value);}
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
      await wait(250);
      if(machine)machine.classList.remove('gc-win');
@@ -650,7 +654,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
 }}else{const outcome=data.outcome||'انتهت الجولة';result.dataset.roundOutcome=outcome;}
    result.textContent=(choices.length?'اختيارك: '+choice.options[choice.selectedIndex].text+' · ':'')+(!isSlot?(result.dataset.roundOutcome||'')+' · ':'')+'المضاعف ×'+data.multiplier+' · العائد '+Number(data.payout).toLocaleString('en-US')+' DT · الرصيد '+Number(data.balance).toLocaleString('en-US')+' 🪙 DT'+(slotNeedsUpgrade?' · فعّل تحديث محرك السلوت في Supabase.':'');
    if(isSlot&&Number(data.scatter_count)>=3){const bonusStart=round.querySelector('.gc-bonus-start');const awarded=Math.max(0,Number(data.free_spins_awarded)||0);remainingSpins=Math.max(0,Number(data.free_spins)||awarded);bonusBet=amount;bonusStateLoaded=true;buyBonus.textContent='▶ مواصلة البونيس';if(bonusStart){bonusStart.hidden=false;bonusStart.textContent='🌟 '+remainingSpins+' جولات بونيس متبقية';}if(remainingSpins>0){showBonusCounter(awarded||remainingSpins,remainingSpins);result.textContent+=' · 🌟 ظهرت '+data.scatter_count+' كرات SCATTER! ربحت '+(awarded||remainingSpins)+' جولات بونيس. المتبقي '+remainingSpins+'. يبدأ اللعب تلقائياً.';}else{result.textContent+=' · ⚠️ ظهرت 3 رموز SCATTER لكن الخادم لم يُرجع عدّاد البونيس؛ أعد المحاولة بعد تحديث الصفحة.';}const scatterCallout=document.createElement('div');scatterCallout.className='gc-scatter-award';scatterCallout.textContent='🌟 مبروك! جولات البونيس: '+remainingSpins+' 🌟';box.querySelector('.gc-slot-machine')?.append(scatterCallout);setTimeout(()=>scatterCallout.remove(),4200);if(remainingSpins>0){setTimeout(async()=>{const winLayer=box.querySelector('.gc-win-celebration');if(winLayer)await new Promise(resolve=>setTimeout(resolve,4100));if(!bonusBusy)playBonusSequence();},650);}}
-   if(isSlot&&Number(data.payout)>0){const winningMachine=box.querySelector('.gc-slot-machine');if(winningMachine)celebrateSlot(winningMachine,data.payout);}
+   if(isSlot&&Number(data.payout)>0){const winningMachine=box.querySelector('.gc-slot-machine');if(winningMachine)celebrateSlot(winningMachine,data.payout,amount);}
    const balance=document.getElementById('balance')||document.getElementById('myPoints');if(balance)syncGameBalance(data.balance);
    document.dispatchEvent(new CustomEvent('gc:round-complete'));
   }catch(err){result.classList.add('gc-error');result.textContent='تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مجدداً.';}
