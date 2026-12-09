@@ -311,6 +311,32 @@ async function gcScatterSuspense(machine,grid,revealedCol,state,waitFn){
  }
 }
 
+function showPurchaseScatterReveal(machine,scatterCount,spinCount){
+ if(!machine)return null;
+ machine.querySelectorAll('.gc-purchase-scatter-reveal').forEach(node=>node.remove());
+ const layer=document.createElement('div');
+ layer.className='gc-purchase-scatter-reveal';
+ layer.style.cssText='position:absolute;z-index:18;inset:8% 4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:14px 8px;border:3px double #ffe69a;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#8c3d0c,#260905 72%);box-shadow:0 0 30px #ffc83f;pointer-events:none;animation:gcWinPop .5s ease-out';
+ const title=document.createElement('strong');
+ title.textContent='SCATTER BONUS';
+ title.style.cssText='color:#fff0a3;font:1000 clamp(20px,5vw,30px) Georgia,serif;text-shadow:0 0 14px #ffb72b;letter-spacing:2px';
+ const balls=document.createElement('div');
+ balls.style.cssText='display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,18px);flex-wrap:wrap';
+ for(let i=0;i<scatterCount;i++){
+  const ball=document.createElement('span');
+  ball.textContent='SCATTER';
+  ball.style.cssText='display:grid;place-items:center;width:clamp(54px,15vw,82px);height:clamp(54px,15vw,82px);border:3px solid #fff0a8;border-radius:50%;background:radial-gradient(circle at 32% 22%,#fffbd0 0 7%,#ffe45c 18%,#e58b12 52%,#702806 100%);box-shadow:inset 0 0 12px #fff9,0 0 20px #ffbf32;color:#fff9c9;font-size:clamp(8px,2vw,11px);font-weight:1000;text-shadow:0 2px 5px #713000;animation:gcScatterPulse .8s ease-in-out infinite alternate';
+  balls.append(ball);
+ }
+ const award=document.createElement('strong');
+ award.textContent=scatterCount+' SCATTER  →  '+spinCount+' جولات مجانية';
+ award.style.cssText='color:#fff2b2;font-size:clamp(15px,4vw,22px);font-weight:1000;text-align:center;text-shadow:0 0 12px #ffbd38';
+ layer.append(title,balls,award);
+ machine.append(layer);
+ setTimeout(()=>layer.remove(),5500);
+ return layer;
+}
+
 function celebrateSlot(machine,payout,betAmount){
  const old=machine.querySelector('.gc-win-celebration');if(old)old.remove();
  const layer=document.createElement('div');layer.className='gc-win-celebration';layer.setAttribute('aria-label','ربح مؤكد: '+Number(payout).toLocaleString('en-US')+' DT');
@@ -374,7 +400,7 @@ function open(name,key){
  const stepper=document.createElement('div');stepper.className='gc-bet-stepper';const down=document.createElement('button');down.type='button';down.textContent='−';down.setAttribute('aria-label','تقليل الرهان');const up=document.createElement('button');up.type='button';up.textContent='+';up.setAttribute('aria-label','زيادة الرهان');down.addEventListener('click',()=>{bet.value=(Math.max(minBet,Math.round((Number(bet.value||minBet)-betStep)*1000)/1000)).toFixed(3);});up.addEventListener('click',()=>{bet.value=(Math.min(1000000,Math.round((Number(bet.value||minBet)+betStep)*1000)/1000)).toFixed(3);});stepper.append(down,bet,up);const play=document.createElement('button');play.id='gcPlayRound';play.type='button';play.textContent='✦  SPIN  ✦';
  const result=document.createElement('div');result.className='gc-round-result';result.setAttribute('aria-live','polite');
  round.append(betLabel,stepper,choice,play,result);
- let remainingSpins=0,bonusBusy=false,bonusBet=null,bonusStateLoaded=false;
+ let remainingSpins=0,bonusBusy=false,bonusBet=null,bonusStateLoaded=false,bonusAwaitingStart=false;
  let playBonusSequence=async()=>{};
  let showBonusCounter=()=>{};
  box.append(round);
@@ -425,7 +451,7 @@ function open(name,key){
   playBonusSequence=async()=>{
    if(bonusBusy)return;
    bonus.querySelector('.gc-bonus-final')?.remove();
-   bonusBusy=true;buyBonus.disabled=true;startBonus.disabled=true;progress.style.width='0%';
+   bonusBusy=true;bonusAwaitingStart=false;buyBonus.disabled=true;startBonus.disabled=true;progress.style.width='0%';
    const balance=document.getElementById('balance')||document.getElementById('myPoints');
    const machine=box.querySelector('.gc-slot-machine');
    let spinNumber=0,lastData=null,previousRemaining=remainingSpins;
@@ -446,7 +472,11 @@ function open(name,key){
       const winning=Array.isArray(data.winning_lines)?data.winning_lines.map(Number):[];
       const suspenseState={shown:false};
       for(let col=0;col<5;col++){
+       const priorScatterCount=grid.reduce((sum,line)=>sum+line.slice(0,col).filter(x=>x==='scatter').length,0);
+       const thirdScatterColumn=priorScatterCount>=2&&grid.some(line=>line[col]==='scatter');
+       const stopDuration=thirdScatterColumn?2800:1050+col*260;
        const column=cells.filter(cell=>Number(cell.dataset.col)===col);
+       const motions=[];
        column.forEach(cell=>{
         const row=Number(cell.dataset.row),symbol=grid[row][col],face=cell.querySelector('span');
         face.innerHTML=slotSymbolMarkup(symbol,key);
@@ -454,11 +484,14 @@ function open(name,key){
         cell.classList.toggle('gc-bonus-scatter-cell',symbol==='scatter');
         cell.classList.toggle('gc-bonus-wild-cell',symbol==='wild');
         cell.classList.remove('gc-reel-stopped');
+        cell.classList.add('gc-reel-stopping');
         if(typeof cell.animate==='function'){
-         cell.animate([{transform:'translateY(-150%) scaleY(.85)',filter:'blur(5px)',opacity:.35},{transform:'translateY(7%) scaleY(1.04)',filter:'blur(1px)',opacity:1,offset:.78},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:720+col*115,delay:col*105,easing:'cubic-bezier(.12,.72,.18,1)'});
+         const motion=cell.animate([{transform:'translateY(-150%) scaleY(.85)',filter:'blur(5px)',opacity:.35},{transform:'translateY(7%) scaleY(1.04)',filter:'blur(1px)',opacity:1,offset:.78},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:stopDuration,delay:col*180,easing:'cubic-bezier(.12,.72,.18,1)',fill:'both'});
+         motions.push(new Promise(resolve=>{motion.onfinish=resolve;motion.oncancel=resolve;}));
         }
        });
-       await wait(100+col*45);
+       if(motions.length)await Promise.all(motions);else await wait(stopDuration+col*180);
+       column.forEach(cell=>{cell.classList.remove('gc-reel-stopping');cell.classList.add('gc-reel-stopped');});
        await gcScatterSuspense(machine,grid,col,suspenseState,wait);
       }
       machine.classList.remove('gc-spinning');
@@ -467,7 +500,7 @@ function open(name,key){
      const left=Number(data.free_spins)||0,total=Number(data.bonus_total)||0,payout=Number(data.payout)||0;
      const added=Math.max(0,left-Math.max(0,previousRemaining-1));
      remainingSpins=left;previousRemaining=left;showBonusCounter(added,left);
-     if(added>0&&machine){const extra=document.createElement('div');extra.className='gc-scatter-award';extra.textContent='🌟 مبروك! ربحت '+added+' ضربات إضافية 🌟';machine.append(extra);setTimeout(()=>extra.remove(),3600);}
+     if(added>0&&machine){const extra=document.createElement('div');extra.className='gc-scatter-award';extra.textContent='🌟 +'+added+' جولات إضافية! 🌟';machine.append(extra);await wait(1900);extra.remove();}
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
      bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(added>0?' · 🌟 +'+added+' جولات إضافية':'');
      bonusWin.textContent='ربح هذه الجولة: +'+fmtDT(payout)+' DT  |  إجمالي ربح البونيس: '+fmtDT(total)+' DT';const bonusOutcome=machine?.querySelector('.gc-slot-outcome');if(bonusOutcome)bonusOutcome.textContent='GAINS '+fmtDT(payout)+' DT  ·  TOTAL '+fmtDT(total)+' DT';
@@ -511,23 +544,32 @@ function open(name,key){
    const walletBalance=Number(walletText);
    const purchaseCost=amount*100;if(!Number.isFinite(walletBalance)||walletBalance<purchaseCost){bonusStatus.textContent='يلزم رصيد لا يقل عن '+fmtDT(purchaseCost)+' DT لشراء البونيس بهذا الرهان.';return;}
    if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
-   if(!window.confirm('تأكيد شراء 10 جولات بونيس مقابل '+(amount*100).toLocaleString('en-US')+' DT؟ بعد الموافقة ستبدأ الجولات تلقائياً.'))return;
+   if(!window.confirm('تأكيد شراء البونيس مقابل '+fmtDT(purchaseCost)+' DT؟ ستظهر كرات SCATTER وعدد الجولات، ولن يبدأ اللعب إلا بعد تأكيدك مرة أخرى.'))return;
    buyBonus.disabled=true;bonusStatus.textContent='جارٍ شراء البونيس...';
    try{
     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
     if(error)throw error;
     if(!data||typeof data.balance!=='number')throw new Error('تعذّر تأكيد الشراء');
     remainingSpins=Math.max(0,Number(data.free_spins)||10);
+    const purchasedScatters=Math.max(3,Math.min(4,Number(data.scatter_count)||3));
     bonusBet=Number(data.spin_bet)||amount;
     bonusStateLoaded=true;
     const balance=document.getElementById('balance')||document.getElementById('myPoints');
     if(balance)syncGameBalance(data.balance);
-    bonusStatus.textContent='تم الشراء · يبدأ اللعب التلقائي الآن';
-    await playBonusSequence();
+    bonusAwaitingStart=true;
+    showBonusCounter(0,remainingSpins);
+    bonusWin.style.display='block';
+    bonusWin.textContent='🎁 '+purchasedScatters+' SCATTER · '+remainingSpins+' جولات مجانية';
+    showPurchaseScatterReveal(box.querySelector('.gc-slot-machine'),purchasedScatters,remainingSpins);
+    startBonus.hidden=false;
+    startBonus.disabled=false;
+    startBonus.textContent='تأكيد وابدأ '+remainingSpins+' جولات';
+    buyBonus.disabled=true;
+    bonusStatus.textContent='تم الشراء. ظهرت '+purchasedScatters+' كرات SCATTER وربحت '+remainingSpins+' جولات. اضغط «تأكيد» لبدء البونيس.';
    }catch(err){const msg=String(err.message||'تعذّر شراء البونيس');if(msg.includes('Use your current bonus spins first')){bonusStateLoaded=false;await loadBonusStatus();bonusStatus.textContent='وجدنا جولات بونيس متبقية؛ جارٍ استكمالها دون خصم رصيد جديد...';await playBonusSequence();return;}bonusStatus.textContent=msg.includes('Insufficient points')?'رصيدك لا يكفي لشراء البونيس بالسعر المعروض.':msg;}
-   finally{buyBonus.disabled=false;}
+   finally{if(!bonusAwaitingStart)buyBonus.disabled=false;}
   });
-  startBonus.addEventListener('click',playBonusSequence);
+  startBonus.addEventListener('click',()=>{if(remainingSpins>0){bonusAwaitingStart=false;playBonusSequence();}});
  }
 
  if(isSlot){
@@ -598,7 +640,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
 #gcGameBody .gc-control-dock .gc-dock-center .gc-bonus-buy{flex:0 0 78px!important;width:78px!important;height:78px!important;min-height:78px!important}
 @media(max-width:480px){#gcGameBody .gc-bonus-mini-grid{gap:4px;margin:0 0 6px}#gcGameBody .gc-bonus-mini-card{min-height:62px;padding:5px 3px;border-radius:8px}#gcGameBody .gc-bonus-mini-card .gc-bonus-heading{font-size:10px}#gcGameBody .gc-bonus-mini-card .gc-bonus-copy{font-size:8px}#gcGameBody .gc-bonus-mini-card .gc-bonus-win{font-size:10px!important}#gcGameBody .gc-bonus-mini-card .gc-bonus-spin-counter{font-size:9px!important}#gcGameBody .gc-control-dock .gc-dock-center .gc-bonus-buy{flex-basis:70px!important;width:70px!important;height:70px!important;min-height:70px!important}}
 `;
-  dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
+  st.textContent+='\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span,#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-symbol{animation-duration:.22s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+2) span{animation-delay:.12s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+3) span{animation-delay:.24s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+4) span{animation-delay:.36s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n) span{animation-delay:.48s!important}\n';\n  dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
@@ -629,12 +671,12 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
   play.disabled=true;result.classList.remove('gc-error');result.textContent='جارٍ تنفيذ الجولة على الخادم...';if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine?.classList.remove('gc-win');machine?.querySelectorAll('.gc-reel-stopped,.gc-cell-win').forEach(cell=>cell.classList.remove('gc-reel-stopped','gc-cell-win'));machine?.classList.add('gc-spinning');box.querySelector('.gc-slot-outcome').textContent='البكرات تدور...';}else big.classList.add('gc-spinning');
   let reelTicker=null;
   try{
-   if(isSlot){const machine=box.querySelector('.gc-slot-machine');const visualSymbols=['cherry','lemon','bell','grape','seven','diamond','crown','dragon'];reelTicker=setInterval(()=>{machine?.querySelectorAll('.gc-slot-reel span').forEach(cell=>{const symbol=visualSymbols[Math.floor(Math.random()*visualSymbols.length)];cell.innerHTML=slotSymbolMarkup(symbol,key);});},110);}
+   if(isSlot){const machine=box.querySelector('.gc-slot-machine');const visualSymbols=['cherry','lemon','bell','grape','seven','diamond','crown','dragon'];reelTicker=setInterval(()=>{machine?.querySelectorAll('.gc-slot-reel span').forEach(cell=>{const symbol=visualSymbols[Math.floor(Math.random()*visualSymbols.length)];cell.innerHTML=slotSymbolMarkup(symbol,key);});},180);}
    const {data,error}=await window.client.rpc('play_casino_round',{p_game:type,p_bet:amount,p_choice:choices.length?choice.value:null});
    if(reelTicker){clearInterval(reelTicker);reelTicker=null;}
    if(error){result.classList.add('gc-error');result.textContent=error.message.includes('Insufficient points')?'رصيد DT لا يكفي لهذا الرهان.':error.message;return;}
    if(!data||typeof data.balance!=='number'){result.classList.add('gc-error');result.textContent='لم تصل نتيجة صحيحة من الخادم. حدّث الصفحة وحاول مجدداً.';return;}
-   let slotNeedsUpgrade=false;if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols=slotIcons;const validSymbols=new Set(['cherry','lemon','bell','grape','seven','diamond','crown','dragon','scatter']);const grid=Array.isArray(data.grid)&&data.grid.length===3&&data.grid.every(line=>Array.isArray(line)&&line.length===5&&line.every(symbol=>validSymbols.has(symbol)))?data.grid:null;const wins=Array.isArray(data.winning_lines)?data.winning_lines.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=10):[];const cells=[...machine.querySelectorAll('.gc-slot-reel')];if(!grid){slotNeedsUpgrade=true;machine.classList.remove('gc-spinning');cells.forEach(cell=>{cell.querySelector('span').textContent='⚠️';cell.classList.remove('gc-cell-win');cell.classList.add('gc-reel-stopped');});const payline=box.querySelector('.gc-slot-payline');payline.classList.remove('gc-payline-hit');payline.textContent='تحديث قاعدة البيانات مطلوب';box.querySelector('.gc-slot-outcome').textContent=(data.outcome||'انتهت الجولة')+' · يلزم تفعيل محرك 5×3';}else{machine.classList.remove('gc-spinning');const suspenseState={shown:false};for(let col=0;col<5;col++){const columnCells=cells.filter(cell=>Number(cell.dataset.col)===col);columnCells.forEach(cell=>{const r=Number(cell.dataset.row),symbolKey=grid[r][col];cell.classList.toggle('gc-cell-win',wins.some(n=>{const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]][n-1];if(!lineRows||lineRows[col]!==r)return false;const first=grid[lineRows[0]][0];if(first==='scatter')return false;let matched=0;for(let k=0;k<5;k++){if(grid[lineRows[k]][k]!==first)break;matched++;}return col<matched;}));cell.querySelector('span').innerHTML=slotSymbolMarkup(symbolKey,key);cell.classList.remove('gc-reel-stopped');cell.classList.add('gc-reel-stopping');});await Promise.all(columnCells.map(cell=>new Promise(resolve=>{if(typeof cell.animate!=='function'){setTimeout(resolve,405+col*45);return;}const motion=cell.animate([{transform:'translateY(-165%) scaleY(.92)',filter:'blur(7px)',opacity:.35},{transform:'translateY(9%) scaleY(1.035)',filter:'blur(1px)',opacity:1,offset:.72},{transform:'translateY(-4%) scaleY(.99)',filter:'blur(0)',opacity:1,offset:.88},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:360+col*45,delay:col*55,easing:'cubic-bezier(.12,.72,.18,1)',fill:'both'});motion.onfinish=()=>resolve();motion.oncancel=()=>resolve();})));columnCells.forEach(cell=>{cell.classList.remove('gc-reel-stopping');cell.classList.add('gc-reel-stopped');});await gcScatterSuspense(machine,grid,col,suspenseState,ms=>new Promise(resolve=>setTimeout(resolve,ms)));} const payline=box.querySelector('.gc-slot-payline');
+   let slotNeedsUpgrade=false;if(isSlot){const machine=box.querySelector('.gc-slot-machine');machine.classList.toggle('gc-win',Number(data.payout)>amount);const symbols=slotIcons;const validSymbols=new Set(['cherry','lemon','bell','grape','seven','diamond','crown','dragon','scatter']);const grid=Array.isArray(data.grid)&&data.grid.length===3&&data.grid.every(line=>Array.isArray(line)&&line.length===5&&line.every(symbol=>validSymbols.has(symbol)))?data.grid:null;const wins=Array.isArray(data.winning_lines)?data.winning_lines.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=10):[];const cells=[...machine.querySelectorAll('.gc-slot-reel')];if(!grid){slotNeedsUpgrade=true;machine.classList.remove('gc-spinning');cells.forEach(cell=>{cell.querySelector('span').textContent='⚠️';cell.classList.remove('gc-cell-win');cell.classList.add('gc-reel-stopped');});const payline=box.querySelector('.gc-slot-payline');payline.classList.remove('gc-payline-hit');payline.textContent='تحديث قاعدة البيانات مطلوب';box.querySelector('.gc-slot-outcome').textContent=(data.outcome||'انتهت الجولة')+' · يلزم تفعيل محرك 5×3';}else{machine.classList.remove('gc-spinning');const suspenseState={shown:false};for(let col=0;col<5;col++){const priorScatterCount=grid.reduce((sum,line)=>sum+line.slice(0,col).filter(x=>x==='scatter').length,0);const thirdScatterColumn=priorScatterCount>=2&&grid.some(line=>line[col]==='scatter');const stopDuration=thirdScatterColumn?2800:1050+col*260;const columnCells=cells.filter(cell=>Number(cell.dataset.col)===col);columnCells.forEach(cell=>{const r=Number(cell.dataset.row),symbolKey=grid[r][col];cell.classList.toggle('gc-cell-win',wins.some(n=>{const lineRows=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]][n-1];if(!lineRows||lineRows[col]!==r)return false;const first=grid[lineRows[0]][0];if(first==='scatter')return false;let matched=0;for(let k=0;k<5;k++){if(grid[lineRows[k]][k]!==first)break;matched++;}return col<matched;}));cell.querySelector('span').innerHTML=slotSymbolMarkup(symbolKey,key);cell.classList.remove('gc-reel-stopped');cell.classList.add('gc-reel-stopping');});await Promise.all(columnCells.map(cell=>new Promise(resolve=>{if(typeof cell.animate!=='function'){setTimeout(resolve,stopDuration+col*180);return;}const motion=cell.animate([{transform:'translateY(-165%) scaleY(.92)',filter:'blur(7px)',opacity:.35},{transform:'translateY(9%) scaleY(1.035)',filter:'blur(1px)',opacity:1,offset:.72},{transform:'translateY(-4%) scaleY(.99)',filter:'blur(0)',opacity:1,offset:.88},{transform:'translateY(0) scaleY(1)',filter:'blur(0)',opacity:1}],{duration:stopDuration,delay:col*180,easing:'cubic-bezier(.12,.72,.18,1)',fill:'both'});motion.onfinish=()=>resolve();motion.oncancel=()=>resolve();})));columnCells.forEach(cell=>{cell.classList.remove('gc-reel-stopping');cell.classList.add('gc-reel-stopped');});await gcScatterSuspense(machine,grid,col,suspenseState,ms=>new Promise(resolve=>setTimeout(resolve,ms)));} const payline=box.querySelector('.gc-slot-payline');
  machine.querySelectorAll('.gc-live-paylines').forEach(node=>node.remove());
  if(wins.length){
   const bounds=machine.getBoundingClientRect(),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
