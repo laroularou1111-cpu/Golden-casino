@@ -360,7 +360,7 @@ function open(name,key){
  const syncGameBalance=value=>{const n=Number(value);if(!Number.isFinite(n))return;const shown=n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' DT';const source=document.getElementById('myPoints');if(source)source.textContent=shown;const dockValue=document.getElementById('gcDockBalanceValue');if(dockValue)dockValue.textContent=shown;};
  const round=document.createElement('div');round.className='gc-round-panel';
  const betLabel=document.createElement('label');betLabel.textContent='قيمة الرهان';
- const minBet=isSlot?0.2:1,betStep=isSlot?0.1:1;const bet=document.createElement('input');bet.type='number';bet.min=String(minBet);bet.max='1000000';bet.step=String(betStep);bet.value=minBet.toFixed(3);bet.setAttribute('aria-label','قيمة الرهان بـ DT');
+ const minBet=isSlot?0.2:1,betStep=isSlot?0.2:1;const bet=document.createElement('input');bet.type='number';bet.min=String(minBet);bet.max='1000000';bet.step=String(betStep);bet.value=minBet.toFixed(3);bet.setAttribute('aria-label','قيمة الرهان بـ DT');
  const choice=document.createElement('select');choice.setAttribute('aria-label','اختيار الجولة');
  const choices=type==='roulette'?[['red','أحمر'],['black','أسود'],['green','أخضر'],['even','زوجي'],['odd','فردي']]:type==='baccarat'?[['player','اللاعب'],['banker','الموزّع'],['tie','تعادل']]:type==='poker'?[['player','يد اللاعب'],['dealer','يد الموزّع'],['tie','تعادل']]:type==='dice'?[['high','مرتفع 4–6'],['low','منخفض 1–3']]:type==='coinflip'?[['heads','وجه'],['tails','ظهر']]:type==='keno'?Array.from({length:10},(_,i)=>[String(i+1),'الرقم '+(i+1)]):[];
  choices.forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;choice.append(option);});
