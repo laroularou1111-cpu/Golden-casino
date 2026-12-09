@@ -319,7 +319,7 @@ function celebrateSlot(machine,payout,betAmount){
  const ratio=Number(betAmount)>0?Number(payout)/Number(betAmount):0;
  title.textContent=ratio>=50?'SENSATIONAL':ratio>=20?'BIG WIN':ratio>=3?'SENSATIONAL':'WIN';
  amount.textContent=fmtDT(Number(payout))+' DT';
- const caption=document.createElement('small');caption.textContent=ratio>=50?'ربح استثنائي!':ratio>=20?'فوز كبير!':'الربح الجملي لهذه الجولة';
+ const caption=document.createElement('small');caption.textContent=ratio>=50||ratio>=3?'ربح استثنائي!':ratio>=20?'فوز كبير!':'الربح الجملي لهذه الجولة';
  caption.style.cssText='display:block;margin-top:8px;color:#ffe8a7;font-size:12px;font-weight:800';
  banner.append(title,amount,caption);layer.append(banner);
  machine.append(layer);setTimeout(()=>layer.remove(),4100);return layer;
