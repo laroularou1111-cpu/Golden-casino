@@ -640,7 +640,14 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
 #gcGameBody .gc-control-dock .gc-dock-center .gc-bonus-buy{flex:0 0 78px!important;width:78px!important;height:78px!important;min-height:78px!important}
 @media(max-width:480px){#gcGameBody .gc-bonus-mini-grid{gap:4px;margin:0 0 6px}#gcGameBody .gc-bonus-mini-card{min-height:62px;padding:5px 3px;border-radius:8px}#gcGameBody .gc-bonus-mini-card .gc-bonus-heading{font-size:10px}#gcGameBody .gc-bonus-mini-card .gc-bonus-copy{font-size:8px}#gcGameBody .gc-bonus-mini-card .gc-bonus-win{font-size:10px!important}#gcGameBody .gc-bonus-mini-card .gc-bonus-spin-counter{font-size:9px!important}#gcGameBody .gc-control-dock .gc-dock-center .gc-bonus-buy{flex-basis:70px!important;width:70px!important;height:70px!important;min-height:70px!important}}
 `;
-  st.textContent+='\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span,#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-symbol{animation-duration:.22s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+2) span{animation-delay:.12s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+3) span{animation-delay:.24s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+4) span{animation-delay:.36s!important}\n#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n) span{animation-delay:.48s!important}\n';\n  dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
+  st.textContent+=`
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel span,#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-symbol{animation-duration:.22s!important}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+2) span{animation-delay:.12s!important}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+3) span{animation-delay:.24s!important}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n+4) span{animation-delay:.36s!important}
+#gcGameBody .gc-slot-machine.gc-spinning .gc-slot-reel:nth-child(5n) span{animation-delay:.48s!important}
+`;
+  dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
