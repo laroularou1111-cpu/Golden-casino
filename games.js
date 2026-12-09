@@ -563,7 +563,32 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
    plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(1);});
    for(const b of [minus,plus]){b.style.position='relative';b.style.zIndex='20';b.style.pointerEvents='auto';b.style.touchAction='manipulation';}
   }
-  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel){dock.after(bonusPanel);const buyBonusButton=bonusPanel.querySelector('.gc-bonus-buy');if(buyBonusButton){const updateBonusPrice=()=>{if(remainingSpins>0){buyBonusButton.innerHTML='<span>مواصلة البونيس</span><strong>'+fmtDT(Number(bonusBet)||0)+' DT</strong>';}else{buyBonusButton.innerHTML='<span>شراء البونيس</span><strong>'+fmtDT((Number(bet.value)||0.2)*100)+' DT</strong>';}};updateBonusPrice();bet.addEventListener('input',updateBonusPrice);bet.addEventListener('change',updateBonusPrice);dockCenter.append(buyBonusButton);}}dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
+  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel){
+   const heading=bonusPanel.querySelector('.gc-bonus-heading'),copy=bonusPanel.querySelector('.gc-bonus-copy'),counter=bonusPanel.querySelector('.gc-bonus-spin-counter'),win=bonusPanel.querySelector('.gc-bonus-win'),actions=bonusPanel.querySelector('.gc-bonus-actions'),status=bonusPanel.querySelector('.gc-bonus-status'),progress=bonusPanel.querySelector('.gc-bonus-progress');
+   const mini=document.createElement('div');mini.className='gc-bonus-mini-grid';mini.setAttribute('aria-label','معلومات البونيس');
+   const info=document.createElement('div');info.className='gc-bonus-mini-card gc-bonus-mini-info';if(heading)info.append(heading);if(copy)info.append(copy);
+   const totals=document.createElement('div');totals.className='gc-bonus-mini-card gc-bonus-mini-totals';if(counter)totals.append(counter);if(win)totals.append(win);
+   const details=document.createElement('div');details.className='gc-bonus-mini-card gc-bonus-mini-details';if(status)details.append(status);if(progress)details.append(progress);
+   mini.append(info,totals,details);dock.append(mini);
+   const buyBonusButton=bonusPanel.querySelector('.gc-bonus-buy'),startBonusButton=bonusPanel.querySelector('.gc-bonus-start');
+   if(startBonusButton)details.append(startBonusButton);
+   if(buyBonusButton){const updateBonusPrice=()=>{if(remainingSpins>0){buyBonusButton.innerHTML='<span>مواصلة البونيس</span><strong>'+fmtDT(Number(bonusBet)||0)+' DT</strong>';}else{buyBonusButton.innerHTML='<span>شراء البونيس</span><strong>'+fmtDT((Number(bet.value)||0.2)*100)+' DT</strong>';}};updateBonusPrice();bet.addEventListener('input',updateBonusPrice);bet.addEventListener('change',updateBonusPrice);dockCenter.append(buyBonusButton);}
+   bonusPanel.remove();
+  }
+  st.textContent+=`
+#gcGameBody .gc-bonus-mini-grid{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:100%;margin:2px 0 8px;box-sizing:border-box}
+#gcGameBody .gc-bonus-mini-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:0;min-height:66px;padding:7px 5px;border:1px solid #b58b42;border-radius:10px;background:linear-gradient(150deg,#42240f,#171014 72%);box-shadow:inset 0 1px 3px #fff2,0 3px 8px #0008;text-align:center;overflow:hidden}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-heading{font-size:clamp(10px,2.8vw,14px);line-height:1.2;letter-spacing:.3px}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-copy{font-size:9px;line-height:1.35;color:#ffe7b1}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-spin-counter{display:block!important;margin:0!important;padding:4px 3px!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-win{margin:0!important;padding:5px 3px!important;border-width:1px!important;font-size:12px!important;line-height:1.25!important;box-shadow:none!important}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-status{min-height:0!important;font-size:9px!important;line-height:1.35!important}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-progress{width:100%;height:4px}
+#gcGameBody .gc-bonus-mini-card .gc-bonus-start{width:100%;min-height:28px;padding:4px 3px;font-size:9px}
+#gcGameBody .gc-control-dock .gc-dock-center .gc-bonus-buy{flex:0 0 78px!important;width:78px!important;height:78px!important;min-height:78px!important}
+@media(max-width:480px){#gcGameBody .gc-bonus-mini-grid{gap:4px;margin:0 0 6px}#gcGameBody .gc-bonus-mini-card{min-height:62px;padding:5px 3px;border-radius:8px}#gcGameBody .gc-bonus-mini-card .gc-bonus-heading{font-size:10px}#gcGameBody .gc-bonus-mini-card .gc-bonus-copy{font-size:8px}#gcGameBody .gc-bonus-mini-card .gc-bonus-win{font-size:10px!important}#gcGameBody .gc-bonus-mini-card .gc-bonus-spin-counter{font-size:9px!important}#gcGameBody .gc-control-dock .gc-dock-center .gc-bonus-buy{flex-basis:70px!important;width:70px!important;height:70px!important;min-height:70px!important}}
+`;
+  dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
