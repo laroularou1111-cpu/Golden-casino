@@ -471,9 +471,15 @@ function open(name,key){
      progress.style.width=(Math.min(100,spinNumber/(spinNumber+left)*100))+'%';
      bonusStatus.textContent=(payout>0?'💰 ربح الجولة: +'+fmtDT(payout)+' DT':'ربح الجولة: 0 DT')+' · مجموع البونيس: '+fmtDT(total)+' DT · المتبقي: '+left+(added>0?' · 🌟 +'+added+' جولات إضافية':'');
      bonusWin.textContent='ربح هذه الجولة: +'+fmtDT(payout)+' DT  |  إجمالي ربح البونيس: '+fmtDT(total)+' DT';
-     if(payout>0&&machine){machine.classList.add('gc-win');celebrateSlot(machine,payout,bonusBet||bet.value);}
+     let resultHold=250;
+     if(payout>0&&machine){
+      machine.classList.add('gc-win');
+      const winLayer=celebrateSlot(machine,payout,bonusBet||bet.value);
+      resultHold=4100;
+      if(winLayer)await wait(resultHold);
+     }
      document.dispatchEvent(new CustomEvent('gc:round-complete'));
-     await wait(250);
+     if(resultHold===250)await wait(resultHold);
      if(machine)machine.classList.remove('gc-win');
      if(left<=0)break;
     }
