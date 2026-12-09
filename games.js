@@ -472,7 +472,7 @@ function open(name,key){
    const walletBalance=Number(walletText);
    if(!Number.isFinite(walletBalance)||walletBalance<20){bonusStatus.textContent='يلزم رصيد لا يقل عن 20.000 DT لشراء البونيس.';return;}
    if(!window.client){bonusStatus.textContent='خدمة الحساب غير متاحة.';return;}
-   if(!window.confirm('تأكيد شراء 10 جولات بونيس مقابل '+(amount*10).toLocaleString('en-US')+' DT؟ بعد الموافقة ستبدأ الجولات تلقائياً.'))return;
+   if(!window.confirm('تأكيد شراء 10 جولات بونيس مقابل '+(amount*100).toLocaleString('en-US')+' DT؟ بعد الموافقة ستبدأ الجولات تلقائياً.'))return;
    buyBonus.disabled=true;bonusStatus.textContent='جارٍ شراء البونيس...';
    try{
     const {data,error}=await window.client.rpc('slot_bonus_action',{p_action:'purchase',p_bet:amount});
@@ -531,7 +531,7 @@ const slotBoard=box.querySelector('.gc-slot-machine');if(slotBoard)slotBoard.aft
    plus.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();adjustBet(1);});
    for(const b of [minus,plus]){b.style.position='relative';b.style.zIndex='20';b.style.pointerEvents='auto';b.style.touchAction='manipulation';}
   }
-  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel){dock.after(bonusPanel);const buyBonusButton=bonusPanel.querySelector('.gc-bonus-buy');if(buyBonusButton){const updateBonusPrice=()=>{buyBonusButton.innerHTML='<span>شراء البونيس</span><strong>'+fmtDT((Number(bet.value)||1)*10)+' DT</strong>';};updateBonusPrice();bet.addEventListener('input',updateBonusPrice);bet.addEventListener('change',updateBonusPrice);dockCenter.append(buyBonusButton);}}dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
+  const bonusPanel=round.querySelector('.gc-bonus-panel');if(bonusPanel){dock.after(bonusPanel);const buyBonusButton=bonusPanel.querySelector('.gc-bonus-buy');if(buyBonusButton){const updateBonusPrice=()=>{buyBonusButton.innerHTML='<span>شراء البونيس</span><strong>'+fmtDT((Number(bet.value)||0.2)*100)+' DT</strong>';};updateBonusPrice();bet.addEventListener('input',updateBonusPrice);bet.addEventListener('change',updateBonusPrice);dockCenter.append(buyBonusButton);}}dock.querySelector('.gc-dock-spin').addEventListener('click',e=>{e.preventDefault();play.click();});
   let autoRunning=false;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const autoBtn=dock.querySelector('.gc-auto');
